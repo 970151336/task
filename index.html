@@ -136,7 +136,7 @@
       </div>
     </div>
     <button class="primary" id="triggerBtn">立即抓取数据</button>
-    <div class="hint" id="hint" style="color:#b26a00">测试模式：令牌写在前端，请勿使用高权限令牌，任何人可见</div>
+    <!-- <div class="hint" id="hint" style="color:#b26a00">测试模式：令牌写在前端，请勿使用高权限令牌，任何人可见</div> -->
   </div>
 
   <div class="card">
@@ -155,7 +155,7 @@
     </ul>
   </div>
 
-  <footer>前端直连测试版 · 页面源码中包含低权限测试令牌，请勿用于生产环境</footer>
+  <!-- <footer>前端直连测试版 · 页面源码中包含低权限测试令牌，请勿用于生产环境</footer> -->
 </div>
 
 <div class="mask" id="mask">
@@ -204,7 +204,7 @@
   const badge = document.getElementById('badge');
 
   if (typeof FetchTrigger !== 'undefined') {
-    badge.textContent = '前端直连 · 测试模式';
+    //badge.textContent = '前端直连 · 测试模式';
     badge.style.background = '#fff6e6';
     badge.style.color = '#b26a00';
     btn.addEventListener('click', () => {
