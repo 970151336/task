@@ -1,6 +1,7 @@
 name: 每5分钟抓取网页数据
 
 on:
+  # 定时触发：每 5 分钟（北京时间）
   schedule:
     - cron: '*/5 * * * *'
       timezone: Asia/Shanghai
