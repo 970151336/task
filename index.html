@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据抓取控制台</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1a2233;
+    --muted: #6b7688;
+    --border: #e3e8ef;
+    --accent: #3b6ef5;
+    --accent-hover: #2d5bdb;
+    --accent-soft: #eef3ff;
+    --warn: #b26a00;
+    --warn-soft: #fff6e6;
+    --ok: #1a8a5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 32px 16px 64px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 28px; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -.5px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(20,30,60,.04);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    margin-bottom: 14px;
+  }
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .status-row .label { font-size: 13px; color: var(--muted); }
+  .status-row .value { font-size: 15px; font-weight: 600; }
+  .dot {
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--ok); margin-right: 6px;
+  }
+  button.primary {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:active { transform: scale(.99); }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; }
+  h2 { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+  .list { list-style: none; }
+  .list li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px;
+  }
+  .list li:first-child { border-top: none; }
+  .list .time { font-variant-numeric: tabular-nums; }
+  .list .meta { color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 20px 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mask {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15,25,45,.45);
+    align-items: center; justify-content: center; padding: 20px; z-index: 10;
+  }
+  .mask.show { display: flex; }
+  .modal {
+    background: var(--card); border-radius: 14px; padding: 26px;
+    max-width: 400px; width: 100%; text-align: center;
+  }
+  .modal h3 { font-size: 18px; margin-bottom: 10px; }
+  .modal p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  .modal button {
+    background: var(--accent-soft); color: var(--accent);
+    border: none; border-radius: 8px; padding: 10px 24px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>数据抓取控制台</h1>
+    <p>定时抓取状态与历史记录</p>
+  </header>
+
+  <div class="card">
+    <span class="badge">静态演示版 · 未接入触发接口</span>
+    <div class="status-row">
+      <div>
+        <div class="label">最近抓取</div>
+        <div class="value"><span class="dot"></span><span id="latest">加载中…</span></div>
+      </div>
+      <div>
+        <div class="label">累计记录</div>
+        <div class="value"><span id="total">—</span> 条</div>
+      </div>
+    </div>
+    <button class="primary" id="triggerBtn">立即抓取数据</button>
+    <div class="hint">演示模式：点击按钮不会真的执行，也不会使用任何密钥</div>
+  </div>
+
+  <div class="card">
+    <h2>最近记录</h2>
+    <ul class="list" id="list">
+      <li class="empty">加载中…</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>其他入口</h2>
+    <ul class="list">
+      <li><span>原始 JSON 数据</span><a href="data/history.json" target="_blank">查看 ↗</a></li>
+      <li><span>GitHub Actions（手动触发）</span><a href="https://github.com/970151336/task/actions/workflows/fetch-every-5min.yml" target="_blank">打开 ↗</a></li>
+      <li><span>仓库源码</span><a href="https://github.com/970151336/task" target="_blank">打开 ↗</a></li>
+    </ul>
+  </div>
+
+  <footer>本页面为纯静态演示，不包含任何令牌或密钥</footer>
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3>演示模式</h3>
+    <p>当前页面是静态演示，按钮暂未连接触发接口。要真正执行一次抓取，请到 GitHub Actions 页面点击「Run workflow」，或使用本地的「一键抓取.command」脚本。</p>
+    <button onclick="document.getElementById('mask').classList.remove('show')">知道了</button>
+  </div>
+</div>
+
+<script>
+  function fmt(s) {
+    const d = new Date(s);
+    if (isNaN(d)) return s;
+    return d.toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
+  }
+
+  fetch('data/history.json?t=' + Date.now())
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('total').textContent = data.length;
+      document.getElementById('latest').textContent = data.length ? fmt(data[0].fetched_at) : '暂无记录';
+      const list = document.getElementById('list');
+      if (!data.length) {
+        list.innerHTML = '<li class="empty">暂无记录</li>';
+        return;
+      }
+      list.innerHTML = data.slice(0, 8).map(r => {
+        const type = r.type === 'json' ? 'JSON' : 'HTML';
+        return '<li><span class="time">' + fmt(r.fetched_at) + '</span><span class="meta">' + type + '</span></li>';
+      }).join('');
+    })
+    .catch(() => {
+      document.getElementById('latest').textContent = '读取失败';
+      document.getElementById('list').innerHTML = '<li class="empty">数据读取失败，请检查链接</li>';
+    });
+
+  document.getElementById('triggerBtn').addEventListener('click', () => {
+    document.getElementById('mask').classList.add('show');
+  });
+  document.getElementById('mask').addEventListener('click', e => {
+    if (e.target.id === 'mask') e.currentTarget.classList.remove('show');
+  });
+</script>
+</body>
+</html>
