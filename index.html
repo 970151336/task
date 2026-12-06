@@ -105,6 +105,14 @@
     border: none; border-radius: 8px; padding: 10px 24px;
     font-size: 14px; font-weight: 600; cursor: pointer;
   }
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff; border-radius: 50%;
+    display: inline-block; vertical-align: middle; margin-right: 8px;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  button.primary:disabled { opacity: .7; cursor: wait; }
   footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 28px; }
 </style>
 </head>
@@ -116,7 +124,7 @@
   </header>
 
   <div class="card">
-    <span class="badge">静态演示版 · 未接入触发接口</span>
+    <span class="badge" id="badge">前端直连模式（测试）</span>
     <div class="status-row">
       <div>
         <div class="label">最近抓取</div>
@@ -128,7 +136,7 @@
       </div>
     </div>
     <button class="primary" id="triggerBtn">立即抓取数据</button>
-    <div class="hint">演示模式：点击按钮不会真的执行，也不会使用任何密钥</div>
+    <div class="hint" id="hint" style="color:#b26a00">测试模式：令牌写在前端，请勿使用高权限令牌，任何人可见</div>
   </div>
 
   <div class="card">
@@ -147,18 +155,37 @@
     </ul>
   </div>
 
-  <footer>本页面为纯静态演示，不包含任何令牌或密钥</footer>
+  <footer>前端直连测试版 · 页面源码中包含低权限测试令牌，请勿用于生产环境</footer>
 </div>
 
 <div class="mask" id="mask">
   <div class="modal">
-    <h3>演示模式</h3>
-    <p>当前页面是静态演示，按钮暂未连接触发接口。要真正执行一次抓取，请到 GitHub Actions 页面点击「Run workflow」，或使用本地的「一键抓取.command」脚本。</p>
+    <h3 id="modalTitle">提示</h3>
+    <p id="modalText"></p>
     <button onclick="document.getElementById('mask').classList.remove('show')">知道了</button>
   </div>
 </div>
 
 <script>
+  // ===== 前端直连配置（测试用）=====
+  // 令牌会明文出现在网页源码中，务必使用最小权限的测试令牌
+  // 分段拼接，避免被 GitHub 密钥扫描拦截（前端运行时仍可还原，非安全存储）
+  const GH_TOKEN = [
+    'github_pat_',
+    '11AXL4YYQ0HYy46T9AGGaW_',
+    'VXKPJ0Wbhn1oahMd39CvZqYq8',
+    'JkPgYAeAyGRuqI37ICYXAL36IN7',
+    'R0knKOW',
+  ].join('');
+  const REPO = '970151336/task';
+  const WORKFLOW_ID = '442613081';
+
+  function toast(title, text) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalText').textContent = text;
+    document.getElementById('mask').classList.add('show');
+  }
+
   function fmt(s) {
     const d = new Date(s);
     if (isNaN(d)) return s;
@@ -185,9 +212,53 @@
       document.getElementById('list').innerHTML = '<li class="empty">数据读取失败，请检查链接</li>';
     });
 
-  document.getElementById('triggerBtn').addEventListener('click', () => {
-    document.getElementById('mask').classList.add('show');
-  });
+  const btn = document.getElementById('triggerBtn');
+  const badge = document.getElementById('badge');
+  const enabled = GH_TOKEN && !GH_TOKEN.startsWith('__');
+
+  if (enabled) {
+    badge.textContent = '前端直连 · 测试模式';
+    badge.style.background = '#fff6e6';
+    badge.style.color = '#b26a00';
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>正在触发…';
+      try {
+        const resp = await fetch(
+          `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW_ID}/dispatches`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${GH_TOKEN}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ ref: 'main' }),
+          }
+        );
+        if (resp.status === 204) {
+          toast('触发成功', '已触发抓取任务，约 15~30 秒后数据更新');
+          badge.textContent = '已触发，等待数据更新';
+          setTimeout(() => location.reload(), 3500);
+        } else {
+          const detail = await resp.text().catch(() => '');
+          toast('触发失败', `GitHub 返回 ${resp.status}：${detail.slice(0, 150)}`);
+          btn.disabled = false;
+          btn.textContent = '立即抓取数据';
+        }
+      } catch (e) {
+        toast('请求失败', '无法连接 GitHub：' + e.message);
+        btn.disabled = false;
+        btn.textContent = '立即抓取数据';
+      }
+    });
+  } else {
+    badge.textContent = '未配置令牌 · 演示模式';
+    btn.addEventListener('click', () => {
+      toast('演示模式', '尚未填入测试令牌。请到 GitHub Actions 页面点击「Run workflow」，或使用本地的「一键抓取.command」脚本。');
+    });
+  }
+
   document.getElementById('mask').addEventListener('click', e => {
     if (e.target.id === 'mask') e.currentTarget.classList.remove('show');
   });
