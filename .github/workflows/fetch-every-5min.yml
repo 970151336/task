@@ -3,7 +3,7 @@ name: 每5分钟抓取网页数据
 on:
   schedule:
     - cron: '*/5 * * * *'
-    # timezone: Asia/Shanghai   # 2026-03 起支持，按需取消注释
+      timezone: Asia/Shanghai
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "数据无变化，跳过提交"
           else
-            git commit -m "data: 定时抓取 $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            git commit -m "data: 定时抓取 $(TZ=Asia/Shanghai date +'%Y-%m-%dT%H:%M:%S%:z')"
             git push
           fi
