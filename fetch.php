@@ -7,6 +7,8 @@
  *   2. 普通 HTML  -> 记录 <title> 与页面字节数
  */
 
+date_default_timezone_set('Asia/Shanghai'); // 统一使用北京时间
+
 $url = getenv('TARGET_URL') ?: 'https://httpbin.org/get';
 
 $ch = curl_init($url);
