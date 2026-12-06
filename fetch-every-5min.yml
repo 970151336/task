@@ -1,0 +1,42 @@
+name: 每5分钟抓取网页数据
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+    # timezone: Asia/Shanghai   # 2026-03 起支持，按需取消注释
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: 抓取网页并写入结果
+        run: php fetch.php
+        env:
+          TARGET_URL: https://httpbin.org/get
+
+      - name: 把结果提交回仓库
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "data: 定时抓取 $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            git push
+          fi

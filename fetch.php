@@ -1,0 +1,74 @@
+<?php
+/**
+ * Demo: 每 5 分钟抓取一个网页的数据，并把结果追加写入 data/history.json
+ * 目标地址可通过环境变量 TARGET_URL 覆盖，默认抓 httpbin 的公开 JSON 接口。
+ * 支持两类目标：
+ *   1. JSON 接口  -> 记录完整 JSON 内容
+ *   2. 普通 HTML  -> 记录 <title> 与页面字节数
+ */
+
+$url = getenv('TARGET_URL') ?: 'https://httpbin.org/get';
+
+$ch = curl_init($url);
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FOLLOWLOCATION => true,
+    CURLOPT_TIMEOUT        => 30,
+    CURLOPT_USERAGENT      => 'DemoFetcher/1.0 (GitHub Actions)',
+]);
+$body     = curl_exec($ch);
+$httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+$error    = curl_error($ch);
+curl_close($ch);
+
+if ($error !== '') {
+    fwrite(STDERR, "请求失败: {$error}\n");
+    exit(1);
+}
+if ($httpCode !== 200) {
+    fwrite(STDERR, "HTTP {$httpCode}: {$body}\n");
+    exit(1);
+}
+
+// 尝试按 JSON 解析，失败则当作 HTML 页面处理
+$json = json_decode($body, true);
+if (is_array($json)) {
+    $record = [
+        'fetched_at' => date('c'),
+        'url'        => $url,
+        'type'       => 'json',
+        'data'       => $json,
+    ];
+} else {
+    $title = '';
+    if (preg_match('/<title[^>]*>(.*?)<\/title>/is', $body, $m)) {
+        $title = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+    $record = [
+        'fetched_at' => date('c'),
+        'url'        => $url,
+        'type'       => 'html',
+        'title'      => $title,
+        'bytes'      => strlen($body),
+    ];
+}
+
+$dataDir = __DIR__ . '/data';
+if (!is_dir($dataDir)) {
+    mkdir($dataDir, 0755, true);
+}
+$file = $dataDir . '/history.json';
+
+$history = file_exists($file) ? json_decode(file_get_contents($file), true) : [];
+if (!is_array($history)) {
+    $history = [];
+}
+array_unshift($history, $record);          // 最新记录放最前
+$history = array_slice($history, 0, 288);  // 只保留最近一天（5 分钟 × 288）
+
+file_put_contents(
+    $file,
+    json_encode($history, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n"
+);
+
+echo "已记录 {$record['fetched_at']} | 类型={$record['type']}\n";
