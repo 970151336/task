@@ -11,6 +11,12 @@ date_default_timezone_set('Asia/Shanghai'); // 统一使用北京时间
 
 $url = getenv('TARGET_URL') ?: 'https://httpbin.org/get';
 
+// 可选的备注/标签：来自前端手动触发时传入的 workflow input（定时触发时为空）
+$note = trim((string) getenv('NOTE'));
+if ($note === '') {
+    $note = null;
+}
+
 $ch = curl_init($url);
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
@@ -41,6 +47,9 @@ if (is_array($json)) {
         'type'       => 'json',
         'data'       => $json,
     ];
+    if ($note !== null) {
+        $record['note'] = $note;
+    }
 } else {
     $title = '';
     if (preg_match('/<title[^>]*>(.*?)<\/title>/is', $body, $m)) {
@@ -53,6 +62,9 @@ if (is_array($json)) {
         'title'      => $title,
         'bytes'      => strlen($body),
     ];
+    if ($note !== null) {
+        $record['note'] = $note;
+    }
 }
 
 $dataDir = __DIR__ . '/data';

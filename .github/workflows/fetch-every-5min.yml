@@ -6,6 +6,12 @@ on:
     - cron: '0,5,10,15,20,25,30,35,40,45,50,55 * * * *'
       timezone: Asia/Shanghai
   workflow_dispatch:
+    inputs:
+      note:
+        description: '本次抓取的备注/标签（可选）'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -30,6 +36,7 @@ jobs:
         run: php fetch.php
         env:
           TARGET_URL: https://httpbin.org/get
+          NOTE: ${{ inputs.note }}
 
       - name: 把结果提交回仓库
         run: |

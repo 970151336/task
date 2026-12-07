@@ -101,6 +101,7 @@
    * @param {string}   [options.repo]         覆盖默认仓库（owner/name）
    * @param {string}   [options.workflowId]   覆盖默认抓取工作流 ID
    * @param {string}   [options.ref]          覆盖默认分支
+   * @param {Object}   [options.inputs]       传给 workflow_dispatch 的自定义 input，如 { note: '标签' }
    * @param {Function} [options.onSuccess]    成功回调，参数 result
    * @param {Function} [options.onError]      失败回调，参数 error
    * @returns {Promise<Object>} 结果对象（始终 resolve）
@@ -114,10 +115,15 @@
     var url = cfg.apiBase + '/repos/' + cfg.repo +
       '/actions/workflows/' + cfg.workflowId + '/dispatches';
 
+    var body = { ref: cfg.ref };
+    if (options.inputs && typeof options.inputs === 'object') {
+      body.inputs = options.inputs;
+    }
+
     return request(url, {
       method: 'POST',
       headers: headers(cfg),
-      body: JSON.stringify({ ref: cfg.ref }),
+      body: JSON.stringify(body),
     }, 204, onSuccess, onError);
   }
 

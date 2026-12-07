@@ -131,6 +131,27 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   button.primary:disabled { opacity: .7; cursor: wait; }
+  .note-input {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+  }
+  .note-input:focus { outline: none; border-color: var(--accent); }
+  .list .note-tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin-left: 8px;
+  }
   footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 28px; }
 </style>
 </head>
@@ -153,6 +174,7 @@
         <div class="value"><span id="total">—</span> 条</div>
       </div>
     </div>
+    <input class="note-input" id="noteInput" type="text" maxlength="100" placeholder="本次抓取的备注/标签（可选，留空则不记录）" />
     <button class="primary" id="triggerBtn">立即抓取数据</button>
     <button class="secondary" id="refreshPagesBtn">强制刷新 Pages</button>
     <!-- <div class="hint" id="hint" style="color:#b26a00">测试模式：令牌写在前端，请勿使用高权限令牌，任何人可见</div> -->
@@ -207,6 +229,13 @@
     return d.toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
   }
 
+  // HTML 转义，防止自定义备注里的特殊字符破坏页面结构
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+  }
+
   // 生成「共 N 条记录 · 最近 M」摘要文字
   function summarize(data) {
     return data.length
@@ -251,7 +280,10 @@
       }
       list.innerHTML = data.slice(0, 8).map(r => {
         const type = r.type === 'json' ? 'JSON' : 'HTML';
-        return '<li><span class="time">' + fmt(r.fetched_at) + '</span><span class="meta">' + type + '</span></li>';
+        const noteTag = r.note
+          ? '<span class="note-tag">' + esc(r.note) + '</span>'
+          : '';
+        return '<li><span class="time">' + fmt(r.fetched_at) + noteTag + '</span><span class="meta">' + type + '</span></li>';
       }).join('');
     })
     .catch(e => {
@@ -289,7 +321,9 @@
     btn.addEventListener('click', () => {
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span>正在触发…';
+      const note = document.getElementById('noteInput').value.trim();
       FetchTrigger.run({
+        inputs: note ? { note: note } : undefined,
         onSuccess: (result) => {
           toast('触发成功', '已触发抓取任务，约 15~30 秒后数据更新');
           badge.textContent = '已触发，等待数据更新';
