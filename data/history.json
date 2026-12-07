@@ -1,5 +1,53 @@
 [
     {
+        "fetched_at": "2026-12-07T11:45:18+08:00",
+        "url": "https://httpbin.org/get",
+        "type": "json",
+        "data": {
+            "args": [],
+            "headers": {
+                "Accept": "*/*",
+                "Host": "httpbin.org",
+                "User-Agent": "DemoFetcher/1.0 (GitHub Actions)"
+            },
+            "method": "GET",
+            "origin": "172.215.147.168",
+            "url": "https://httpbin.org/get"
+        },
+        "note": "访客信息测试",
+        "visitor": {
+            "collected_at": "2026-12-07T11:44:00.000Z",
+            "geo": {
+                "ip": "120.235.21.34",
+                "city": "Guangzhou",
+                "region": "Guangdong",
+                "country": "CN",
+                "loc": "23.1167,113.2500",
+                "org": "AS9808 China Mobile",
+                "postal": "510000",
+                "timezone": "Asia/Shanghai"
+            },
+            "browser": {
+                "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120.0 Safari/537.36",
+                "language": "zh-CN",
+                "platform": "MacIntel",
+                "screen": {
+                    "width": 1920,
+                    "height": 1080,
+                    "color_depth": 24
+                },
+                "window": {
+                    "inner_width": 1440,
+                    "inner_height": 900,
+                    "device_pixel_ratio": 2
+                },
+                "timezone": "Asia/Shanghai",
+                "cookie_enabled": true,
+                "hardware_concurrency": 8
+            }
+        }
+    },
+    {
         "fetched_at": "2026-12-07T11:38:05+08:00",
         "url": "https://httpbin.org/get",
         "type": "json",
