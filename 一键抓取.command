@@ -3,7 +3,7 @@
 # 功能：触发抓取 → 等待完成 → 打开数据页面
 
 REPO="970151336/task"
-WORKFLOW_ID="442613081"
+WORKFLOW_ID="443716776"
 DATA_URL="https://970151336.github.io/task/data/history.json"
 PY="/usr/bin/python3"
 
