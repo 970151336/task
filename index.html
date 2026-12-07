@@ -161,7 +161,6 @@
   <div class="card">
     <h2>数据入口</h2>
     <ul class="list">
-      <li><span class="entry-main"><span>原始 JSON 数据（本站）</span><span class="entry-sub" data-entry-sub data-url="data/history.json">加载中…</span></span><a href="data/history.json" target="_blank">查看 ↗</a></li>
       <li><span class="entry-main"><span>GitHub 原始文件（raw）</span><span class="entry-sub" data-entry-sub data-url="https://raw.githubusercontent.com/970151336/task/main/data/history.json">加载中…</span></span><a href="https://raw.githubusercontent.com/970151336/task/main/data/history.json" target="_blank">查看 ↗</a></li>
       <li><span class="entry-main"><span>GitHub Pages 链接</span><span class="entry-sub" data-entry-sub data-url="https://970151336.github.io/task/data/history.json">加载中…</span></span><a href="https://970151336.github.io/task/data/history.json" target="_blank">查看 ↗</a></li>
       <li><span class="entry-main"><span>jsDelivr CDN</span><span class="entry-sub" data-entry-sub data-url="https://cdn.jsdelivr.net/gh/970151336/task@main/data/history.json">加载中…</span></span><a href="https://cdn.jsdelivr.net/gh/970151336/task@main/data/history.json" target="_blank">查看 ↗</a></li>
@@ -215,10 +214,18 @@
       : '暂无记录';
   }
 
-  // 顶部状态 + 最近记录：读本站数据
-  fetch('data/history.json?t=' + Date.now())
-    .then(r => r.json())
-    .then(data => {
+  // GitHub Contents API 返回 base64 内容，解码为数组
+  function decodeApiContent(payload) {
+    const bin = atob((payload.content || '').replace(/\s/g, ''));
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  }
+
+  // 顶部状态 + 最近记录：通过 GitHub 官方 Contents API 读取
+  fetch('https://api.github.com/repos/970151336/task/contents/data/history.json?t=' + Date.now())
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(payload => {
+      const data = decodeApiContent(payload);
       document.getElementById('total').textContent = data.length;
       document.getElementById('latest').textContent = data.length ? fmt(data[0].fetched_at) : '暂无记录';
 
@@ -236,13 +243,6 @@
       document.getElementById('latest').textContent = '读取失败';
       document.getElementById('list').innerHTML = '<li class="empty">数据读取失败，请检查链接</li>';
     });
-
-  // GitHub Contents API 返回 base64 内容，解码为数组
-  function decodeApiContent(payload) {
-    const bin = atob((payload.content || '').replace(/\s/g, ''));
-    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
-  }
 
   // 数据入口：每行按各自的 data-url 独立请求，独立显示记录数和最近时间
   document.querySelectorAll('[data-entry-sub]').forEach(el => {
