@@ -165,6 +165,7 @@
       <li><span class="entry-main"><span>GitHub 原始文件（raw）</span><span class="entry-sub" data-entry-sub data-url="https://raw.githubusercontent.com/970151336/task/main/data/history.json">加载中…</span></span><a href="https://raw.githubusercontent.com/970151336/task/main/data/history.json" target="_blank">查看 ↗</a></li>
       <li><span class="entry-main"><span>GitHub Pages 链接</span><span class="entry-sub" data-entry-sub data-url="https://970151336.github.io/task/data/history.json">加载中…</span></span><a href="https://970151336.github.io/task/data/history.json" target="_blank">查看 ↗</a></li>
       <li><span class="entry-main"><span>jsDelivr CDN</span><span class="entry-sub" data-entry-sub data-url="https://cdn.jsdelivr.net/gh/970151336/task@main/data/history.json">加载中…</span></span><a href="https://cdn.jsdelivr.net/gh/970151336/task@main/data/history.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub API（Contents）</span><span class="entry-sub" data-entry-sub data-kind="api" data-url="https://api.github.com/repos/970151336/task/contents/data/history.json">加载中…</span></span><a href="https://api.github.com/repos/970151336/task/contents/data/history.json" target="_blank">查看 ↗</a></li>
     </ul>
   </div>
 
@@ -236,14 +237,22 @@
       document.getElementById('list').innerHTML = '<li class="empty">数据读取失败，请检查链接</li>';
     });
 
+  // GitHub Contents API 返回 base64 内容，解码为数组
+  function decodeApiContent(payload) {
+    const bin = atob((payload.content || '').replace(/\s/g, ''));
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  }
+
   // 数据入口：每行按各自的 data-url 独立请求，独立显示记录数和最近时间
   document.querySelectorAll('[data-entry-sub]').forEach(el => {
     const url = el.getAttribute('data-url');
     if (!url) return;
+    const isApi = el.getAttribute('data-kind') === 'api';
     const sep = url.indexOf('?') >= 0 ? '&' : '?';
     fetch(url + sep + 't=' + Date.now())
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(data => { el.textContent = summarize(data); })
+      .then(payload => { el.textContent = summarize(isApi ? decodeApiContent(payload) : payload); })
       .catch(() => { el.textContent = '读取失败'; });
   });
 
