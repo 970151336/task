@@ -75,6 +75,22 @@
   }
   button.primary:hover { background: var(--accent-hover); }
   button.primary:active { transform: scale(.99); }
+  button.secondary {
+    width: 100%;
+    margin-top: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  button.secondary:hover { background: #dfe9ff; }
+  button.secondary:active { transform: scale(.99); }
+  button.secondary:disabled { opacity: .7; cursor: wait; }
   .hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; }
   h2 { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
   .list { list-style: none; }
@@ -136,6 +152,7 @@
       </div>
     </div>
     <button class="primary" id="triggerBtn">立即抓取数据</button>
+    <button class="secondary" id="refreshPagesBtn">强制刷新 Pages</button>
     <!-- <div class="hint" id="hint" style="color:#b26a00">测试模式：令牌写在前端，请勿使用高权限令牌，任何人可见</div> -->
   </div>
 
@@ -232,9 +249,30 @@
         },
       });
     });
+
+    const pagesBtn = document.getElementById('refreshPagesBtn');
+    pagesBtn.addEventListener('click', () => {
+      pagesBtn.disabled = true;
+      pagesBtn.innerHTML = '<span class="spinner"></span>正在刷新…';
+      FetchTrigger.refreshPages({
+        onSuccess: (result) => {
+          toast('已触发 Pages 重建', 'Pages 正在重新构建，约 1 分钟后数据页面会更新');
+          pagesBtn.disabled = false;
+          pagesBtn.textContent = '强制刷新 Pages';
+        },
+        onError: (error) => {
+          toast('刷新失败', error.message + (error.raw ? '：' + error.raw : ''));
+          pagesBtn.disabled = false;
+          pagesBtn.textContent = '强制刷新 Pages';
+        },
+      });
+    });
   } else {
     badge.textContent = '请求模块未加载';
     btn.addEventListener('click', () => {
+      toast('模块未加载', 'fetch-trigger.js 未能加载，请刷新页面重试。');
+    });
+    document.getElementById('refreshPagesBtn').addEventListener('click', () => {
       toast('模块未加载', 'fetch-trigger.js 未能加载，请刷新页面重试。');
     });
   }
