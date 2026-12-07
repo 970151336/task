@@ -47,9 +47,13 @@ jobs:
         if: success()
         continue-on-error: true
         run: |
-          gh api -X POST "repos/${{ github.repository }}/deployments" \
-            -f ref=main -f environment=github-pages \
-            -f description="data updated by scheduled fetch"
-          echo "已请求 Pages 重新构建"
+          PAGE_RUN_ID=$(gh api "repos/${{ github.repository }}/actions/runs?per_page=30" \
+            --jq '.workflow_runs[] | select(.name == "pages build and deployment" or .name == "pages-build-deployment") | .id' | head -n 1)
+          if [ -n "$PAGE_RUN_ID" ]; then
+            gh api -X POST "repos/${{ github.repository }}/actions/runs/$PAGE_RUN_ID/rerun"
+            echo "已触发 Pages 重建 (run $PAGE_RUN_ID)"
+          else
+            echo "未找到 Pages 构建记录，跳过"
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
