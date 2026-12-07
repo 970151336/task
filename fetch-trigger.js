@@ -12,7 +12,6 @@
  *   FetchTrigger.collectVisitor().then(visitor => ...);
  *   FetchTrigger.fmt('2026-12-07T10:00:00+08:00');
  *   FetchTrigger.summarize(data);
- *   FetchTrigger.historyListHtml(data);
  *
  * 约定：所有网络方法一律 resolve 一个结果对象，永不 reject：
  *   { ok: true,  status: 200, data: ... }
@@ -62,26 +61,6 @@
   function summarize(data) {
     if (!Array.isArray(data) || !data.length) return '暂无记录';
     return '共 ' + data.length + ' 条记录 · 最近 ' + fmt(data[0].fetched_at);
-  }
-
-  /** 生成最近记录列表的 HTML（含备注与访客 IP 标签） */
-  function historyListHtml(data, options) {
-    if (!Array.isArray(data) || !data.length) {
-      return '<li class="empty">暂无记录</li>';
-    }
-    var limit = (options && options.limit) || 8;
-    return data.slice(0, limit).map(function (r) {
-      var type = r.type === 'json' ? 'JSON' : 'HTML';
-      var noteTag = r.note
-        ? '<span class="note-tag">' + esc(r.note) + '</span>'
-        : '';
-      var ip = r.visitor && r.visitor.geo && r.visitor.geo.ip;
-      var ipTag = ip
-        ? '<span class="note-tag" title="访客 IP">' + esc(ip) + '</span>'
-        : '';
-      return '<li><span class="time">' + fmt(r.fetched_at) + noteTag + ipTag +
-        '</span><span class="meta">' + type + '</span></li>';
-    }).join('');
   }
 
   /* ==================== 请求头 ==================== */
@@ -409,7 +388,6 @@
     fmt: fmt,
     esc: esc,
     summarize: summarize,
-    historyListHtml: historyListHtml,
     config: DEFAULTS,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

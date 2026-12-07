@@ -224,6 +224,23 @@
     document.getElementById('mask').classList.add('show');
   }
 
+  // 仅负责 UI：渲染最近记录列表（本页专用，不放进通用库）
+  function renderHistory(data) {
+    if (!data || !data.length) return '<li class="empty">暂无记录</li>';
+    return data.slice(0, 8).map(r => {
+      const type = r.type === 'json' ? 'JSON' : 'HTML';
+      const noteTag = r.note
+        ? '<span class="note-tag">' + FT.esc(r.note) + '</span>'
+        : '';
+      const ip = r.visitor && r.visitor.geo && r.visitor.geo.ip;
+      const ipTag = ip
+        ? '<span class="note-tag" title="访客 IP">' + FT.esc(ip) + '</span>'
+        : '';
+      return '<li><span class="time">' + FT.fmt(r.fetched_at) + noteTag + ipTag +
+        '</span><span class="meta">' + type + '</span></li>';
+    }).join('');
+  }
+
   const btn = document.getElementById('triggerBtn');
   const badge = document.getElementById('badge');
   const pagesBtn = document.getElementById('refreshPagesBtn');
@@ -245,7 +262,7 @@
       const data = res.data;
       document.getElementById('total').textContent = data.length;
       document.getElementById('latest').textContent = data.length ? FT.fmt(data[0].fetched_at) : '暂无记录';
-      document.getElementById('list').innerHTML = FT.historyListHtml(data);
+      document.getElementById('list').innerHTML = renderHistory(data);
     });
 
     // 数据入口：每行按 data-kind 决定用缓存的 API 数据还是独立请求
