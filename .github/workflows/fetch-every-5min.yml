@@ -43,6 +43,20 @@ jobs:
             git push
           fi
 
+      - name: 强制刷新 jsDelivr CDN 缓存
+        if: success()
+        continue-on-error: true
+        run: |
+          echo "清除 jsDelivr CDN 缓存..."
+          RESULT=$(curl -s --max-time 60 \
+            "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/data/history.json")
+          echo "$RESULT"
+          if echo "$RESULT" | grep -q '"status":"finished"'; then
+            echo "CDN 缓存已刷新"
+          else
+            echo "CDN 刷新未确认（不影响主流程）"
+          fi
+
       - name: 触发 Pages 重新构建
         if: success()
         continue-on-error: true
