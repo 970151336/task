@@ -217,196 +217,67 @@
 
 <script src="fetch-trigger.js"></script>
 <script>
+  // 仅负责 UI：弹窗提示
   function toast(title, text) {
     document.getElementById('modalTitle').textContent = title;
     document.getElementById('modalText').textContent = text;
     document.getElementById('mask').classList.add('show');
   }
 
-  function fmt(s) {
-    const d = new Date(s);
-    if (isNaN(d)) return s;
-    return d.toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
-  }
-
-  // HTML 转义，防止自定义备注里的特殊字符破坏页面结构
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    })[c]);
-  }
-
-  // 生成「共 N 条记录 · 最近 M」摘要文字
-  function summarize(data) {
-    return data.length
-      ? '共 ' + data.length + ' 条记录 · 最近 ' + fmt(data[0].fetched_at)
-      : '暂无记录';
-  }
-
-  // GitHub Contents API 返回 base64 内容，解码为数组
-  function decodeApiContent(payload) {
-    const bin = atob((payload.content || '').replace(/\s/g, ''));
-    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
-  }
-
-  // GitHub API 请求头：带 token 认证（限额 5000/小时），避免匿名 60/小时超限
-  function githubHeaders() {
-    const h = { 'Accept': 'application/vnd.github+json' };
-    if (typeof FetchTrigger !== 'undefined' && FetchTrigger.config && FetchTrigger.config.token) {
-      h['Authorization'] = 'Bearer ' + FetchTrigger.config.token;
-    }
-    return h;
-  }
-
-  // GitHub API 只请求一次：顶部状态和「GitHub API」入口行共享同一份数据
-  const githubDataPromise = fetch(
-    'https://api.github.com/repos/970151336/task/contents/data/history.json?t=' + Date.now(),
-    { headers: githubHeaders() }
-  )
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(payload => decodeApiContent(payload));
-
-  // 顶部状态 + 最近记录（复用同一次请求结果）
-  githubDataPromise
-    .then(data => {
-      document.getElementById('total').textContent = data.length;
-      document.getElementById('latest').textContent = data.length ? fmt(data[0].fetched_at) : '暂无记录';
-
-      const list = document.getElementById('list');
-      if (!data.length) {
-        list.innerHTML = '<li class="empty">暂无记录</li>';
-        return;
-      }
-      list.innerHTML = data.slice(0, 8).map(r => {
-        const type = r.type === 'json' ? 'JSON' : 'HTML';
-        const noteTag = r.note
-          ? '<span class="note-tag">' + esc(r.note) + '</span>'
-          : '';
-        const ip = r.visitor && r.visitor.geo && r.visitor.geo.ip;
-        const ipTag = ip
-          ? '<span class="note-tag" title="访客 IP">' + esc(ip) + '</span>'
-          : '';
-        return '<li><span class="time">' + fmt(r.fetched_at) + noteTag + ipTag + '</span><span class="meta">' + type + '</span></li>';
-      }).join('');
-    })
-    .catch(e => {
-      const limited = e && e.message === 'HTTP 403';
-      document.getElementById('latest').textContent = limited ? 'API 访问受限' : '读取失败';
-      document.getElementById('list').innerHTML =
-        '<li class="empty">' + (limited ? 'GitHub API 请求过于频繁，请稍后再试' : '数据读取失败，请检查链接') + '</li>';
-    });
-
-  // 数据入口：每行按各自的 data-url 独立请求，独立显示记录数和最近时间
-  document.querySelectorAll('[data-entry-sub]').forEach(el => {
-    const url = el.getAttribute('data-url');
-    if (!url) return;
-    if (el.getAttribute('data-kind') === 'api') {
-      // GitHub API 行复用上面那一次请求，不再重复请求
-      githubDataPromise
-        .then(data => { el.textContent = summarize(data); })
-        .catch(e => { el.textContent = (e && e.message === 'HTTP 403') ? 'API 访问受限' : '读取失败'; });
-      return;
-    }
-    const sep = url.indexOf('?') >= 0 ? '&' : '?';
-    fetch(url + sep + 't=' + Date.now())
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(payload => { el.textContent = summarize(payload); })
-      .catch(() => { el.textContent = '读取失败'; });
-  });
-
-  // 收集访客信息：ipinfo.io 的 IP/地理位置 + 浏览器/系统/屏幕信息
-  function collectVisitorInfo() {
-    const nav = navigator || {};
-    const scr = window.screen || {};
-    let tz = '';
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-
-    const browser = {
-      user_agent: nav.userAgent || '',
-      app_name: nav.appName || '',
-      app_version: nav.appVersion || '',
-      language: nav.language || '',
-      languages: (nav.languages || []).join(','),
-      platform: nav.platform || '',
-      vendor: nav.vendor || '',
-      screen: {
-        width: scr.width || 0,
-        height: scr.height || 0,
-        avail_width: scr.availWidth || 0,
-        avail_height: scr.availHeight || 0,
-        color_depth: scr.colorDepth || 0,
-        pixel_depth: scr.pixelDepth || 0,
-      },
-      window: {
-        inner_width: window.innerWidth || 0,
-        inner_height: window.innerHeight || 0,
-        outer_width: window.outerWidth || 0,
-        outer_height: window.outerHeight || 0,
-        device_pixel_ratio: window.devicePixelRatio || 0,
-      },
-      timezone: tz,
-      cookie_enabled: nav.cookieEnabled === true,
-      do_not_track: nav.doNotTrack || '',
-      hardware_concurrency: nav.hardwareConcurrency || 0,
-      device_memory: nav.deviceMemory || 0,
-      max_touch_points: nav.maxTouchPoints || 0,
-      referrer: document.referrer || '',
-      page_url: window.location.href || '',
-    };
-    if (nav.connection) {
-      browser.connection = {
-        effective_type: nav.connection.effectiveType || '',
-        downlink: nav.connection.downlink || 0,
-      };
-    }
-
-    // ipinfo.io 带超时：失败或超时也返回浏览器信息，不阻断抓取
-    const ipPromise = fetch('https://ipinfo.io/json?t=' + Date.now())
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(info => ({
-        ip: info.ip || '',
-        city: info.city || '',
-        region: info.region || '',
-        country: info.country || '',
-        loc: info.loc || '',
-        org: info.org || '',
-        postal: info.postal || '',
-        timezone: info.timezone || '',
-      }))
-      .catch(() => ({ ip: '', error: 'ipinfo 请求失败' }));
-    const timeout = new Promise(resolve => setTimeout(() => resolve({ ip: '', error: 'ipinfo 超时' }), 8000));
-
-    return Promise.race([ipPromise, timeout]).then(geo => ({
-      collected_at: new Date().toISOString(),
-      geo: geo,
-      browser: browser,
-    }));
-  }
-
   const btn = document.getElementById('triggerBtn');
   const badge = document.getElementById('badge');
+  const pagesBtn = document.getElementById('refreshPagesBtn');
+  const FT = window.FetchTrigger;
 
-  if (typeof FetchTrigger !== 'undefined') {
-    //badge.textContent = '前端直连 · 测试模式';
+  if (FT) {
     badge.style.background = '#fff6e6';
     badge.style.color = '#b26a00';
+
+    // 顶部状态 + 最近记录：数据来自工具库（内部缓存，只请求一次）
+    FT.getHistory().then(res => {
+      if (!res.ok) {
+        document.getElementById('latest').textContent =
+          res.status === 403 ? 'API 访问受限' : '读取失败';
+        document.getElementById('list').innerHTML = '<li class="empty">' +
+          (res.status === 403 ? 'GitHub API 请求过于频繁，请稍后再试' : '数据读取失败，请检查链接') + '</li>';
+        return;
+      }
+      const data = res.data;
+      document.getElementById('total').textContent = data.length;
+      document.getElementById('latest').textContent = data.length ? FT.fmt(data[0].fetched_at) : '暂无记录';
+      document.getElementById('list').innerHTML = FT.historyListHtml(data);
+    });
+
+    // 数据入口：每行按 data-kind 决定用缓存的 API 数据还是独立请求
+    document.querySelectorAll('[data-entry-sub]').forEach(el => {
+      const url = el.getAttribute('data-url');
+      if (!url) return;
+      const isApi = el.getAttribute('data-kind') === 'api';
+      const render = res => {
+        el.textContent = res.ok ? FT.summarize(res.data)
+          : (res.status === 403 ? 'API 访问受限' : '读取失败');
+      };
+      if (isApi) FT.getHistory().then(render);
+      else FT.fetchJson(url).then(render);
+    });
+
+    // 立即抓取：先收集访客信息，再带 inputs 触发
     btn.addEventListener('click', () => {
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span>正在收集访客信息…';
       const note = document.getElementById('noteInput').value.trim();
-      collectVisitorInfo().then(visitor => {
+      FT.collectVisitor().then(visitor => {
         btn.innerHTML = '<span class="spinner"></span>正在触发…';
         const inputs = { visitor: JSON.stringify(visitor) };
         if (note) inputs.note = note;
-        FetchTrigger.run({
+        FT.run({
           inputs: inputs,
-          onSuccess: (result) => {
+          onSuccess: () => {
             toast('触发成功', '已触发抓取任务，约 15~30 秒后数据更新');
             badge.textContent = '已触发，等待数据更新';
             setTimeout(() => location.reload(), 7500);
           },
-          onError: (error) => {
+          onError: error => {
             toast('触发失败', error.message + (error.raw ? '：' + error.raw : ''));
             btn.disabled = false;
             btn.textContent = '立即抓取数据';
@@ -415,17 +286,17 @@
       });
     });
 
-    const pagesBtn = document.getElementById('refreshPagesBtn');
+    // 强制刷新 Pages
     pagesBtn.addEventListener('click', () => {
       pagesBtn.disabled = true;
       pagesBtn.innerHTML = '<span class="spinner"></span>正在刷新…';
-      FetchTrigger.refreshPages({
-        onSuccess: (result) => {
+      FT.refreshPages({
+        onSuccess: () => {
           toast('已触发 Pages 重建', 'Pages 正在重新构建，约 1 分钟后数据页面会更新');
           pagesBtn.disabled = false;
           pagesBtn.textContent = '强制刷新 Pages';
         },
-        onError: (error) => {
+        onError: error => {
           toast('刷新失败', error.message + (error.raw ? '：' + error.raw : ''));
           pagesBtn.disabled = false;
           pagesBtn.textContent = '强制刷新 Pages';
@@ -434,12 +305,8 @@
     });
   } else {
     badge.textContent = '请求模块未加载';
-    btn.addEventListener('click', () => {
-      toast('模块未加载', 'fetch-trigger.js 未能加载，请刷新页面重试。');
-    });
-    document.getElementById('refreshPagesBtn').addEventListener('click', () => {
-      toast('模块未加载', 'fetch-trigger.js 未能加载，请刷新页面重试。');
-    });
+    btn.addEventListener('click', () => toast('模块未加载', 'fetch-trigger.js 未能加载，请刷新页面重试。'));
+    pagesBtn.addEventListener('click', () => toast('模块未加载', 'fetch-trigger.js 未能加载，请刷新页面重试。'));
   }
 
   document.getElementById('mask').addEventListener('click', e => {
