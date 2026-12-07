@@ -1,5 +1,70 @@
 [
     {
+        "fetched_at": "2026-12-07T12:14:26+08:00",
+        "url": "https://httpbin.org/get",
+        "type": "json",
+        "data": {
+            "args": [],
+            "headers": {
+                "Accept": "*/*",
+                "Host": "httpbin.org",
+                "User-Agent": "DemoFetcher/1.0 (GitHub Actions)"
+            },
+            "method": "GET",
+            "origin": "40.124.226.226",
+            "url": "https://httpbin.org/get"
+        },
+        "visitor": {
+            "collected_at": "2026-12-07T04:14:17.002Z",
+            "geo": {
+                "ip": "120.235.21.34",
+                "city": "Guangzhou",
+                "region": "Guangdong",
+                "country": "CN",
+                "loc": "23.1167,113.2500",
+                "org": "AS9808 China Mobile Communications Group Co., Ltd.",
+                "postal": "510000",
+                "timezone": "Asia/Shanghai"
+            },
+            "browser": {
+                "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+                "app_name": "Netscape",
+                "app_version": "5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+                "language": "zh-CN",
+                "languages": "zh-CN,zh,en",
+                "platform": "MacIntel",
+                "vendor": "Google Inc.",
+                "screen": {
+                    "width": 1440,
+                    "height": 900,
+                    "avail_width": 1382,
+                    "avail_height": 875,
+                    "color_depth": 24,
+                    "pixel_depth": 24
+                },
+                "window": {
+                    "inner_width": 1382,
+                    "inner_height": 714,
+                    "outer_width": 1382,
+                    "outer_height": 835,
+                    "device_pixel_ratio": 1
+                },
+                "timezone": "Asia/Shanghai",
+                "cookie_enabled": true,
+                "do_not_track": "",
+                "hardware_concurrency": 8,
+                "device_memory": 8,
+                "max_touch_points": 0,
+                "referrer": "",
+                "page_url": "https://970151336.github.io/task/",
+                "connection": {
+                    "effective_type": "4g",
+                    "downlink": 10
+                }
+            }
+        }
+    },
+    {
         "fetched_at": "2026-12-07T12:07:50+08:00",
         "url": "https://httpbin.org/get",
         "type": "json",
