@@ -283,7 +283,11 @@
         const noteTag = r.note
           ? '<span class="note-tag">' + esc(r.note) + '</span>'
           : '';
-        return '<li><span class="time">' + fmt(r.fetched_at) + noteTag + '</span><span class="meta">' + type + '</span></li>';
+        const ip = r.visitor && r.visitor.geo && r.visitor.geo.ip;
+        const ipTag = ip
+          ? '<span class="note-tag" title="访客 IP">' + esc(ip) + '</span>'
+          : '';
+        return '<li><span class="time">' + fmt(r.fetched_at) + noteTag + ipTag + '</span><span class="meta">' + type + '</span></li>';
       }).join('');
     })
     .catch(e => {
@@ -311,6 +315,75 @@
       .catch(() => { el.textContent = '读取失败'; });
   });
 
+  // 收集访客信息：ipinfo.io 的 IP/地理位置 + 浏览器/系统/屏幕信息
+  function collectVisitorInfo() {
+    const nav = navigator || {};
+    const scr = window.screen || {};
+    let tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+
+    const browser = {
+      user_agent: nav.userAgent || '',
+      app_name: nav.appName || '',
+      app_version: nav.appVersion || '',
+      language: nav.language || '',
+      languages: (nav.languages || []).join(','),
+      platform: nav.platform || '',
+      vendor: nav.vendor || '',
+      screen: {
+        width: scr.width || 0,
+        height: scr.height || 0,
+        avail_width: scr.availWidth || 0,
+        avail_height: scr.availHeight || 0,
+        color_depth: scr.colorDepth || 0,
+        pixel_depth: scr.pixelDepth || 0,
+      },
+      window: {
+        inner_width: window.innerWidth || 0,
+        inner_height: window.innerHeight || 0,
+        outer_width: window.outerWidth || 0,
+        outer_height: window.outerHeight || 0,
+        device_pixel_ratio: window.devicePixelRatio || 0,
+      },
+      timezone: tz,
+      cookie_enabled: nav.cookieEnabled === true,
+      do_not_track: nav.doNotTrack || '',
+      hardware_concurrency: nav.hardwareConcurrency || 0,
+      device_memory: nav.deviceMemory || 0,
+      max_touch_points: nav.maxTouchPoints || 0,
+      referrer: document.referrer || '',
+      page_url: window.location.href || '',
+    };
+    if (nav.connection) {
+      browser.connection = {
+        effective_type: nav.connection.effectiveType || '',
+        downlink: nav.connection.downlink || 0,
+      };
+    }
+
+    // ipinfo.io 带超时：失败或超时也返回浏览器信息，不阻断抓取
+    const ipPromise = fetch('https://ipinfo.io/json?t=' + Date.now())
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(info => ({
+        ip: info.ip || '',
+        city: info.city || '',
+        region: info.region || '',
+        country: info.country || '',
+        loc: info.loc || '',
+        org: info.org || '',
+        postal: info.postal || '',
+        timezone: info.timezone || '',
+      }))
+      .catch(() => ({ ip: '', error: 'ipinfo 请求失败' }));
+    const timeout = new Promise(resolve => setTimeout(() => resolve({ ip: '', error: 'ipinfo 超时' }), 8000));
+
+    return Promise.race([ipPromise, timeout]).then(geo => ({
+      collected_at: new Date().toISOString(),
+      geo: geo,
+      browser: browser,
+    }));
+  }
+
   const btn = document.getElementById('triggerBtn');
   const badge = document.getElementById('badge');
 
@@ -320,20 +393,25 @@
     badge.style.color = '#b26a00';
     btn.addEventListener('click', () => {
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span>正在触发…';
+      btn.innerHTML = '<span class="spinner"></span>正在收集访客信息…';
       const note = document.getElementById('noteInput').value.trim();
-      FetchTrigger.run({
-        inputs: note ? { note: note } : undefined,
-        onSuccess: (result) => {
-          toast('触发成功', '已触发抓取任务，约 15~30 秒后数据更新');
-          badge.textContent = '已触发，等待数据更新';
-          setTimeout(() => location.reload(), 7500);
-        },
-        onError: (error) => {
-          toast('触发失败', error.message + (error.raw ? '：' + error.raw : ''));
-          btn.disabled = false;
-          btn.textContent = '立即抓取数据';
-        },
+      collectVisitorInfo().then(visitor => {
+        btn.innerHTML = '<span class="spinner"></span>正在触发…';
+        const inputs = { visitor: JSON.stringify(visitor) };
+        if (note) inputs.note = note;
+        FetchTrigger.run({
+          inputs: inputs,
+          onSuccess: (result) => {
+            toast('触发成功', '已触发抓取任务，约 15~30 秒后数据更新');
+            badge.textContent = '已触发，等待数据更新';
+            setTimeout(() => location.reload(), 7500);
+          },
+          onError: (error) => {
+            toast('触发失败', error.message + (error.raw ? '：' + error.raw : ''));
+            btn.disabled = false;
+            btn.textContent = '立即抓取数据';
+          },
+        });
       });
     });
 

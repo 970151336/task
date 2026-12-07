@@ -17,6 +17,16 @@ if ($note === '') {
     $note = null;
 }
 
+// 可选的访客信息：前端收集的 JSON 字符串（含 IP/地理位置/浏览器/屏幕等）
+$visitor = null;
+$visitorRaw = getenv('VISITOR');
+if ($visitorRaw !== false && trim($visitorRaw) !== '') {
+    $decoded = json_decode($visitorRaw, true);
+    if (is_array($decoded)) {
+        $visitor = $decoded;
+    }
+}
+
 $ch = curl_init($url);
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
@@ -50,6 +60,9 @@ if (is_array($json)) {
     if ($note !== null) {
         $record['note'] = $note;
     }
+    if ($visitor !== null) {
+        $record['visitor'] = $visitor;
+    }
 } else {
     $title = '';
     if (preg_match('/<title[^>]*>(.*?)<\/title>/is', $body, $m)) {
@@ -64,6 +77,9 @@ if (is_array($json)) {
     ];
     if ($note !== null) {
         $record['note'] = $note;
+    }
+    if ($visitor !== null) {
+        $record['visitor'] = $visitor;
     }
 }
 

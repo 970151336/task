@@ -12,6 +12,11 @@ on:
         required: false
         type: string
         default: ''
+      visitor:
+        description: '访客信息 JSON（前端自动收集，可选）'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -37,6 +42,7 @@ jobs:
         env:
           TARGET_URL: https://httpbin.org/get
           NOTE: ${{ inputs.note }}
+          VISITOR: ${{ inputs.visitor }}
 
       - name: 把结果提交回仓库
         run: |
