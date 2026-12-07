@@ -61,13 +61,24 @@ jobs:
         if: success()
         continue-on-error: true
         run: |
-          PAGE_RUN_ID=$(gh api "repos/${{ github.repository }}/actions/runs?per_page=30" \
-            --jq '.workflow_runs[] | select(.name == "pages build and deployment" or .name == "pages-build-deployment") | .id' | head -n 1)
-          if [ -n "$PAGE_RUN_ID" ]; then
-            gh api -X POST "repos/${{ github.repository }}/actions/runs/$PAGE_RUN_ID/rerun"
-            echo "已触发 Pages 重建 (run $PAGE_RUN_ID)"
-          else
+          # 直接定位 Pages 构建 workflow，再查它的最新 run
+          # （不能从 actions/runs 列表里按名字找：抓取任务每 5 分钟一次，会把前 30 条占满）
+          PAGE_WF_ID=$(gh api "repos/${{ github.repository }}/actions/workflows?per_page=100" \
+            --jq '.workflows[] | select(.name == "pages-build-deployment" or (.name | test("pages build and deployment"; "i"))) | .id' | head -n 1)
+          if [ -z "$PAGE_WF_ID" ]; then
+            echo "未找到 Pages 构建 workflow，跳过"
+            exit 0
+          fi
+          PAGE_RUN_ID=$(gh api "repos/${{ github.repository }}/actions/workflows/$PAGE_WF_ID/runs?per_page=1" \
+            --jq '.workflow_runs[0].id // empty')
+          if [ -z "$PAGE_RUN_ID" ]; then
             echo "未找到 Pages 构建记录，跳过"
+            exit 0
+          fi
+          if gh api -X POST "repos/${{ github.repository }}/actions/runs/$PAGE_RUN_ID/rerun"; then
+            echo "已触发 Pages 重建 (workflow $PAGE_WF_ID, run $PAGE_RUN_ID)"
+          else
+            echo "Pages 重建触发失败（可能上一次仍在运行），跳过"
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
