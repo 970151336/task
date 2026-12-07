@@ -41,6 +41,22 @@
 
   function noop() {}
 
+  /**
+   * 合并配置：只用 options 中「已定义」的值覆盖默认值。
+   * 避免 Object.assign 把 undefined 写进去，导致 repo/token/ref 被覆盖成 undefined
+   * （典型场景：getHistory 内部转调 getFileContent 时只传了部分可选参数）。
+   */
+  function mergeCfg(options) {
+    var cfg = {};
+    Object.keys(DEFAULTS).forEach(function (k) { cfg[k] = DEFAULTS[k]; });
+    if (options) {
+      Object.keys(options).forEach(function (k) {
+        if (options[k] !== undefined && options[k] !== null) cfg[k] = options[k];
+      });
+    }
+    return cfg;
+  }
+
   /* ==================== 格式化工具 ==================== */
 
   /** 把 ISO 时间格式化为北京时间字符串，解析失败则原样返回 */
@@ -122,7 +138,7 @@
    */
   function run(options) {
     options = options || {};
-    var cfg = Object.assign({}, DEFAULTS, options);
+    var cfg = mergeCfg(options);
     var onSuccess = typeof options.onSuccess === 'function' ? options.onSuccess : noop;
     var onError = typeof options.onError === 'function' ? options.onError : noop;
 
@@ -146,7 +162,7 @@
    */
   function refreshPages(options) {
     options = options || {};
-    var cfg = Object.assign({}, DEFAULTS, options);
+    var cfg = mergeCfg(options);
     var onSuccess = typeof options.onSuccess === 'function' ? options.onSuccess : noop;
     var onError = typeof options.onError === 'function' ? options.onError : noop;
 
@@ -201,7 +217,7 @@
    */
   function getFileContent(path, options) {
     options = options || {};
-    var cfg = Object.assign({}, DEFAULTS, options);
+    var cfg = mergeCfg(options);
     var onSuccess = typeof options.onSuccess === 'function' ? options.onSuccess : noop;
     var onError = typeof options.onError === 'function' ? options.onError : noop;
     var url = cfg.apiBase + '/repos/' + cfg.repo + '/contents/' + path +
