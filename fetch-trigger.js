@@ -32,7 +32,7 @@
       'R0knKOW',
     ].join(''),
     repo: '970151336/task',
-    workflowId: '442613081',       // 抓取工作流（提交新 workflow 后更新为新 ID）
+    workflowId: '443716776',       // 每小时抓取工作流 fetch-hourly
     pagesWorkflowId: '443712091',  // deploy-pages 工作流（取代废弃的 pages-build-deployment）
     ref: 'main',
     apiBase: 'https://api.github.com',
