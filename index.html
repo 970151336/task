@@ -101,6 +101,8 @@
   .list li:first-child { border-top: none; }
   .list .time { font-variant-numeric: tabular-nums; }
   .list .meta { color: var(--muted); font-size: 12px; }
+  .list .entry-main { display: flex; flex-direction: column; gap: 2px; }
+  .list .entry-sub { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
   .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 20px 0; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
@@ -166,10 +168,10 @@
   <div class="card">
     <h2>数据入口</h2>
     <ul class="list">
-      <li><span>原始 JSON 数据（本站）</span><a href="data/history.json" target="_blank">查看 ↗</a></li>
-      <li><span>GitHub 原始文件（raw）</span><a href="https://raw.githubusercontent.com/970151336/task/main/data/history.json" target="_blank">查看 ↗</a></li>
-      <li><span>GitHub Pages 链接</span><a href="https://970151336.github.io/task/data/history.json" target="_blank">查看 ↗</a></li>
-      <li><span>jsDelivr CDN</span><a href="https://cdn.jsdelivr.net/gh/970151336/task@main/data/history.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>原始 JSON 数据（本站）</span><span class="entry-sub" data-entry-sub>加载中…</span></span><a href="data/history.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub 原始文件（raw）</span><span class="entry-sub" data-entry-sub>加载中…</span></span><a href="https://raw.githubusercontent.com/970151336/task/main/data/history.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub Pages 链接</span><span class="entry-sub" data-entry-sub>加载中…</span></span><a href="https://970151336.github.io/task/data/history.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>jsDelivr CDN</span><span class="entry-sub" data-entry-sub>加载中…</span></span><a href="https://cdn.jsdelivr.net/gh/970151336/task@main/data/history.json" target="_blank">查看 ↗</a></li>
     </ul>
   </div>
 
@@ -211,6 +213,13 @@
     .then(data => {
       document.getElementById('total').textContent = data.length;
       document.getElementById('latest').textContent = data.length ? fmt(data[0].fetched_at) : '暂无记录';
+
+      // 数据入口每个链接下显示：共 N 条记录 · 最近 M
+      const subText = data.length
+        ? '共 ' + data.length + ' 条记录 · 最近 ' + fmt(data[0].fetched_at)
+        : '暂无记录';
+      document.querySelectorAll('[data-entry-sub]').forEach(el => { el.textContent = subText; });
+
       const list = document.getElementById('list');
       if (!data.length) {
         list.innerHTML = '<li class="empty">暂无记录</li>';
@@ -224,6 +233,7 @@
     .catch(() => {
       document.getElementById('latest').textContent = '读取失败';
       document.getElementById('list').innerHTML = '<li class="empty">数据读取失败，请检查链接</li>';
+      document.querySelectorAll('[data-entry-sub]').forEach(el => { el.textContent = '状态读取失败'; });
     });
 
   const btn = document.getElementById('triggerBtn');
