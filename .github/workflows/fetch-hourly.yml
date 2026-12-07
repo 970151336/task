@@ -1,9 +1,9 @@
-name: 每5分钟抓取网页数据
+name: 每小时抓取网页数据
 
 on:
-  # 定时触发：每 5 分钟（北京时间）
+  # 定时触发：每小时整点（北京时间）
   schedule:
-    - cron: '0,5,10,15,20,25,30,35,40,45,50,55 * * * *'
+    - cron: '0 * * * *'
       timezone: Asia/Shanghai
   workflow_dispatch:
     inputs:
@@ -74,24 +74,12 @@ jobs:
         if: success()
         continue-on-error: true
         run: |
-          # 直接定位 Pages 构建 workflow，再查它的最新 run
-          # （不能从 actions/runs 列表里按名字找：抓取任务每 5 分钟一次，会把前 30 条占满）
-          PAGE_WF_ID=$(gh api "repos/${{ github.repository }}/actions/workflows?per_page=100" \
-            --jq '.workflows[] | select(.name == "pages-build-deployment" or (.name | test("pages build and deployment"; "i"))) | .id' | head -n 1)
-          if [ -z "$PAGE_WF_ID" ]; then
-            echo "未找到 Pages 构建 workflow，跳过"
-            exit 0
-          fi
-          PAGE_RUN_ID=$(gh api "repos/${{ github.repository }}/actions/workflows/$PAGE_WF_ID/runs?per_page=1" \
-            --jq '.workflow_runs[0].id // empty')
-          if [ -z "$PAGE_RUN_ID" ]; then
-            echo "未找到 Pages 构建记录，跳过"
-            exit 0
-          fi
-          if gh api -X POST "repos/${{ github.repository }}/actions/runs/$PAGE_RUN_ID/rerun"; then
-            echo "已触发 Pages 重建 (workflow $PAGE_WF_ID, run $PAGE_RUN_ID)"
+          # 用新的 deploy-pages workflow（443712091），dispatch 方式触发
+          if gh api -X POST "repos/${{ github.repository }}/actions/workflows/443712091/dispatches" \
+               -f ref=main; then
+            echo "已触发 Pages 重建 (deploy-pages workflow 443712091)"
           else
-            echo "Pages 重建触发失败（可能上一次仍在运行），跳过"
+            echo "Pages 重建触发失败，跳过"
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

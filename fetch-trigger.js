@@ -32,8 +32,8 @@
       'R0knKOW',
     ].join(''),
     repo: '970151336/task',
-    workflowId: '442613081',       // 抓取工作流
-    pagesWorkflowId: '442604344',  // pages-build-deployment 工作流
+    workflowId: '442613081',       // 抓取工作流（提交新 workflow 后更新为新 ID）
+    pagesWorkflowId: '443712091',  // deploy-pages 工作流（取代废弃的 pages-build-deployment）
     ref: 'main',
     apiBase: 'https://api.github.com',
     historyPath: 'data/history.json',
@@ -158,7 +158,8 @@
   }
 
   /**
-   * 强制刷新 Pages：查 pages 工作流最新 run 并 rerun。
+   * 强制刷新 Pages：dispatch 新的 deploy-pages 工作流（workflow_dispatch，返回 204）。
+   * 不再依赖旧的 pages-build-deployment（那条 run 已失效）。
    */
   function refreshPages(options) {
     options = options || {};
@@ -166,38 +167,14 @@
     var onSuccess = typeof options.onSuccess === 'function' ? options.onSuccess : noop;
     var onError = typeof options.onError === 'function' ? options.onError : noop;
 
-    var listUrl = cfg.apiBase + '/repos/' + cfg.repo +
-      '/actions/workflows/' + cfg.pagesWorkflowId + '/runs?per_page=1';
+    var url = cfg.apiBase + '/repos/' + cfg.repo +
+      '/actions/workflows/' + cfg.pagesWorkflowId + '/dispatches';
 
-    return fetch(listUrl, { headers: headers(cfg) })
-      .then(function (resp) {
-        if (!resp.ok) throw new Error('查询 Pages 构建记录失败：' + resp.status);
-        return resp.json();
-      })
-      .then(function (data) {
-        var runs = data.workflow_runs || [];
-        if (!runs.length) throw new Error('未找到 Pages 构建记录');
-        var runId = runs[0].id;
-        var rerunUrl = cfg.apiBase + '/repos/' + cfg.repo + '/actions/runs/' + runId + '/rerun';
-        return request(rerunUrl, {
-          method: 'POST',
-          headers: headers(cfg),
-          body: '{}',
-        }, 201, function (result) {
-          result.runId = runId;
-          onSuccess(result);
-        }, onError);
-      })
-      .catch(function (e) {
-        var error = {
-          ok: false,
-          status: 0,
-          message: '刷新 Pages 失败：' + (e && e.message ? e.message : String(e)),
-          raw: '',
-        };
-        onError(error);
-        return error;
-      });
+    return request(url, {
+      method: 'POST',
+      headers: headers(cfg),
+      body: JSON.stringify({ ref: cfg.ref }),
+    }, 204, onSuccess, onError);
   }
 
   /* ==================== 文件读取 ==================== */
