@@ -230,11 +230,17 @@
     return h;
   }
 
-  // 顶部状态 + 最近记录：通过 GitHub 官方 Contents API 读取
-  fetch('https://api.github.com/repos/970151336/task/contents/data/history.json?t=' + Date.now(), { headers: githubHeaders() })
+  // GitHub API 只请求一次：顶部状态和「GitHub API」入口行共享同一份数据
+  const githubDataPromise = fetch(
+    'https://api.github.com/repos/970151336/task/contents/data/history.json?t=' + Date.now(),
+    { headers: githubHeaders() }
+  )
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(payload => {
-      const data = decodeApiContent(payload);
+    .then(payload => decodeApiContent(payload));
+
+  // 顶部状态 + 最近记录（复用同一次请求结果）
+  githubDataPromise
+    .then(data => {
       document.getElementById('total').textContent = data.length;
       document.getElementById('latest').textContent = data.length ? fmt(data[0].fetched_at) : '暂无记录';
 
@@ -259,14 +265,18 @@
   document.querySelectorAll('[data-entry-sub]').forEach(el => {
     const url = el.getAttribute('data-url');
     if (!url) return;
-    const isApi = el.getAttribute('data-kind') === 'api';
+    if (el.getAttribute('data-kind') === 'api') {
+      // GitHub API 行复用上面那一次请求，不再重复请求
+      githubDataPromise
+        .then(data => { el.textContent = summarize(data); })
+        .catch(e => { el.textContent = (e && e.message === 'HTTP 403') ? 'API 访问受限' : '读取失败'; });
+      return;
+    }
     const sep = url.indexOf('?') >= 0 ? '&' : '?';
-    // 只有 api.github.com 走认证头；raw/Pages/jsDelivr 是公开静态文件，无需认证
-    const init = isApi ? { headers: githubHeaders() } : {};
-    fetch(url + sep + 't=' + Date.now(), init)
+    fetch(url + sep + 't=' + Date.now())
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(payload => { el.textContent = summarize(isApi ? decodeApiContent(payload) : payload); })
-      .catch(e => { el.textContent = (e && e.message === 'HTTP 403') ? 'API 访问受限' : '读取失败'; });
+      .then(payload => { el.textContent = summarize(payload); })
+      .catch(() => { el.textContent = '读取失败'; });
   });
 
   const btn = document.getElementById('triggerBtn');
