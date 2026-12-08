@@ -238,15 +238,18 @@
    * @param {Object}   [options]              可选配置
    * @param {Object}   [options.inputs]       传给 workflow_dispatch 的自定义 input，常用：
    *                                          - note    {string}  备注/标签，会写进 history.json
-   *                                          - visitor {Object}  访客信息，用 collectVisitor() 获取
+   *                                          - visitor {string}  访客信息，用 collectVisitor() 获取后
+   *                                                            必须 JSON.stringify 转成字符串（API 限制）
    * @param {Function} [options.onSuccess]    成功回调，收到 { ok: true, status: 204 }
    * @param {Function} [options.onError]      失败回调，收到 { ok: false, status, message, raw }
    * @param {string}   [options.token/repo/ref/workflowId] 可覆盖默认配置，一般不用传
    * @returns {Promise<Object>}               结果对象（永不 reject）
    *
    * @example
+   *   // collectVisitor() 需在 async 环境使用；传给 inputs 前必须 JSON.stringify
+   *   const visitor = await FT.collectVisitor();
    *   FT.run({
-   *     inputs: { note: '手动抓取', visitor: await FT.collectVisitor() },
+   *     inputs: { note: '手动抓取', visitor: JSON.stringify(visitor) },
    *     onSuccess: res => toast('已触发'),
    *     onError: err => toast(err.message),
    *   });
@@ -561,8 +564,10 @@
    *                                          browser: { user_agent, language, platform, screen{...}, window{...}, ... }
    *
    * @example
-   *   const visitor = await FT.collectVisitor();
-   *   FT.run({ inputs: { note: '手动抓取', visitor } });
+   *   // GitHub workflow_dispatch 的 input 只接受字符串，记得 JSON.stringify
+   *   FT.collectVisitor().then(visitor => {
+   *     FT.run({ inputs: { note: '手动抓取', visitor: JSON.stringify(visitor) } });
+   *   });
    */
   function collectVisitor(options) {
     options = options || {};
