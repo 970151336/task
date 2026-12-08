@@ -1,5 +1,13 @@
 [
     {
+        "time": "2026-12-08T17:14:19+08:00",
+        "url": "https://httpbin.org/post",
+        "mode": "form",
+        "output": "===== Fallow 提交开始 =====\n时间：2026-12-08T17:14:19+08:00\n目标：https://httpbin.org/post\n方式：FORM\n备注：实测-固定form\n提交内容：username=form-only&password=test\n----------------------------\n第三方响应 HTTP 200：\n{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"application/json, text/plain, */*\",\n    \"Content-Length\": \"32\",\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"FallowClient/1.0 (GitHub Actions)\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"172.202.119.190\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"\",\n  \"files\": {},\n  \"form\": {\n    \"password\": \"test\",\n    \"username\": \"form-only\"\n  },\n  \"json\": null\n}\n\n===== Fallow 提交完成 =====",
+        "note": "实测-固定form",
+        "ok": true
+    },
+    {
         "time": "2026-12-08T16:59:07+08:00",
         "url": "https://httpbin.org/post",
         "mode": "form",
