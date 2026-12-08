@@ -1,5 +1,13 @@
 [
     {
+        "time": "2026-12-08T16:57:50+08:00",
+        "url": "https://httpbin.org/post",
+        "mode": "form",
+        "output": "===== Fallow 提交开始 =====\n时间：2026-12-08T16:57:50+08:00\n目标：https://httpbin.org/post\n方式：FORM\n备注：实测2-确认CDN步骤\n提交内容：username=cdn-test2&password=cdn-test2\n----------------------------\n第三方响应 HTTP 200：\n{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"application/json, text/plain, */*\",\n    \"Content-Length\": \"37\",\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"FallowClient/1.0 (GitHub Actions)\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"57.151.136.180\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"\",\n  \"files\": {},\n  \"form\": {\n    \"password\": \"cdn-test2\",\n    \"username\": \"cdn-test2\"\n  },\n  \"json\": null\n}\n\n===== Fallow 提交完成 =====",
+        "note": "实测2-确认CDN步骤",
+        "ok": true
+    },
+    {
         "time": "2026-12-08T16:57:02+08:00",
         "url": "https://httpbin.org/post",
         "mode": "json",
