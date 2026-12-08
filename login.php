@@ -8,7 +8,7 @@
  * 日志规则：
  *   - 路径：log/fallow.json
  *   - 只保留最近 10 条，最新的排在最前
- *   - 每条记录带时间（北京时间）、目标地址、方式、备注、以及本次全部打印内容
+ *   - 每条记录带时间（北京时间）、目标地址、备注、以及本次全部打印内容
  *
  * 注意：本脚本只写 log/fallow.json，不写 data/history.json；
  *       刷 CDN 和触发 Pages 由 fallow.yml 的后续步骤负责。
@@ -33,7 +33,7 @@ function env_str($name, $default = '')
 /**
  * 把本次打印的全部内容追加写入 log/fallow.json，只保留最近 10 条。
  * @param array $lines 本次运行累积的打印行
- * @param array $meta  附带元数据（目标、方式、备注、是否成功）
+ * @param array $meta  附带元数据（目标、备注、是否成功）
  */
 function write_log($lines, $meta)
 {
@@ -51,7 +51,6 @@ function write_log($lines, $meta)
     $record = [
         'time'   => date('c'),
         'url'    => $meta['url'],
-        'mode'   => $meta['mode'],
         'output' => implode("\n", $lines),
     ];
     if ($meta['note'] !== '') {
@@ -72,15 +71,12 @@ function write_log($lines, $meta)
 
 $url  = env_str('TARGET_URL', 'https://httpbin.org/post');
 $note = env_str('NOTE', '');
-// 提交方式统一为 form 表单编码，不再提供 json 选项
-$mode = 'form';
 
 // 本次运行的所有打印内容先攒在数组里，最后统一输出 + 落盘，保证日志与控制台完全一致
 $lines = [];
 $lines[] = '===== Fallow 提交开始 =====';
 $lines[] = '时间：' . date('c');
 $lines[] = "目标：{$url}";
-$lines[] = '方式：FORM';
 if ($note !== '') {
     $lines[] = "备注：{$note}";
 }
@@ -92,7 +88,7 @@ if (!is_array($payload)) {
     $lines[] = "错误：PAYLOAD 不是合法的 JSON 对象：{$payloadRaw}";
     $lines[] = '===== Fallow 提交失败 =====';
     echo implode("\n", $lines) . "\n";
-    write_log($lines, ['url' => $url, 'mode' => $mode, 'note' => $note, 'ok' => false]);
+    write_log($lines, ['url' => $url, 'note' => $note, 'ok' => false]);
     exit(1);
 }
 
@@ -125,14 +121,14 @@ if ($error !== '') {
     $lines[] = "POST 请求失败：{$error}";
     $lines[] = '===== Fallow 提交失败 =====';
     echo implode("\n", $lines) . "\n";
-    write_log($lines, ['url' => $url, 'mode' => $mode, 'note' => $note, 'ok' => false]);
+    write_log($lines, ['url' => $url, 'note' => $note, 'ok' => false]);
     exit(1);
 }
 if ($httpCode < 200 || $httpCode >= 300) {
     $lines[] = "第三方返回 HTTP {$httpCode}：{$body}";
     $lines[] = '===== Fallow 提交失败 =====';
     echo implode("\n", $lines) . "\n";
-    write_log($lines, ['url' => $url, 'mode' => $mode, 'note' => $note, 'ok' => false]);
+    write_log($lines, ['url' => $url, 'note' => $note, 'ok' => false]);
     exit(1);
 }
 
@@ -141,4 +137,4 @@ $lines[] = $body;
 $lines[] = '===== Fallow 提交完成 =====';
 
 echo implode("\n", $lines) . "\n";
-write_log($lines, ['url' => $url, 'mode' => $mode, 'note' => $note, 'ok' => true]);
+write_log($lines, ['url' => $url, 'note' => $note, 'ok' => true]);
