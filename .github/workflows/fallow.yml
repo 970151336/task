@@ -1,8 +1,9 @@
 name: Fallow · 前端触发的 POST 提交
 
 # 不设定时触发：只由前端网页通过 GitHub API 手动 dispatch。
-# 本工作流跑 login.php 向第三方 POST，把打印内容写入 log/fallow.json（最近 10 条）并提交回仓库。
-# 不写 data/history.json、不刷 CDN、不触发 Pages。
+# 本工作流跑 login.php 向第三方 POST，把打印内容写入 log/fallow.json（最近 10 条）并提交回仓库，
+# 随后显式 dispatch deploy-pages，让 Pages 上的日志同步更新。
+# 不写 data/history.json、不刷 CDN。
 on:
   workflow_dispatch:
     inputs:
@@ -30,9 +31,10 @@ on:
         type: string
         default: ''
 
-# 需要写权限：把 log/fallow.json 提交回仓库
+# 需要写权限：把 log/fallow.json 提交回仓库，并 dispatch Pages 部署
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: fallow-post
@@ -71,3 +73,14 @@ jobs:
             git commit -m "log: fallow $(TZ=Asia/Shanghai date +'%Y-%m-%dT%H:%M:%S%:z')"
             git push
           fi
+
+      # GITHUB_TOKEN 的 push 不会触发其他 workflow（防止循环），所以显式 dispatch Pages 部署
+      - name: 触发 Pages 部署以更新线上日志
+        if: always()
+        continue-on-error: true
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/443712091/dispatches" \
+            -f ref=main
+          echo "已触发 Pages 部署"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
