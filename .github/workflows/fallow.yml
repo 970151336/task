@@ -17,14 +17,6 @@ on:
         required: false
         type: string
         default: '{"username":"demo","password":"demo"}'
-      post_mode:
-        description: '提交方式：form 表单编码 或 json 请求体'
-        required: false
-        type: choice
-        options:
-          - form
-          - json
-        default: form
       note:
         description: '可选备注，写入日志便于区分本次提交'
         required: false
@@ -57,7 +49,6 @@ jobs:
         env:
           TARGET_URL: ${{ inputs.target_url }}
           PAYLOAD: ${{ inputs.payload }}
-          POST_MODE: ${{ inputs.post_mode }}
           NOTE: ${{ inputs.note }}
 
       # 无论 POST 成功或失败都提交日志：login.php 在两种情况下都会写入 log/fallow.json
