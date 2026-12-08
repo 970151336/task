@@ -7,7 +7,8 @@
  *
  *   FetchTrigger.run({ inputs: { note: '标签' }, onSuccess: fn, onError: fn });
  *   FetchTrigger.refreshPages({ onSuccess: fn });
- *   FetchTrigger.fallow({ inputs: { target_url: '...', payload: '{}' }, onSuccess: fn, onError: fn });
+ *   FetchTrigger.fallow({ user: 'demo' }, 'https://api.example.com', '备注', { onSuccess: fn, onError: fn });
+ *   FetchTrigger.fallow();  // 三个参数都可省略，全部走默认值
  *   FetchTrigger.getHistory().then(res => { if (res.ok) console.log(res.data); });
  *   FetchTrigger.fetchJson('https://.../data.json').then(res => ...);
  *   FetchTrigger.collectVisitor().then(visitor => ...);
@@ -36,6 +37,7 @@
     workflowId: 'fetch-hourly.yml',    // 每小时抓取工作流（文件名即可，无需数字 ID）
     pagesWorkflowId: 'deploy-pages.yml', // Pages 部署工作流（取代废弃的 pages-build-deployment）
     fallowWorkflowId: 'fallow.yml',    // POST 提交工作流
+    fallowApi: 'https://httpbin.org/post', // fallow 默认转发地址（demo）
     ref: 'main',
     apiBase: 'https://api.github.com',
     historyPath: 'data/history.json',
@@ -182,22 +184,55 @@
   /**
    * 触发 Fallow 工作流：把参数交给 login.php，向第三方网站 POST 数据。
    * 会写 log/fallow.json、刷 CDN 并触发 Pages 部署；不写 data/history.json。
-   * @param {Object}   [options.inputs]   传给 workflow_dispatch 的 input，
-   *                                      如 { target_url, payload, note }
+   *
+   * 三个位置参数都可选，按顺序传入即可：
+   * @param {Object|Array}  [data]     要 POST 的数据（对象/字典/数组），默认 {}
+   * @param {string}        [api]      要转发的第三方地址，默认 https://httpbin.org/post
+   * @param {string}        [note]     备注，默认空
+   * @param {Object}        [options]  可选：onSuccess/onError 回调，及 token/repo/ref 等配置覆盖
+   *
+   * 兼容旧写法：fallow({ inputs: { target_url, payload, note }, onSuccess, onError })
    */
-  function fallow(options) {
+  function fallow(data, api, note, options) {
+    // 旧写法兼容：首个参数是含 inputs 的对象时，还原为新的三个参数
+    if (data && typeof data === 'object' && !Array.isArray(data) &&
+        data.inputs && typeof data.inputs === 'object') {
+      var legacy = data;
+      options = options || legacy;
+      data = legacy.inputs.payload;
+      api = legacy.inputs.target_url;
+      note = legacy.inputs.note;
+    }
     options = options || {};
     var cfg = mergeCfg(options);
     var onSuccess = typeof options.onSuccess === 'function' ? options.onSuccess : noop;
     var onError = typeof options.onError === 'function' ? options.onError : noop;
 
+    // 数据：对象/数组序列化为 JSON 字符串；已是字符串则原样使用
+    var payload;
+    if (data === undefined || data === null) {
+      payload = '{}';
+    } else if (typeof data === 'string') {
+      payload = data;
+    } else {
+      try {
+        payload = JSON.stringify(data);
+      } catch (e) {
+        payload = '{}';
+      }
+    }
+
+    var inputs = {
+      target_url: (typeof api === 'string' && api.trim()) ? api.trim() : cfg.fallowApi,
+      payload: payload,
+    };
+    if (note !== undefined && note !== null && String(note) !== '') {
+      inputs.note = String(note);
+    }
+
     var url = cfg.apiBase + '/repos/' + cfg.repo +
       '/actions/workflows/' + cfg.fallowWorkflowId + '/dispatches';
-
-    var body = { ref: cfg.ref };
-    if (options.inputs && typeof options.inputs === 'object') {
-      body.inputs = options.inputs;
-    }
+    var body = { ref: cfg.ref, inputs: inputs };
 
     return request(url, {
       method: 'POST',
