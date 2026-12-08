@@ -143,6 +143,8 @@
     background: #fff;
   }
   .note-input:focus { outline: none; border-color: var(--accent); }
+  .field-label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
+  select.note-input { appearance: auto; cursor: pointer; }
   .list .note-tag {
     display: inline-block;
     font-size: 11px;
@@ -180,6 +182,23 @@
     <!-- <div class="hint" id="hint" style="color:#b26a00">测试模式：令牌写在前端，请勿使用高权限令牌，任何人可见</div> -->
   </div>
   
+  <div class="card">
+    <h2>第三方提交（Fallow）</h2>
+    <p class="hint" style="text-align:left;margin:0 0 6px">前端提供参数 → 工作流运行 login.php → 向第三方 POST。仅前端触发，不定时、不更新数据、不部署 Pages。</p>
+    <label class="field-label" for="fallowTarget">第三方地址</label>
+    <input class="note-input" id="fallowTarget" type="text" value="https://httpbin.org/post" placeholder="留空则用 demo 站点" />
+    <label class="field-label" for="fallowPayload">提交的数据（JSON 对象）</label>
+    <input class="note-input" id="fallowPayload" type="text" value='{"username":"demo","password":"demo"}' />
+    <label class="field-label" for="fallowMode">提交方式</label>
+    <select class="note-input" id="fallowMode">
+      <option value="form">form（表单编码）</option>
+      <option value="json">json（请求体）</option>
+    </select>
+    <label class="field-label" for="fallowNote">备注（可选）</label>
+    <input class="note-input" id="fallowNote" type="text" maxlength="100" placeholder="仅打印到日志，便于区分" />
+    <button class="secondary" id="fallowBtn">提交到第三方</button>
+  </div>
+
   <div class="card">
     <h2>数据入口</h2>
     <ul class="list">
@@ -244,6 +263,7 @@
   const btn = document.getElementById('triggerBtn');
   const badge = document.getElementById('badge');
   const pagesBtn = document.getElementById('refreshPagesBtn');
+  const fallowBtn = document.getElementById('fallowBtn');
   const FT = window.FetchTrigger;
 
   if (FT) {
@@ -303,6 +323,40 @@
       });
     });
 
+    // 第三方提交：读取表单 → 交给你写的 JS 库触发工作流
+    fallowBtn.addEventListener('click', () => {
+      let payload;
+      try {
+        payload = JSON.stringify(JSON.parse(document.getElementById('fallowPayload').value));
+      } catch (e) {
+        toast('数据格式错误', '提交的数据必须是合法的 JSON 对象，例如 {"username":"demo"}');
+        return;
+      }
+      const inputs = {
+        target_url: document.getElementById('fallowTarget').value.trim() || 'https://httpbin.org/post',
+        payload: payload,
+        post_mode: document.getElementById('fallowMode').value,
+      };
+      const note = document.getElementById('fallowNote').value.trim();
+      if (note) inputs.note = note;
+
+      fallowBtn.disabled = true;
+      fallowBtn.innerHTML = '<span class="spinner"></span>正在提交…';
+      FT.fallow({
+        inputs: inputs,
+        onSuccess: () => {
+          toast('已触发提交', '工作流正在运行 login.php，约 15~30 秒后可到 Actions 日志查看第三方响应');
+          fallowBtn.disabled = false;
+          fallowBtn.textContent = '提交到第三方';
+        },
+        onError: error => {
+          toast('提交失败', error.message + (error.raw ? '：' + error.raw : ''));
+          fallowBtn.disabled = false;
+          fallowBtn.textContent = '提交到第三方';
+        },
+      });
+    });
+
     // 强制刷新 Pages
     pagesBtn.addEventListener('click', () => {
       pagesBtn.disabled = true;
@@ -324,6 +378,7 @@
     badge.textContent = '请求模块未加载';
     btn.addEventListener('click', () => toast('模块未加载', 'fetch-trigger.js 未能加载，请刷新页面重试。'));
     pagesBtn.addEventListener('click', () => toast('模块未加载', 'fetch-trigger.js 未能加载，请刷新页面重试。'));
+    fallowBtn.addEventListener('click', () => toast('模块未加载', 'fetch-trigger.js 未能加载，请刷新页面重试。'));
   }
 
   document.getElementById('mask').addEventListener('click', e => {
