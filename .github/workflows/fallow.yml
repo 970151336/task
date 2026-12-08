@@ -2,8 +2,8 @@ name: Fallow · 前端触发的 POST 提交
 
 # 不设定时触发：只由前端网页通过 GitHub API 手动 dispatch。
 # 本工作流跑 login.php 向第三方 POST，把打印内容写入 log/fallow.json（最近 10 条）并提交回仓库，
-# 随后显式 dispatch deploy-pages，让 Pages 上的日志同步更新。
-# 不写 data/history.json、不刷 CDN。
+# 随后刷新 jsDelivr CDN 缓存，并显式 dispatch deploy-pages，让 Pages 上的日志同步更新。
+# 不写 data/history.json。
 on:
   workflow_dispatch:
     inputs:
@@ -72,6 +72,21 @@ jobs:
           else
             git commit -m "log: fallow $(TZ=Asia/Shanghai date +'%Y-%m-%dT%H:%M:%S%:z')"
             git push
+          fi
+
+      # 日志 push 后刷新 jsDelivr CDN 缓存（针对 log/fallow.json）
+      - name: 强制刷新 jsDelivr CDN 缓存
+        if: always()
+        continue-on-error: true
+        run: |
+          echo "清除 jsDelivr CDN 缓存..."
+          RESULT=$(curl -s --max-time 60 \
+            "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/log/fallow.json")
+          echo "$RESULT"
+          if echo "$RESULT" | grep -q '"status":"finished"'; then
+            echo "CDN 缓存已刷新"
+          else
+            echo "CDN 刷新未确认（不影响主流程）"
           fi
 
       # GITHUB_TOKEN 的 push 不会触发其他 workflow（防止循环），所以显式 dispatch Pages 部署
