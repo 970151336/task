@@ -7,6 +7,7 @@
  *
  *   FetchTrigger.run({ inputs: { note: '标签' }, onSuccess: fn, onError: fn });
  *   FetchTrigger.refreshPages({ onSuccess: fn });
+ *   FetchTrigger.fallow({ inputs: { target_url: '...', payload: '{}' }, onSuccess: fn, onError: fn });
  *   FetchTrigger.getHistory().then(res => { if (res.ok) console.log(res.data); });
  *   FetchTrigger.fetchJson('https://.../data.json').then(res => ...);
  *   FetchTrigger.collectVisitor().then(visitor => ...);
@@ -34,6 +35,7 @@
     repo: '970151336/task',
     workflowId: '443716776',       // 每小时抓取工作流 fetch-hourly
     pagesWorkflowId: '443712091',  // deploy-pages 工作流（取代废弃的 pages-build-deployment）
+    fallowWorkflowId: 'fallow.yml', // POST 提交工作流（用文件名即可，无需数字 ID）
     ref: 'main',
     apiBase: 'https://api.github.com',
     historyPath: 'data/history.json',
@@ -174,6 +176,33 @@
       method: 'POST',
       headers: headers(cfg),
       body: JSON.stringify({ ref: cfg.ref }),
+    }, 204, onSuccess, onError);
+  }
+
+  /**
+   * 触发 Fallow 工作流：把参数交给 login.php，向第三方网站 POST 数据。
+   * 不写数据、不刷 CDN、不触发 Pages，跟抓取/部署流程互相独立。
+   * @param {Object}   [options.inputs]   传给 workflow_dispatch 的 input，
+   *                                      如 { target_url, payload, post_mode, note }
+   */
+  function fallow(options) {
+    options = options || {};
+    var cfg = mergeCfg(options);
+    var onSuccess = typeof options.onSuccess === 'function' ? options.onSuccess : noop;
+    var onError = typeof options.onError === 'function' ? options.onError : noop;
+
+    var url = cfg.apiBase + '/repos/' + cfg.repo +
+      '/actions/workflows/' + cfg.fallowWorkflowId + '/dispatches';
+
+    var body = { ref: cfg.ref };
+    if (options.inputs && typeof options.inputs === 'object') {
+      body.inputs = options.inputs;
+    }
+
+    return request(url, {
+      method: 'POST',
+      headers: headers(cfg),
+      body: JSON.stringify(body),
     }, 204, onSuccess, onError);
   }
 
@@ -374,6 +403,7 @@
   global.FetchTrigger = {
     run: run,
     refreshPages: refreshPages,
+    fallow: fallow,
     getHistory: getHistory,
     getFileContent: getFileContent,
     fetchJson: fetchJson,
