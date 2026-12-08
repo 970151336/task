@@ -390,17 +390,12 @@
         toast('数据格式错误', '提交的数据必须是合法的 JSON 对象，例如 {"username":"demo"}');
         return;
       }
-      const inputs = {
-        target_url: document.getElementById('fallowTarget').value.trim() || 'https://httpbin.org/post',
-        payload: payload,
-      };
+      const api = document.getElementById('fallowTarget').value.trim();
       const note = document.getElementById('fallowNote').value.trim();
-      if (note) inputs.note = note;
 
       fallowBtn.disabled = true;
       fallowBtn.innerHTML = '<span class="spinner dark"></span>正在提交…';
-      FT.fallow({
-        inputs: inputs,
+      FT.fallow(payload, api, note, {
         onSuccess: () => {
           toast('已触发提交', '工作流正在运行 login.php，约 15~30 秒后可到 Actions 日志查看第三方响应');
           fallowBtn.disabled = false;
