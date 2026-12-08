@@ -33,9 +33,9 @@
       'R0knKOW',
     ].join(''),
     repo: '970151336/task',
-    workflowId: '443716776',       // 每小时抓取工作流 fetch-hourly
-    pagesWorkflowId: '443712091',  // deploy-pages 工作流（取代废弃的 pages-build-deployment）
-    fallowWorkflowId: 'fallow.yml', // POST 提交工作流（用文件名即可，无需数字 ID）
+    workflowId: 'fetch-hourly.yml',    // 每小时抓取工作流（文件名即可，无需数字 ID）
+    pagesWorkflowId: 'deploy-pages.yml', // Pages 部署工作流（取代废弃的 pages-build-deployment）
+    fallowWorkflowId: 'fallow.yml',    // POST 提交工作流
     ref: 'main',
     apiBase: 'https://api.github.com',
     historyPath: 'data/history.json',
@@ -181,7 +181,7 @@
 
   /**
    * 触发 Fallow 工作流：把参数交给 login.php，向第三方网站 POST 数据。
-   * 不写数据、不刷 CDN、不触发 Pages，跟抓取/部署流程互相独立。
+   * 会写 log/fallow.json、刷 CDN 并触发 Pages 部署；不写 data/history.json。
    * @param {Object}   [options.inputs]   传给 workflow_dispatch 的 input，
    *                                      如 { target_url, payload, post_mode, note }
    */
