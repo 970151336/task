@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fetch-trigger.js 演示</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      max-width: 640px;
+      margin: 60px auto;
+      padding: 0 20px;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    .hint { font-size: 13px; color: #6b7280; margin: 0 0 20px; line-height: 1.6; }
+    button {
+      width: 100%;
+      padding: 12px 20px;
+      font-size: 15px;
+      color: #fff;
+      background: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button.green { background: #059669; }
+    button.green:hover { background: #047857; }
+    button.purple { background: #7c3aed; }
+    button.purple:hover { background: #6d28d9; }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    .result {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+      display: none;
+    }
+    .result.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .result.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .result.info { display: block; background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>fetch-trigger.js 演示</h1>
+    <p class="hint">三个按钮分别演示通用库的三个方法，均引用线上库。</p>
+  </div>
+
+  <!-- 按钮一：Fallow 第三方提交 -->
+  <div class="card">
+    <h2>① 提交到第三方（Fallow）</h2>
+    <p class="hint">调用 fallow() 向第三方 POST 一组写死的数据。约 15~30 秒后可到 Actions 日志查看响应。</p>
+    <button id="fallowBtn">提交到第三方</button>
+    <div class="result" id="fallowResult"></div>
+  </div>
+
+  <!-- 按钮二：强制刷新 Pages -->
+  <div class="card">
+    <h2>② 强制刷新 Pages</h2>
+    <p class="hint">调用 refreshPages() 触发 Pages 重新部署。约 15~30 秒后线上页面更新。</p>
+    <button class="green" id="refreshBtn">强制刷新 Pages</button>
+    <div class="result" id="refreshResult"></div>
+  </div>
+
+  <!-- 按钮三：获取最新日志 -->
+  <div class="card">
+    <h2>③ 获取最新日志</h2>
+    <p class="hint">调用 getFileContent() 读取 log/fallow.json，显示最新一条记录。</p>
+    <button class="purple" id="logBtn">获取最新日志</button>
+    <div class="result" id="logResult"></div>
+  </div>
+
+  <!-- 引用线上通用库 -->
+  <script src="https://970151336.github.io/task/fetch-trigger.js"></script>
+  <script>
+    var FT = window.FetchTrigger;
+
+    /* ---------- 按钮一：Fallow ---------- */
+    var fallowBtn = document.getElementById('fallowBtn');
+    var fallowResult = document.getElementById('fallowResult');
+
+    // 写死在代码里的参数
+    var DATA = [
+      { username: 'demo', password: 'demo123' },
+      { action: 'login', source: 'demo.html' },
+    ];
+    var API = 'https://httpbin.org/post';
+    var NOTE = 'demo.html 写死参数测试';
+
+    fallowBtn.addEventListener('click', function () {
+      fallowBtn.disabled = true;
+      fallowBtn.textContent = '提交中…';
+      fallowResult.className = 'result';
+      fallowResult.textContent = '';
+
+      if (!FT || typeof FT.fallow !== 'function') {
+        fallowResult.className = 'result err';
+        fallowResult.textContent = '库加载失败：FetchTrigger.fallow 不存在，请检查网络或库地址。';
+        fallowBtn.disabled = false;
+        fallowBtn.textContent = '提交到第三方';
+        return;
+      }
+
+      // fallow(data, api, note, options) —— 前三个参数可选，这里全部写死
+      FT.fallow(DATA, API, NOTE, {
+        onSuccess: function (res) {
+          fallowResult.className = 'result ok';
+          fallowResult.textContent = '触发成功（HTTP ' + res.status + '）\n工作流正在运行 login.php，稍后可查看 Actions 日志与 log/fallow.json。';
+          fallowBtn.disabled = false;
+          fallowBtn.textContent = '提交到第三方';
+        },
+        onError: function (err) {
+          fallowResult.className = 'result err';
+          fallowResult.textContent = '触发失败：' + err.message + (err.raw ? '\n' + err.raw : '');
+          fallowBtn.disabled = false;
+          fallowBtn.textContent = '提交到第三方';
+        },
+      });
+    });
+
+    /* ---------- 按钮二：强制刷新 Pages ---------- */
+    var refreshBtn = document.getElementById('refreshBtn');
+    var refreshResult = document.getElementById('refreshResult');
+
+    refreshBtn.addEventListener('click', function () {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = '刷新中…';
+      refreshResult.className = 'result';
+      refreshResult.textContent = '';
+
+      if (!FT || typeof FT.refreshPages !== 'function') {
+        refreshResult.className = 'result err';
+        refreshResult.textContent = '库加载失败：FetchTrigger.refreshPages 不存在，请检查网络或库地址。';
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '强制刷新 Pages';
+        return;
+      }
+
+      // refreshPages(options) —— 触发 deploy-pages 工作流重新部署
+      FT.refreshPages({
+        onSuccess: function (res) {
+          refreshResult.className = 'result ok';
+          refreshResult.textContent = '触发成功（HTTP ' + res.status + '）\nPages 正在重新部署，稍后刷新页面即可看到最新内容。';
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = '强制刷新 Pages';
+        },
+        onError: function (err) {
+          refreshResult.className = 'result err';
+          refreshResult.textContent = '触发失败：' + err.message + (err.raw ? '\n' + err.raw : '');
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = '强制刷新 Pages';
+        },
+      });
+    });
+
+    /* ---------- 按钮三：获取最新日志 ---------- */
+    var logBtn = document.getElementById('logBtn');
+    var logResult = document.getElementById('logResult');
+
+    logBtn.addEventListener('click', function () {
+      logBtn.disabled = true;
+      logBtn.textContent = '读取中…';
+      logResult.className = 'result';
+      logResult.textContent = '';
+
+      if (!FT || typeof FT.getFileContent !== 'function') {
+        logResult.className = 'result err';
+        logResult.textContent = '库加载失败：FetchTrigger.getFileContent 不存在，请检查网络或库地址。';
+        logBtn.disabled = false;
+        logBtn.textContent = '获取最新日志';
+        return;
+      }
+
+      // 弹框查看当前访客信息（IP / 地理位置 / 浏览器 / 系统 / 屏幕）
+      FT.collectVisitor().then(visitor => {
+        alert(JSON.stringify(visitor, null, 2));
+      });
+
+      // getFileContent(path) —— data 已是解析好的 JSON（log/fallow.json 是数组）
+      FT.getFileContent('log/fallow.json', {
+        onSuccess: function (res) {
+          var list = Array.isArray(res.data) ? res.data : [];
+          if (!list.length) {
+            logResult.className = 'result info';
+            logResult.textContent = '日志文件为空，暂无记录。';
+          } else {
+            var r = list[0]; // 最新一条（写入时最新排最前）
+            logResult.className = 'result info';
+            logResult.textContent =
+              '时间：' + (r.time || '-') + '\n' +
+              '目标：' + (r.url || '-') + '\n' +
+              '备注：' + (r.note || '(无)') + '\n' +
+              '状态：' + (r.ok ? '成功' : '失败') + '\n\n' +
+              '--- 打印内容 ---\n' + (r.output || '(空)');
+          }
+          logBtn.disabled = false;
+          logBtn.textContent = '获取最新日志';
+        },
+        onError: function (err) {
+          logResult.className = 'result err';
+          logResult.textContent = '读取失败：' + err.message + (err.raw ? '\n' + err.raw : '');
+          logBtn.disabled = false;
+          logBtn.textContent = '获取最新日志';
+        },
+      });
+    });
+  </script>
+</body>
+</html>
