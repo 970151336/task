@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数据抓取控制台</title>
+<title>数据控制台</title>
 <style>
   :root {
     --bg: #f5f7fa;
@@ -17,6 +17,9 @@
     --warn: #b26a00;
     --warn-soft: #fff6e6;
     --ok: #1a8a5a;
+    --ok-soft: #e8f6ef;
+    --fail: #c0392b;
+    --fail-soft: #fdecea;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -53,7 +56,7 @@
     align-items: baseline;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
   .status-row .label { font-size: 13px; color: var(--muted); }
   .status-row .value { font-size: 15px; font-weight: 600; }
@@ -75,6 +78,7 @@
   }
   button.primary:hover { background: var(--accent-hover); }
   button.primary:active { transform: scale(.99); }
+  button.primary:disabled { opacity: .7; cursor: wait; }
   button.secondary {
     width: 100%;
     margin-top: 10px;
@@ -92,7 +96,12 @@
   button.secondary:active { transform: scale(.99); }
   button.secondary:disabled { opacity: .7; cursor: wait; }
   .hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; }
-  h2 { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+  h2 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .section-title {
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    margin: 20px 0 10px; padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  .section-title.first { margin-top: 14px; padding-top: 0; border-top: none; }
   .list { list-style: none; }
   .list li {
     display: flex; justify-content: space-between; align-items: center;
@@ -129,8 +138,8 @@
     display: inline-block; vertical-align: middle; margin-right: 8px;
     animation: spin .7s linear infinite;
   }
+  .spinner.dark { border-color: rgba(59,110,245,.3); border-top-color: var(--accent); }
   @keyframes spin { to { transform: rotate(360deg); } }
-  button.primary:disabled { opacity: .7; cursor: wait; }
   .note-input {
     width: 100%;
     padding: 12px 14px;
@@ -144,28 +153,48 @@
   }
   .note-input:focus { outline: none; border-color: var(--accent); }
   .field-label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
-  select.note-input { appearance: auto; cursor: pointer; }
-  .list .note-tag {
+  .list .note-tag, .list .state-tag {
     display: inline-block;
     font-size: 11px;
-    color: var(--accent);
-    background: var(--accent-soft);
     border-radius: 4px;
     padding: 1px 7px;
     margin-left: 8px;
   }
+  .note-tag { color: var(--accent); background: var(--accent-soft); }
+  .state-tag.ok { color: var(--ok); background: var(--ok-soft); }
+  .state-tag.fail { color: var(--fail); background: var(--fail-soft); }
   footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 28px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>数据抓取控制台</h1>
-    <p>定时抓取状态与历史记录</p>
+    <h1>数据控制台</h1>
+    <p>抓取与第三方提交 · 数据入口与最近记录</p>
   </header>
 
+  <!-- 1. 强制刷新配置 -->
   <div class="card">
+    <h2>强制刷新配置</h2>
+    <p class="hint" style="text-align:left;margin:6px 0 12px">手动触发 Pages 重新构建，让最新的数据文件上线。</p>
+    <button class="secondary" id="refreshPagesBtn" style="margin-top:0">强制刷新 Pages</button>
+  </div>
+
+  <!-- 2. 其他入口 -->
+  <div class="card">
+    <h2>其他入口</h2>
+    <ul class="list">
+      <li><span>GitHub Actions（手动触发）</span><a href="https://github.com/970151336/task/actions/workflows/fetch-hourly.yml" target="_blank">打开 ↗</a></li>
+      <li><span>仓库源码</span><a href="https://github.com/970151336/task" target="_blank">打开 ↗</a></li>
+    </ul>
+  </div>
+
+  <!-- 3. 立即抓取数据 -->
+  <div class="card">
+    <h2>立即抓取数据</h2>
     <span class="badge" id="badge"></span>
+
+    <div class="section-title first">操作</div>
     <div class="status-row">
       <div>
         <div class="label">最近抓取</div>
@@ -178,47 +207,48 @@
     </div>
     <input class="note-input" id="noteInput" type="text" maxlength="100" placeholder="本次抓取的备注/标签（可选，留空则不记录）" />
     <button class="primary" id="triggerBtn">立即抓取数据</button>
-    <button class="secondary" id="refreshPagesBtn">强制刷新 Pages</button>
-    <!-- <div class="hint" id="hint" style="color:#b26a00">测试模式：令牌写在前端，请勿使用高权限令牌，任何人可见</div> -->
-  </div>
-  
-  <div class="card">
-    <h2>第三方提交（Fallow）</h2>
-    <p class="hint" style="text-align:left;margin:0 0 6px">前端提供参数 → 工作流运行 login.php → 向第三方 POST（表单编码）。仅前端触发，不定时、不更新数据；提交后写日志、刷 CDN 并重新部署 Pages。</p>
-    <label class="field-label" for="fallowTarget">第三方地址</label>
-    <input class="note-input" id="fallowTarget" type="text" value="https://httpbin.org/post" placeholder="留空则用 demo 站点" />
-    <label class="field-label" for="fallowPayload">提交的数据（JSON 对象）</label>
-    <input class="note-input" id="fallowPayload" type="text" value='{"username":"demo","password":"demo"}' />
-    <label class="field-label" for="fallowNote">备注（可选）</label>
-    <input class="note-input" id="fallowNote" type="text" maxlength="100" placeholder="仅打印到日志，便于区分" />
-    <button class="secondary" id="fallowBtn">提交到第三方</button>
-  </div>
 
-  <div class="card">
-    <h2>数据入口</h2>
+    <div class="section-title">数据入口</div>
     <ul class="list">
       <li><span class="entry-main"><span>GitHub 原始文件（raw）</span><span class="entry-sub" data-entry-sub data-url="https://raw.githubusercontent.com/970151336/task/main/data/history.json">加载中…</span></span><a href="https://raw.githubusercontent.com/970151336/task/main/data/history.json" target="_blank">查看 ↗</a></li>
       <li><span class="entry-main"><span>GitHub Pages 链接</span><span class="entry-sub" data-entry-sub data-url="https://970151336.github.io/task/data/history.json">加载中…</span></span><a href="https://970151336.github.io/task/data/history.json" target="_blank">查看 ↗</a></li>
       <li><span class="entry-main"><span>jsDelivr CDN</span><span class="entry-sub" data-entry-sub data-url="https://cdn.jsdelivr.net/gh/970151336/task@main/data/history.json">加载中…</span></span><a href="https://cdn.jsdelivr.net/gh/970151336/task@main/data/history.json" target="_blank">查看 ↗</a></li>
       <li><span class="entry-main"><span>GitHub API（Contents）</span><span class="entry-sub" data-entry-sub data-kind="api" data-url="https://api.github.com/repos/970151336/task/contents/data/history.json">加载中…</span></span><a href="https://api.github.com/repos/970151336/task/contents/data/history.json" target="_blank">查看 ↗</a></li>
     </ul>
-  </div>
 
-  <div class="card">
-    <h2>其他入口</h2>
-    <ul class="list">
-      <li><span>GitHub Actions（手动触发）</span><a href="https://github.com/970151336/task/actions/workflows/fetch-hourly.yml" target="_blank">打开 ↗</a></li>
-      <li><span>仓库源码</span><a href="https://github.com/970151336/task" target="_blank">打开 ↗</a></li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <h2>最近记录</h2>
-    <ul class="list" id="list">
+    <div class="section-title">最近记录</div>
+    <ul class="list" id="fetchList">
       <li class="empty">加载中…</li>
     </ul>
   </div>
-  <!-- <footer>前端直连测试版 · 页面源码中包含低权限测试令牌，请勿用于生产环境</footer> -->
+
+  <!-- 4. 第三方提交 -->
+  <div class="card">
+    <h2>第三方提交（Fallow）</h2>
+    <p class="hint" style="text-align:left;margin:6px 0 0">前端提供参数 → 工作流运行 login.php → 向第三方 POST（表单编码）。仅前端触发，不定时；提交后写日志、刷 CDN 并重新部署 Pages。</p>
+
+    <div class="section-title first">操作</div>
+    <label class="field-label" for="fallowTarget">第三方地址</label>
+    <input class="note-input" id="fallowTarget" type="text" value="https://httpbin.org/post" placeholder="留空则用 demo 站点" />
+    <label class="field-label" for="fallowPayload">提交的数据（JSON 对象）</label>
+    <input class="note-input" id="fallowPayload" type="text" value='{"username":"demo","password":"demo"}' />
+    <label class="field-label" for="fallowNote">备注（可选）</label>
+    <input class="note-input" id="fallowNote" type="text" maxlength="100" placeholder="仅打印到日志，便于区分" />
+    <button class="secondary" id="fallowBtn" style="margin-top:0">提交到第三方</button>
+
+    <div class="section-title">数据入口</div>
+    <ul class="list">
+      <li><span class="entry-main"><span>GitHub 原始文件（raw）</span><span class="entry-sub" data-entry-sub data-kind="fallow" data-url="https://raw.githubusercontent.com/970151336/task/main/log/fallow.json">加载中…</span></span><a href="https://raw.githubusercontent.com/970151336/task/main/log/fallow.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub Pages 链接</span><span class="entry-sub" data-entry-sub data-kind="fallow" data-url="https://970151336.github.io/task/log/fallow.json">加载中…</span></span><a href="https://970151336.github.io/task/log/fallow.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>jsDelivr CDN</span><span class="entry-sub" data-entry-sub data-kind="fallow" data-url="https://cdn.jsdelivr.net/gh/970151336/task@main/log/fallow.json">加载中…</span></span><a href="https://cdn.jsdelivr.net/gh/970151336/task@main/log/fallow.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub API（Contents）</span><span class="entry-sub" data-entry-sub data-kind="fallow-api" data-url="https://api.github.com/repos/970151336/task/contents/log/fallow.json">加载中…</span></span><a href="https://api.github.com/repos/970151336/task/contents/log/fallow.json" target="_blank">查看 ↗</a></li>
+    </ul>
+
+    <div class="section-title">最近记录</div>
+    <ul class="list" id="fallowList">
+      <li class="empty">加载中…</li>
+    </ul>
+  </div>
 </div>
 
 <div class="mask" id="mask">
@@ -231,28 +261,46 @@
 
 <script src="fetch-trigger.js"></script>
 <script>
-  // 仅负责 UI：弹窗提示
+  // ===== 仅负责 UI =====
   function toast(title, text) {
     document.getElementById('modalTitle').textContent = title;
     document.getElementById('modalText').textContent = text;
     document.getElementById('mask').classList.add('show');
   }
 
-  // 仅负责 UI：渲染最近记录列表（本页专用，不放进通用库）
-  function renderHistory(data) {
-    if (!data || !data.length) return '<li class="empty">暂无记录</li>';
-    return data.slice(0, 8).map(r => {
+  // 抓取组最近记录：5 条（history.json 字段 fetched_at / note / visitor）
+  function renderFetchHistory(data) {
+    if (!Array.isArray(data) || !data.length) return '<li class="empty">暂无记录</li>';
+    return data.slice(0, 5).map(r => {
       const type = r.type === 'json' ? 'JSON' : 'HTML';
       const noteTag = r.note
-        ? '<span class="note-tag">' + FT.esc(r.note) + '</span>'
-        : '';
+        ? '<span class="note-tag">' + FT.esc(r.note) + '</span>' : '';
       const ip = r.visitor && r.visitor.geo && r.visitor.geo.ip;
       const ipTag = ip
-        ? '<span class="note-tag" title="访客 IP">' + FT.esc(ip) + '</span>'
-        : '';
+        ? '<span class="note-tag" title="访客 IP">' + FT.esc(ip) + '</span>' : '';
       return '<li><span class="time">' + FT.fmt(r.fetched_at) + noteTag + ipTag +
         '</span><span class="meta">' + type + '</span></li>';
     }).join('');
+  }
+
+  // 第三方组最近记录：5 条（fallow.json 字段 time / note / ok）
+  function renderFallowHistory(data) {
+    if (!Array.isArray(data) || !data.length) return '<li class="empty">暂无记录</li>';
+    return data.slice(0, 5).map(r => {
+      const noteTag = r.note
+        ? '<span class="note-tag">' + FT.esc(r.note) + '</span>' : '';
+      let state = '';
+      if (r.ok === true) state = '<span class="state-tag ok">成功</span>';
+      else if (r.ok === false) state = '<span class="state-tag fail">失败</span>';
+      return '<li><span class="time">' + FT.fmt(r.time) + noteTag +
+        '</span><span class="meta">' + state + '</span></li>';
+    }).join('');
+  }
+
+  // 第三方组数据入口摘要（时间字段为 time）
+  function summarizeFallow(data) {
+    if (!Array.isArray(data) || !data.length) return '暂无记录';
+    return '共 ' + data.length + ' 条记录 · 最近 ' + FT.fmt(data[0].time);
   }
 
   const btn = document.getElementById('triggerBtn');
@@ -265,31 +313,46 @@
     badge.style.background = '#fff6e6';
     badge.style.color = '#b26a00';
 
-    // 顶部状态 + 最近记录：数据来自工具库（内部缓存，只请求一次）
+    // 抓取组：顶部状态 + 最近记录，共享 getHistory 的缓存（只请求一次）
     FT.getHistory().then(res => {
       if (!res.ok) {
         document.getElementById('latest').textContent =
           res.status === 403 ? 'API 访问受限' : '读取失败';
-        document.getElementById('list').innerHTML = '<li class="empty">' +
+        document.getElementById('fetchList').innerHTML = '<li class="empty">' +
           (res.status === 403 ? 'GitHub API 请求过于频繁，请稍后再试' : '数据读取失败，请检查链接') + '</li>';
         return;
       }
       const data = res.data;
       document.getElementById('total').textContent = data.length;
       document.getElementById('latest').textContent = data.length ? FT.fmt(data[0].fetched_at) : '暂无记录';
-      document.getElementById('list').innerHTML = renderHistory(data);
+      document.getElementById('fetchList').innerHTML = renderFetchHistory(data);
     });
 
-    // 数据入口：每行按 data-kind 决定用缓存的 API 数据还是独立请求
+    // 第三方组：log/fallow.json 只读一次，最近记录与数据入口 API 行共享
+    let fallowPromise = null;
+    function getFallow() {
+      if (!fallowPromise) fallowPromise = FT.getFileContent('log/fallow.json');
+      return fallowPromise;
+    }
+    getFallow().then(res => {
+      document.getElementById('fallowList').innerHTML = res.ok
+        ? renderFallowHistory(res.data)
+        : '<li class="empty">' + (res.status === 403 ? 'API 访问受限' : '读取失败') + '</li>';
+    });
+
+    // 数据入口：按 data-kind 决定数据源与摘要方式
     document.querySelectorAll('[data-entry-sub]').forEach(el => {
       const url = el.getAttribute('data-url');
+      const kind = el.getAttribute('data-kind');
       if (!url) return;
-      const isApi = el.getAttribute('data-kind') === 'api';
+      const isFallow = kind === 'fallow' || kind === 'fallow-api';
+      const summarize = isFallow ? summarizeFallow : FT.summarize;
       const render = res => {
-        el.textContent = res.ok ? FT.summarize(res.data)
+        el.textContent = res.ok ? summarize(res.data)
           : (res.status === 403 ? 'API 访问受限' : '读取失败');
       };
-      if (isApi) FT.getHistory().then(render);
+      if (kind === 'api') FT.getHistory().then(render);
+      else if (kind === 'fallow-api') getFallow().then(render);
       else FT.fetchJson(url).then(render);
     });
 
@@ -318,7 +381,7 @@
       });
     });
 
-    // 第三方提交：读取表单 → 交给你写的 JS 库触发工作流
+    // 第三方提交：读取表单 → 交给 JS 库触发工作流
     fallowBtn.addEventListener('click', () => {
       let payload;
       try {
@@ -335,7 +398,7 @@
       if (note) inputs.note = note;
 
       fallowBtn.disabled = true;
-      fallowBtn.innerHTML = '<span class="spinner"></span>正在提交…';
+      fallowBtn.innerHTML = '<span class="spinner dark"></span>正在提交…';
       FT.fallow({
         inputs: inputs,
         onSuccess: () => {
@@ -354,7 +417,7 @@
     // 强制刷新 Pages
     pagesBtn.addEventListener('click', () => {
       pagesBtn.disabled = true;
-      pagesBtn.innerHTML = '<span class="spinner"></span>正在刷新…';
+      pagesBtn.innerHTML = '<span class="spinner dark"></span>正在刷新…';
       FT.refreshPages({
         onSuccess: () => {
           toast('已触发 Pages 重建', 'Pages 正在重新构建，约 1 分钟后数据页面会更新');
