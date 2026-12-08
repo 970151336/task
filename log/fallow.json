@@ -1,5 +1,12 @@
 [
     {
+        "time": "2026-12-08T19:07:41+08:00",
+        "url": "https://httpbin.org/post",
+        "output": "===== Fallow 提交开始 =====\n时间：2026-12-08T19:07:41+08:00\n目标：https://httpbin.org/post\n备注：demo.html 写死参数测试\n提交内容：0%5Busername%5D=demo&0%5Bpassword%5D=demo123&1%5Baction%5D=login&1%5Bsource%5D=demo.html\n----------------------------\n第三方响应 HTTP 200：\n{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"application/json, text/plain, */*\",\n    \"Content-Length\": \"88\",\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"FallowClient/1.0 (GitHub Actions)\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"172.190.126.119\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"\",\n  \"files\": {},\n  \"form\": {\n    \"0[password]\": \"demo123\",\n    \"0[username]\": \"demo\",\n    \"1[action]\": \"login\",\n    \"1[source]\": \"demo.html\"\n  },\n  \"json\": null\n}\n\n===== Fallow 提交完成 =====",
+        "note": "demo.html 写死参数测试",
+        "ok": true
+    },
+    {
         "time": "2026-12-08T18:53:41+08:00",
         "url": "https://httpbin.org/post",
         "output": "===== Fallow 提交开始 =====\n时间：2026-12-08T18:53:41+08:00\n目标：https://httpbin.org/post\n备注：demo.html 写死参数测试\n提交内容：0%5Busername%5D=demo&0%5Bpassword%5D=demo123&1%5Baction%5D=login&1%5Bsource%5D=demo.html\n----------------------------\n第三方响应 HTTP 200：\n{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"application/json, text/plain, */*\",\n    \"Content-Length\": \"88\",\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"FallowClient/1.0 (GitHub Actions)\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"20.118.238.17\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"\",\n  \"files\": {},\n  \"form\": {\n    \"0[password]\": \"demo123\",\n    \"0[username]\": \"demo\",\n    \"1[action]\": \"login\",\n    \"1[source]\": \"demo.html\"\n  },\n  \"json\": null\n}\n\n===== Fallow 提交完成 =====",
@@ -61,14 +68,6 @@
         "mode": "form",
         "output": "===== Fallow 提交开始 =====\n时间：2026-12-08T17:14:19+08:00\n目标：https://httpbin.org/post\n方式：FORM\n备注：实测-固定form\n提交内容：username=form-only&password=test\n----------------------------\n第三方响应 HTTP 200：\n{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"application/json, text/plain, */*\",\n    \"Content-Length\": \"32\",\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"FallowClient/1.0 (GitHub Actions)\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"172.202.119.190\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"\",\n  \"files\": {},\n  \"form\": {\n    \"password\": \"test\",\n    \"username\": \"form-only\"\n  },\n  \"json\": null\n}\n\n===== Fallow 提交完成 =====",
         "note": "实测-固定form",
-        "ok": true
-    },
-    {
-        "time": "2026-12-08T16:59:07+08:00",
-        "url": "https://httpbin.org/post",
-        "mode": "form",
-        "output": "===== Fallow 提交开始 =====\n时间：2026-12-08T16:59:07+08:00\n目标：https://httpbin.org/post\n方式：FORM\n备注：溢于言表4\n提交内容：username=demo&password=demo\n----------------------------\n第三方响应 HTTP 200：\n{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"application/json, text/plain, */*\",\n    \"Content-Length\": \"27\",\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"FallowClient/1.0 (GitHub Actions)\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"20.59.251.52\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"\",\n  \"files\": {},\n  \"form\": {\n    \"password\": \"demo\",\n    \"username\": \"demo\"\n  },\n  \"json\": null\n}\n\n===== Fallow 提交完成 =====",
-        "note": "溢于言表4",
         "ok": true
     }
 ]
