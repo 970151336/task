@@ -10,13 +10,15 @@
  *   - 只保留最近 10 条，最新的排在最前
  *   - 每条记录带时间（北京时间）、目标地址、方式、备注、以及本次全部打印内容
  *
- * 注意：本脚本不写 data/history.json、不刷 CDN、不触发 Pages。
+ * 注意：本脚本只写 log/fallow.json，不写 data/history.json；
+ *       刷 CDN 和触发 Pages 由 fallow.yml 的后续步骤负责。
  *
  * 环境变量（由 fallow.yml 注入）：
  *   TARGET_URL  第三方地址，默认 demo 站点 https://httpbin.org/post（会原样回显收到的请求）
  *   PAYLOAD     要 POST 的数据，JSON 对象字符串，如 {"username":"demo","password":"demo"}
- *   POST_MODE   form（默认，表单编码）或 json（请求体为 JSON）
  *   NOTE        可选备注，便于在日志里区分本次提交
+ *
+ * 提交方式统一为 form 表单编码（application/x-www-form-urlencoded）。
  */
 
 date_default_timezone_set('Asia/Shanghai');
@@ -70,17 +72,15 @@ function write_log($lines, $meta)
 
 $url  = env_str('TARGET_URL', 'https://httpbin.org/post');
 $note = env_str('NOTE', '');
-$mode = strtolower(env_str('POST_MODE', 'form'));
-if ($mode !== 'json') {
-    $mode = 'form'; // 只接受 form / json 两种，其他一律回退到 form
-}
+// 提交方式统一为 form 表单编码，不再提供 json 选项
+$mode = 'form';
 
 // 本次运行的所有打印内容先攒在数组里，最后统一输出 + 落盘，保证日志与控制台完全一致
 $lines = [];
 $lines[] = '===== Fallow 提交开始 =====';
 $lines[] = '时间：' . date('c');
 $lines[] = "目标：{$url}";
-$lines[] = '方式：' . strtoupper($mode);
+$lines[] = '方式：FORM';
 if ($note !== '') {
     $lines[] = "备注：{$note}";
 }
@@ -96,18 +96,13 @@ if (!is_array($payload)) {
     exit(1);
 }
 
-// 按提交方式组装请求体与请求头
+// 统一用 form 表单编码组装请求体与请求头
 $headers = [
     'User-Agent: FallowClient/1.0 (GitHub Actions)',
     'Accept: application/json, text/plain, */*',
+    'Content-Type: application/x-www-form-urlencoded',
 ];
-if ($mode === 'json') {
-    $postFields = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    $headers[] = 'Content-Type: application/json; charset=utf-8';
-} else {
-    $postFields = http_build_query($payload);
-    $headers[] = 'Content-Type: application/x-www-form-urlencoded';
-}
+$postFields = http_build_query($payload);
 $lines[] = "提交内容：{$postFields}";
 $lines[] = '----------------------------';
 
