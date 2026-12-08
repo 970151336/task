@@ -1,5 +1,13 @@
 [
     {
+        "time": "2026-12-08T16:57:02+08:00",
+        "url": "https://httpbin.org/post",
+        "mode": "json",
+        "output": "===== Fallow 提交开始 =====\n时间：2026-12-08T16:57:02+08:00\n目标：https://httpbin.org/post\n方式：JSON\n备注：实测-带CDN刷新\n提交内容：{\"username\":\"cdn-test\",\"password\":\"cdn-test\"}\n----------------------------\n第三方响应 HTTP 200：\n{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"application/json, text/plain, */*\",\n    \"Content-Length\": \"45\",\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"FallowClient/1.0 (GitHub Actions)\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"13.71.226.82\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"{\\\"username\\\":\\\"cdn-test\\\",\\\"password\\\":\\\"cdn-test\\\"}\",\n  \"files\": {},\n  \"form\": {},\n  \"json\": {\n    \"password\": \"cdn-test\",\n    \"username\": \"cdn-test\"\n  }\n}\n\n===== Fallow 提交完成 =====",
+        "note": "实测-带CDN刷新",
+        "ok": true
+    },
+    {
         "time": "2026-12-08T16:29:01+08:00",
         "url": "https://httpbin.org/post",
         "mode": "form",
