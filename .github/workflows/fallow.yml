@@ -1,0 +1,73 @@
+name: Fallow · 前端触发的 POST 提交
+
+# 不设定时触发：只由前端网页通过 GitHub API 手动 dispatch。
+# 本工作流跑 login.php 向第三方 POST，把打印内容写入 log/fallow.json（最近 10 条）并提交回仓库。
+# 不写 data/history.json、不刷 CDN、不触发 Pages。
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: '第三方地址（默认 demo：https://httpbin.org/post，会原样回显）'
+        required: false
+        type: string
+        default: 'https://httpbin.org/post'
+      payload:
+        description: '要 POST 的数据，JSON 对象字符串'
+        required: false
+        type: string
+        default: '{"username":"demo","password":"demo"}'
+      post_mode:
+        description: '提交方式：form 表单编码 或 json 请求体'
+        required: false
+        type: choice
+        options:
+          - form
+          - json
+        default: form
+      note:
+        description: '可选备注，写入日志便于区分本次提交'
+        required: false
+        type: string
+        default: ''
+
+# 需要写权限：把 log/fallow.json 提交回仓库
+permissions:
+  contents: write
+
+concurrency:
+  group: fallow-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: 运行 login.php 向第三方提交数据
+        id: post
+        run: php login.php
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+          PAYLOAD: ${{ inputs.payload }}
+          POST_MODE: ${{ inputs.post_mode }}
+          NOTE: ${{ inputs.note }}
+
+      # 无论 POST 成功或失败都提交日志：login.php 在两种情况下都会写入 log/fallow.json
+      - name: 把本次日志提交回仓库
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add log/fallow.json
+          if git diff --cached --quiet; then
+            echo "日志无变化，跳过提交"
+          else
+            git commit -m "log: fallow $(TZ=Asia/Shanghai date +'%Y-%m-%dT%H:%M:%S%:z')"
+            git push
+          fi
