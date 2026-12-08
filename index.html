@@ -184,16 +184,11 @@
   
   <div class="card">
     <h2>第三方提交（Fallow）</h2>
-    <p class="hint" style="text-align:left;margin:0 0 6px">前端提供参数 → 工作流运行 login.php → 向第三方 POST。仅前端触发，不定时、不更新数据、不部署 Pages。</p>
+    <p class="hint" style="text-align:left;margin:0 0 6px">前端提供参数 → 工作流运行 login.php → 向第三方 POST（表单编码）。仅前端触发，不定时、不更新数据；提交后写日志、刷 CDN 并重新部署 Pages。</p>
     <label class="field-label" for="fallowTarget">第三方地址</label>
     <input class="note-input" id="fallowTarget" type="text" value="https://httpbin.org/post" placeholder="留空则用 demo 站点" />
     <label class="field-label" for="fallowPayload">提交的数据（JSON 对象）</label>
     <input class="note-input" id="fallowPayload" type="text" value='{"username":"demo","password":"demo"}' />
-    <label class="field-label" for="fallowMode">提交方式</label>
-    <select class="note-input" id="fallowMode">
-      <option value="form">form（表单编码）</option>
-      <option value="json">json（请求体）</option>
-    </select>
     <label class="field-label" for="fallowNote">备注（可选）</label>
     <input class="note-input" id="fallowNote" type="text" maxlength="100" placeholder="仅打印到日志，便于区分" />
     <button class="secondary" id="fallowBtn">提交到第三方</button>
@@ -335,7 +330,6 @@
       const inputs = {
         target_url: document.getElementById('fallowTarget').value.trim() || 'https://httpbin.org/post',
         payload: payload,
-        post_mode: document.getElementById('fallowMode').value,
       };
       const note = document.getElementById('fallowNote').value.trim();
       if (note) inputs.note = note;
