@@ -163,6 +163,8 @@
   .note-tag { color: var(--accent); background: var(--accent-soft); }
   .state-tag.ok { color: var(--ok); background: var(--ok-soft); }
   .state-tag.fail { color: var(--fail); background: var(--fail-soft); }
+  .state-tag.auto { color: var(--warn); background: var(--warn-soft); }
+  .state-tag.manual { color: var(--accent); background: var(--accent-soft); }
   footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 28px; }
 </style>
 </head>
@@ -278,7 +280,10 @@
       const ip = r.visitor && r.visitor.geo && r.visitor.geo.ip;
       const ipTag = ip
         ? '<span class="note-tag" title="访客 IP">' + FT.esc(ip) + '</span>' : '';
-      return '<li><span class="time">' + FT.fmt(r.fetched_at) + noteTag + ipTag +
+      const isManual = r.source === 'manual';
+      const sourceTag = '<span class="state-tag ' + (isManual ? 'manual' : 'auto') + '">' +
+        (isManual ? '手动' : '自动') + '</span>';
+      return '<li><span class="time">' + FT.fmt(r.fetched_at) + sourceTag + noteTag + ipTag +
         '</span><span class="meta">' + type + '</span></li>';
     }).join('');
   }
