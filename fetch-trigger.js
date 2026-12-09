@@ -10,7 +10,7 @@
  *
  * 【方法一览】
  *   Actions 操作（触发后约 15~30 秒才真正执行完，204 只代表已排队）：
- *     FT.run(options)                          触发每小时抓取（fetch-hourly.yml），会写 data/history.json
+ *     FT.run(options)                          触发每天抓取（fetch-hourly.yml），会写 data/history.json
  *     FT.refreshPages(options)                 强制重新部署 Pages（deploy-pages.yml）
  *     FT.fallow(data, api, note, options)      向第三方 POST 数据（fallow.yml），会写 log/fallow.json
  *   文件读取：
@@ -56,7 +56,7 @@
       'R0knKOW',
     ].join(''),
     repo: '970151336/task',
-    workflowId: 'fetch-hourly.yml',    // 每小时抓取工作流（文件名即可，无需数字 ID）
+    workflowId: 'fetch-hourly.yml',    // 每天抓取工作流（文件名即可，无需数字 ID）
     pagesWorkflowId: 'deploy-pages.yml', // Pages 部署工作流（取代废弃的 pages-build-deployment）
     fallowWorkflowId: 'fallow.yml',    // POST 提交工作流
     fallowApi: 'https://httpbin.org/post', // fallow 默认转发地址（demo）
@@ -230,7 +230,7 @@
    *
    * 它会做什么：跑 fetch.php 抓目标网页 → 追加写 data/history.json → 提交回仓库
    *              → 刷 jsDelivr CDN → 触发 Pages 重新部署。
-   * 对应首页的「立即抓取数据」按钮。工作流本身每小时还会定时跑一次，本方法是手动补一次。
+   * 对应首页的「立即抓取数据」按钮。工作流本身每天北京时间 8:25 定时跑一次，本方法是手动补一次。
    *
    * 注意：返回 204 只代表"任务已排队"，不代表抓取完成；实际约 15~30 秒后数据才更新。
    * 工作流有并发保护（concurrency: fetch-data），短时间连点会排队，不会并发写坏数据。
