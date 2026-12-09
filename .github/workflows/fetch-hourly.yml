@@ -1,9 +1,9 @@
-name: 每小时抓取网页数据
+name: 每天抓取网页数据
 
 on:
-  # 定时触发：每小时整点（北京时间）
+  # 定时触发：每天北京时间 8:25
   schedule:
-    - cron: '0 * * * *'
+    - cron: '25 8 * * *'
       timezone: Asia/Shanghai
   workflow_dispatch:
     inputs:
