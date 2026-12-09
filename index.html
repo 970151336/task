@@ -280,9 +280,13 @@
       const ip = r.visitor && r.visitor.geo && r.visitor.geo.ip;
       const ipTag = ip
         ? '<span class="note-tag" title="访客 IP">' + FT.esc(ip) + '</span>' : '';
-      const isManual = r.source === 'manual';
-      const sourceTag = '<span class="state-tag ' + (isManual ? 'manual' : 'auto') + '">' +
-        (isManual ? '手动' : '自动') + '</span>';
+      // 旧记录没有 source 字段，不显示标签，避免误判
+      let sourceTag = '';
+      if (r.source === 'manual' || r.source === 'auto') {
+        const isManual = r.source === 'manual';
+        sourceTag = '<span class="state-tag ' + (isManual ? 'manual' : 'auto') + '">' +
+          (isManual ? '手动' : '自动') + '</span>';
+      }
       return '<li><span class="time">' + FT.fmt(r.fetched_at) + sourceTag + noteTag + ipTag +
         '</span><span class="meta">' + type + '</span></li>';
     }).join('');
