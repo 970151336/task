@@ -1,15 +1,22 @@
 <?php
 /**
- * Demo: 每 5 分钟抓取一个网页的数据，并把结果追加写入 data/history.json
+ * Demo: 每天北京时间 8:25 抓取一个网页的数据，并把结果追加写入 data/history.json
  * 目标地址可通过环境变量 TARGET_URL 覆盖，默认抓 httpbin 的公开 JSON 接口。
  * 支持两类目标：
  *   1. JSON 接口  -> 记录完整 JSON 内容
  *   2. 普通 HTML  -> 记录 <title> 与页面字节数
+ * 来源通过环境变量 SOURCE 区分：auto = 定时自动抓取，manual = 网页手动抓取。
  */
 
 date_default_timezone_set('Asia/Shanghai'); // 统一使用北京时间
 
 $url = getenv('TARGET_URL') ?: 'https://httpbin.org/get';
+
+// 抓取来源：auto = 定时自动抓取，manual = 网页手动触发；默认按自动处理
+$source = strtolower(trim((string) getenv('SOURCE')));
+if ($source !== 'manual') {
+    $source = 'auto';
+}
 
 // 可选的备注/标签：来自前端手动触发时传入的 workflow input（定时触发时为空）
 $note = trim((string) getenv('NOTE'));
@@ -55,6 +62,7 @@ if (is_array($json)) {
         'fetched_at' => date('c'),
         'url'        => $url,
         'type'       => 'json',
+        'source'     => $source,
         'data'       => $json,
     ];
     if ($note !== null) {
@@ -72,6 +80,7 @@ if (is_array($json)) {
         'fetched_at' => date('c'),
         'url'        => $url,
         'type'       => 'html',
+        'source'     => $source,
         'title'      => $title,
         'bytes'      => strlen($body),
     ];
@@ -101,4 +110,4 @@ file_put_contents(
     json_encode($history, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n"
 );
 
-echo "已记录 {$record['fetched_at']} | 类型={$record['type']}\n";
+echo "已记录 {$record['fetched_at']} | 类型={$record['type']} | 来源={$source}\n";
