@@ -41,6 +41,7 @@ jobs:
         run: php fetch.php
         env:
           TARGET_URL: https://httpbin.org/get
+          SOURCE: ${{ github.event_name == 'schedule' && 'auto' || 'manual' }}
           NOTE: ${{ inputs.note }}
           VISITOR: ${{ inputs.visitor }}
 
