@@ -107,7 +107,8 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add file/data.json file/log.json
+          # file/ 被 .gitignore 忽略，这里必须 -f 强制加入，否则 Actions 提交失败
+          git add -f file/data.json file/log.json
           if git diff --cached --quiet; then
             echo "数据无变化，跳过提交"
           else
