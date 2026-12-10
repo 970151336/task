@@ -24,6 +24,9 @@ on:
         default: ''
 
 # 需要写权限：把 file/agent.json 提交回仓库，并 dispatch Pages 部署
+env:
+  AGENT_JSON: file/agent.json
+
 permissions:
   contents: write
   actions: write
@@ -58,7 +61,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # file/ 被 .gitignore 忽略，这里必须 -f 强制加入，否则 Actions 提交失败
-          git add -f file/agent.json
+          git add -f "$AGENT_JSON"
           if git diff --cached --quiet; then
             echo "日志无变化，跳过提交"
           else
@@ -73,7 +76,7 @@ jobs:
         run: |
           echo "清除 jsDelivr CDN 缓存..."
           RESULT=$(curl -s --max-time 60 \
-            "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/file/agent.json")
+            "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$AGENT_JSON")
           echo "$RESULT"
           if echo "$RESULT" | grep -q '"status":"finished"'; then
             echo "CDN 缓存已刷新"
