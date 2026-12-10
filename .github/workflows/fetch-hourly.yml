@@ -44,7 +44,7 @@ jobs:
           php-version: '8.3'
 
       - name: 抓取网页并写入结果
-        run: php fetch.php
+        run: php src/fetch.php
         env:
           TARGET_URL: https://httpbin.org/get
           SOURCE: ${{ github.event_name == 'schedule' && 'auto' || 'manual' }}
@@ -73,7 +73,7 @@ jobs:
           lines.append("| 记录总数 | %s |" % result.get("count", "-"))
           expiry = ""
           try:
-              text = open("fetch-trigger.js", encoding="utf-8").read()
+              text = open("src/fetch-trigger.js", encoding="utf-8").read()
               m = re.search(r"tokenExpiresAt:\s*'([^']*)'", text)
               expiry = m.group(1).strip() if m else ""
           except Exception:

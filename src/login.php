@@ -37,7 +37,8 @@ function env_str($name, $default = '')
  */
 function write_log($lines, $meta)
 {
-    $dir = __DIR__ . '/file';
+    // 脚本已移入 src/，数据目录在仓库根目录的 file/，因此取上一级目录
+    $dir = dirname(__DIR__) . '/file';
     if (!is_dir($dir)) {
         mkdir($dir, 0755, true);
     }

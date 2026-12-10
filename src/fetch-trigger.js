@@ -5,7 +5,7 @@
  * 涵盖四类能力：① 触发 GitHub Actions；② 读取 JSON 文件；③ 收集访客信息；④ 格式化工具。
  *
  * 【引入方式】
- *   <script src="https://970151336.github.io/task/fetch-trigger.js"></script>
+ *   <script src="https://970151336.github.io/task/src/fetch-trigger.js"></script>
  *   引入后通过全局变量 window.FetchTrigger（下例简写为 FT）调用。
  *
  * 【方法一览】

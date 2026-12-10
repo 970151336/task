@@ -24,7 +24,8 @@ date_default_timezone_set('Asia/Shanghai'); // 统一使用北京时间
  */
 function write_conclusion($result, $ok, $message, $extra = array())
 {
-    $dir = __DIR__ . '/file';
+    // 脚本已移入 src/，数据目录在仓库根目录的 file/，因此取上一级目录
+    $dir = dirname(__DIR__) . '/file';
     if (!is_dir($dir)) {
         mkdir($dir, 0755, true);
     }
@@ -64,7 +65,8 @@ if ($visitorRaw !== false && trim($visitorRaw) !== '') {
     }
 }
 
-$dataDir = __DIR__ . '/file';
+// 脚本已移入 src/，数据目录在仓库根目录的 file/，因此取上一级目录
+$dataDir = dirname(__DIR__) . '/file';
 if (!is_dir($dataDir)) {
     mkdir($dataDir, 0755, true);
 }

@@ -45,7 +45,7 @@ jobs:
 
       - name: 运行 login.php 向第三方提交数据
         id: post
-        run: php login.php
+        run: php src/login.php
         env:
           TARGET_URL: ${{ inputs.target_url }}
           PAYLOAD: ${{ inputs.payload }}
