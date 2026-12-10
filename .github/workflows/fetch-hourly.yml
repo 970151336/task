@@ -24,6 +24,10 @@ on:
         type: string
         default: ''
 
+env:
+  DATA_JSON: file/data.json
+  LOG_JSON: file/log.json
+
 permissions:
   contents: write
   actions: write
@@ -60,7 +64,7 @@ jobs:
           lines = ["### 抓取结论（以结论文件为准）", ""]
           result = {}
           try:
-              with open("file/log.json", encoding="utf-8") as f:
+              with open(os.environ["LOG_JSON"], encoding="utf-8") as f:
                   result = json.load(f)
           except Exception:
               pass
@@ -108,7 +112,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # file/ 被 .gitignore 忽略，这里必须 -f 强制加入，否则 Actions 提交失败
-          git add -f file/data.json file/log.json
+          git add -f "$DATA_JSON" "$LOG_JSON"
           if git diff --cached --quiet; then
             echo "数据无变化，跳过提交"
           else
@@ -121,7 +125,7 @@ jobs:
         continue-on-error: true
         run: |
           echo "清除 jsDelivr CDN 缓存..."
-          for f in file/data.json file/log.json; do
+          for f in "$DATA_JSON" "$LOG_JSON"; do
             RESULT=$(curl -s --max-time 60 \
               "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f")
             echo "$f -> $RESULT"
