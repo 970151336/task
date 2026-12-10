@@ -15,10 +15,12 @@
  *     FT.fallow(data, api, note, options)      向第三方 POST 数据（fallow.yml），会写 log/fallow.json
  *   文件读取：
  *     FT.getHistory(options)                   读 data/history.json，带缓存，页面多处调用只请求一次
+ *     FT.getFetchStatus(options)               读 status/fetch.json 真实结论（不要只看绿色勾选）
  *     FT.getFileContent(path, options)         读仓库内任意 JSON 文件（走 GitHub 官方 API）
  *     FT.fetchJson(url, options)               读公开 JSON 链接（raw / Pages / jsDelivr CDN）
  *   辅助：
  *     FT.collectVisitor(options)               收集访客 IP、地理位置、浏览器、系统、屏幕信息
+ *     FT.getTokenStatus(options)               计算令牌剩余天数，≤3 天触发告警
  *     FT.fmt(s) / FT.esc(s) / FT.summarize(data)   时间格式化 / HTML 转义 / 生成记录摘要
  *
  * 【统一返回约定】所有网络方法都 resolve 一个结果对象，永不 reject：
@@ -63,6 +65,10 @@
     ref: 'main',
     apiBase: 'https://api.github.com',
     historyPath: 'data/history.json',
+    statusPath: 'status/fetch.json',   // 抓取真实结论文件（绿色勾选不等于成功）
+    // 前端令牌到期日（YYYY-MM-DD，北京时间）。GitHub API 不暴露精细令牌有效期，
+    // 需在此手工填写；留空则页面显示"未配置"，不会误报为安全。
+    tokenExpiresAt: '',
   };
 
   function noop() {}
@@ -649,14 +655,93 @@
     });
   }
 
+  /**
+   * 读取抓取任务的真实结论文件（status/fetch.json）。
+   *
+   * GitHub Actions 显示绿色只代表脚本跑完；幂等跳过、业务失败都可能被"绿灯"掩盖。
+   * 本方法读取脚本写入的结论文件，以 result / ok 字段判断真实成败。
+   *
+   * @param {Object} [options] 可选：onSuccess/onError，及 statusPath 等配置覆盖
+   * @returns {Promise<Object>} { ok, status, result, message, data }
+   *   result 可能为 FETCHED（新记录）/ ALREADY（幂等跳过）/ ERROR（失败）
+   *
+   * @example
+   *   FT.getFetchStatus().then(s => {
+   *     if (!s.ok) toast('抓取失败', s.message);
+   *   });
+   */
+  function getFetchStatus(options) {
+    var cfg = mergeCfg(options);
+    return fetchJson(cfg.statusPath, options).then(function (res) {
+      if (!res.ok) return res;
+      var d = res.data || {};
+      return {
+        ok: d.ok === true,
+        status: res.status,
+        result: d.result || 'UNKNOWN',
+        message: d.message || '',
+        data: d,
+      };
+    });
+  }
+
+  /**
+   * 计算前端令牌剩余有效期，用于状态卡片和过期告警。
+   *
+   * GitHub REST API 不返回精细令牌（github_pat_）的到期时间，因此有效期由
+   * DEFAULTS.tokenExpiresAt（或 options.tokenExpiresAt）显式配置，格式 YYYY-MM-DD。
+   * 剩余 ≤3 天时 warning=true，页面应显示告警而不是假装一切正常。
+   * 令牌本身只会以掩码形式返回，不会出现在结论里。
+   *
+   * @param {Object} [options] 可选：tokenExpiresAt（YYYY-MM-DD）、token 等配置覆盖
+   * @returns {Promise<Object>} { ok, daysLeft, expiresAt, masked, warning, message }
+   *
+   * @example
+   *   FT.getTokenStatus().then(s => {
+   *     if (s.warning) toast('令牌即将过期', s.message);
+   *   });
+   */
+  function getTokenStatus(options) {
+    var cfg = mergeCfg(options);
+    var raw = (options && Object.prototype.hasOwnProperty.call(options, 'tokenExpiresAt'))
+      ? options.tokenExpiresAt
+      : cfg.tokenExpiresAt;
+    var expiry = raw ? String(raw).trim() : '';
+    var masked = String(cfg.token || '').replace(/^(.{11}).+(.{4})$/, '$1…$2');
+    if (!expiry) {
+      return Promise.resolve({
+        ok: false, daysLeft: null, expiresAt: '', masked: masked, warning: false,
+        message: '未配置 tokenExpiresAt，无法计算剩余有效期',
+      });
+    }
+    var exp = Date.parse(expiry + 'T00:00:00+08:00');
+    if (isNaN(exp)) {
+      return Promise.resolve({
+        ok: false, daysLeft: null, expiresAt: expiry, masked: masked, warning: false,
+        message: 'tokenExpiresAt 日期格式无法解析（应为 YYYY-MM-DD）',
+      });
+    }
+    var days = Math.ceil((exp - Date.now()) / 86400000);
+    var warning = days <= 3;
+    var text = days >= 0
+      ? ('令牌剩余 ' + days + ' 天（' + expiry + '）')
+      : ('令牌已过期 ' + Math.abs(days) + ' 天（' + expiry + '）');
+    return Promise.resolve({
+      ok: true, daysLeft: days, expiresAt: expiry, masked: masked,
+      warning: warning, message: warning ? (text + '，请尽快更新') : text,
+    });
+  }
+
   global.FetchTrigger = {
     run: run,
     refreshPages: refreshPages,
     fallow: fallow,
     getHistory: getHistory,
+    getFetchStatus: getFetchStatus,
     getFileContent: getFileContent,
     fetchJson: fetchJson,
     collectVisitor: collectVisitor,
+    getTokenStatus: getTokenStatus,
     fmt: fmt,
     esc: esc,
     summarize: summarize,
