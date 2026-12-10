@@ -96,6 +96,7 @@
   button.secondary:active { transform: scale(.99); }
   button.secondary:disabled { opacity: .7; cursor: wait; }
   .hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; }
+  .warn-text { color: var(--warn); font-weight: 600; }
   h2 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
   .section-title {
     font-size: 13px; font-weight: 600; color: var(--muted);
@@ -179,6 +180,17 @@
   <div class="card">
     <h2>强制刷新配置</h2>
     <p class="hint" style="text-align:left;margin:6px 0 12px">手动触发 Pages 重新构建，让最新的数据文件上线。</p>
+    <div class="status-row">
+      <div>
+        <div class="label">最近真实结论</div>
+        <div class="value"><span id="realStatus">加载中…</span></div>
+      </div>
+      <div>
+        <div class="label">令牌有效期</div>
+        <div class="value"><span id="tokenStatus">加载中…</span></div>
+      </div>
+    </div>
+    <p class="hint" id="tokenWarn" style="text-align:left;margin:8px 0 12px;display:none"></p>
     <button class="secondary" id="refreshPagesBtn" style="margin-top:0">强制刷新 Pages</button>
   </div>
 
@@ -270,6 +282,19 @@
     document.getElementById('mask').classList.add('show');
   }
 
+  // 顶部状态卡：显示结论文件的真实结果，绿色勾选仅供参考
+  function renderRealStatus(s) {
+    const el = document.getElementById('realStatus');
+    if (!el) return;
+    el.className = s.ok ? '' : 'warn-text';
+    if (!s.ok) el.textContent = '抓取失败';
+    else if (s.result === 'ALREADY') el.textContent = '幂等跳过';
+    else if (s.result === 'FETCHED') el.textContent = '抓取成功';
+    else el.textContent = s.result || '已记录';
+    el.title = s.message || '';
+    return s;
+  }
+
   // 抓取组最近记录：5 条（history.json 字段 fetched_at / note / visitor）
   function renderFetchHistory(data) {
     if (!Array.isArray(data) || !data.length) return '<li class="empty">暂无记录</li>';
@@ -322,6 +347,21 @@
     badge.style.background = '#fff6e6';
     badge.style.color = '#b26a00';
 
+    // 顶部状态卡：真实结论 + 令牌有效期预警
+    FT.getFetchStatus().then(renderRealStatus);
+    FT.getTokenStatus().then(s => {
+      const el = document.getElementById('tokenStatus');
+      const warn = document.getElementById('tokenWarn');
+      el.textContent = s.ok ? (s.daysLeft + ' 天') : '未配置';
+      el.title = s.message || '';
+      if (s.warning || !s.ok) {
+        el.className = 'warn-text';
+        warn.style.display = 'block';
+        warn.className = 'hint warn-text';
+        warn.textContent = s.message;
+      }
+    });
+
     // 抓取组：顶部状态 + 最近记录，共享 getHistory 的缓存（只请求一次）
     FT.getHistory().then(res => {
       if (!res.ok) {
@@ -370,6 +410,8 @@
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span>正在收集访客信息…';
       const note = document.getElementById('noteInput').value.trim();
+      let prevAt = '';
+      FT.getFetchStatus().then(s => { prevAt = (s.data && s.data.at) || ''; });
       FT.collectVisitor().then(visitor => {
         btn.innerHTML = '<span class="spinner"></span>正在触发…';
         const inputs = { visitor: JSON.stringify(visitor) };
@@ -377,9 +419,28 @@
         FT.run({
           inputs: inputs,
           onSuccess: () => {
-            toast('触发成功', '已触发抓取任务，约 15~30 秒后数据更新');
-            badge.textContent = '已触发，等待数据更新';
-            setTimeout(() => location.reload(), 7500);
+            toast('已触发抓取', '任务已排队；真实成败以结论文件为准，页面会自动轮询状态');
+            badge.textContent = '已触发，等待结论';
+            let tries = 0;
+            const timer = setInterval(() => {
+              tries += 1;
+              FT.getFetchStatus().then(s => {
+                const at = (s.data && s.data.at) || '';
+                if (at && at !== prevAt) {
+                  clearInterval(timer);
+                  prevAt = at;
+                  renderRealStatus(s);
+                  toast(s.ok ? '抓取完成' : '抓取失败', s.message);
+                  btn.disabled = false;
+                  btn.textContent = '立即抓取数据';
+                } else if (tries >= 14) {
+                  clearInterval(timer);
+                  toast('结论未更新', '任务可能仍在执行或写入失败，请稍后查看顶部状态卡');
+                  btn.disabled = false;
+                  btn.textContent = '立即抓取数据';
+                }
+              });
+            }, 5000);
           },
           onError: error => {
             toast('触发失败', error.message + (error.raw ? '：' + error.raw : ''));
