@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WallFollow · 必应每日一图</title>
+<meta name="description" content="WallFollow 必应每日一图相册，九宫格展示每天更新的高清壁纸，支持分页浏览。">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #1f2329;
+    --muted: #646a73;
+    --border: #e3e5e8;
+    --accent: #3370ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 48px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  header { margin-bottom: 20px; }
+  h1 { font-size: 24px; margin: 0 0 6px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .sub a { color: var(--accent); text-decoration: none; }
+  .sub a:hover { text-decoration: underline; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #e8eaed;
+    overflow: hidden;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity .35s ease;
+  }
+  .thumb img.loaded { opacity: 1; }
+  .date-badge {
+    position: absolute;
+    top: 8px; left: 8px;
+    background: rgba(0,0,0,.6);
+    color: #fff;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; }
+  .title { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+  .copyright {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0 0 12px;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions a {
+    font-size: 12px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .actions a:hover { border-color: var(--accent); color: var(--accent); }
+
+  .pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .pager a, .pager span {
+    min-width: 36px;
+    text-align: center;
+    padding: 7px 11px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pager a:hover { border-color: var(--accent); color: var(--accent); }
+  .pager .cur { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pager .disabled { opacity: .45; cursor: not-allowed; }
+  .info { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; }
+  .loading, .error { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .error { color: #d93025; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>WallFollow · 必应每日一图</h1>
+    <div class="sub">
+      每天自动采集必应官方首页壁纸，最新在前 · 数据源：
+      <a href="https://www.bing.com/HPImageArchive.aspx?format=js&amp;idx=0&amp;n=1" target="_blank" rel="noopener">Bing 官方接口</a>
+      · <a href="file/image.json" target="_blank">image.json</a>
+    </div>
+  </header>
+
+  <div id="app"><div class="loading">正在加载壁纸数据…</div></div>
+  <div id="pager" class="pager"></div>
+  <div id="info" class="info"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PER_PAGE = 9;                       // 九宫格：每页 9 张
+  var DATA_URL = 'file/image.json';       // 与本页面同目录，走 Pages 公开链接（带 CORS 头）
+
+  var app  = document.getElementById('app');
+  var pager = document.getElementById('pager');
+  var info = document.getElementById('info');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function currentPage() {
+    var n = parseInt(new URLSearchParams(location.search).get('page'), 10);
+    return (isFinite(n) && n > 0) ? n : 1;
+  }
+
+  function goPage(n) {
+    var u = new URL(location.href);
+    if (n <= 1) u.searchParams.delete('page');
+    else u.searchParams.set('page', n);
+    location.href = u.toString();
+  }
+
+  function fmtDate(s) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s.replace(/-/g, '/') : (s || '');
+  }
+
+  function cardHtml(item) {
+    var img = esc(item.url);
+    var title = esc(item.title || '必应每日一图');
+    var copyright = esc(item.copyright);
+    var date = fmtDate(item.date);
+    var d1080 = esc(item.download && item.download['1080p']);
+    var d4k = esc(item.download && item.download['4k']);
+    var link = esc(item.copyrightLink || '#');
+    return '' +
+      '<div class="card">' +
+        '<div class="thumb">' +
+          '<span class="date-badge">' + esc(date) + '</span>' +
+          '<img src="' + img + '" alt="' + title + '" loading="lazy" ' +
+               'onload="this.classList.add(\'loaded\')" onerror="this.style.display=\'none\'">' +
+        '</div>' +
+        '<div class="body">' +
+          '<p class="title">' + title + '</p>' +
+          '<p class="copyright">' + copyright + '</p>' +
+          '<div class="actions">' +
+            (d1080 ? '<a href="' + d1080 + '" target="_blank" rel="noopener">1080p</a>' : '') +
+            (d4k ? '<a href="' + d4k + '" target="_blank" rel="noopener">4K</a>' : '') +
+            '<a href="' + link + '" target="_blank" rel="noopener">必应查看</a>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderPager(page, totalPages) {
+    if (totalPages <= 1) { pager.innerHTML = ''; return; }
+    var h = '';
+    h += '<a class="' + (page === 1 ? 'disabled' : '') + '" data-go="' + (page - 1) + '">上一页</a>';
+
+    // 最多显示 9 个页码按钮，当前页居中
+    var span = 9, half = Math.floor(span / 2);
+    var start = Math.max(1, page - half);
+    var end = Math.min(totalPages, start + span - 1);
+    start = Math.max(1, end - span + 1);
+    if (start > 1) h += '<span class="disabled">…</span>';
+    for (var i = start; i <= end; i++) {
+      if (i === page) h += '<span class="cur">' + i + '</span>';
+      else h += '<a data-go="' + i + '">' + i + '</a>';
+    }
+    if (end < totalPages) h += '<span class="disabled">…</span>';
+
+    h += '<a class="' + (page === totalPages ? 'disabled' : '') + '" data-go="' + (page + 1) + '">下一页</a>';
+    pager.innerHTML = h;
+    Array.prototype.forEach.call(pager.querySelectorAll('a[data-go]'), function (a) {
+      a.addEventListener('click', function () {
+        var n = parseInt(a.getAttribute('data-go'), 10);
+        if (n >= 1 && n <= totalPages) goPage(n);
+      });
+    });
+  }
+
+  // 读取公开 JSON，加时间戳绕过浏览器/CDN 缓存；失败给明确提示，不白屏
+  fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (data) {
+      if (!Array.isArray(data) || !data.length) {
+        app.innerHTML = '<div class="error">暂无壁纸数据，请等待采集任务运行。</div>';
+        return;
+      }
+      var totalPages = Math.ceil(data.length / PER_PAGE);
+      var page = Math.min(currentPage(), totalPages);
+      var list = data.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+      app.innerHTML = '<div class="grid">' + list.map(cardHtml).join('') + '</div>';
+      renderPager(page, totalPages);
+      info.textContent = '共 ' + data.length + ' 张 · 第 ' + page + ' / ' + totalPages + ' 页 · 最新在前';
+    })
+    .catch(function (e) {
+      app.innerHTML = '<div class="error">读取 ' + esc(DATA_URL) + ' 失败：' + esc(e.message) +
+                      '<br>请确认数据文件已生成。</div>';
+    });
+})();
+</script>
+</body>
+</html>
