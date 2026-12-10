@@ -1,9 +1,15 @@
 name: 每天抓取网页数据
 
 on:
-  # 定时触发：每天北京时间 8:25
+  # GitHub cron 是尽力而为：高负载会延迟，甚至静默丢弃整次运行。
+  # 同一天设三个时段互为备份，脚本幂等：当天已有自动记录就跳过，不会重复写入。
+  # 北京时间 00:45 / 08:45 / 16:45，错开整点。
   schedule:
-    - cron: '25 8 * * *'
+    - cron: '45 0 * * *'
+      timezone: Asia/Shanghai
+    - cron: '45 8 * * *'
+      timezone: Asia/Shanghai
+    - cron: '45 16 * * *'
       timezone: Asia/Shanghai
   workflow_dispatch:
     inputs:
@@ -45,11 +51,63 @@ jobs:
           NOTE: ${{ inputs.note }}
           VISITOR: ${{ inputs.visitor }}
 
+      # 绿色勾选只代表脚本跑完；真实成败看 status/fetch.json 的结论。
+      - name: 写入结论摘要与令牌预警
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os, re, time
+          lines = ["### 抓取结论（以结论文件为准）", ""]
+          result = {}
+          try:
+              with open("status/fetch.json", encoding="utf-8") as f:
+                  result = json.load(f)
+          except Exception:
+              pass
+          lines.append("| 项目 | 结论 |")
+          lines.append("| --- | --- |")
+          lines.append("| 结论码 | %s |" % result.get("result", "无结论文件"))
+          lines.append("| 真实成败 | %s |" % ("成功" if result.get("ok") else "失败"))
+          lines.append("| 来源 | %s |" % result.get("source", "-"))
+          lines.append("| 说明 | %s |" % result.get("message", "-"))
+          lines.append("| 记录总数 | %s |" % result.get("count", "-"))
+          expiry = ""
+          try:
+              text = open("fetch-trigger.js", encoding="utf-8").read()
+              m = re.search(r"tokenExpiresAt:\s*'([^']*)'", text)
+              expiry = m.group(1).strip() if m else ""
+          except Exception:
+              pass
+          if expiry:
+              try:
+                  exp = time.mktime(time.strptime(expiry, "%Y-%m-%d"))
+                  days = int((exp - time.time()) // 86400) + 1
+                  lines.append("| 令牌剩余 | %s 天（%s） |" % (days, expiry))
+                  if days <= 3:
+                      lines.append("")
+                      lines.append("> ⚠️ 令牌将在 %s 天后过期，请尽快重新生成并更新前端配置。" % days)
+              except Exception:
+                  lines.append("| 令牌剩余 | 日期格式无法解析（%s） |" % expiry)
+          else:
+              lines.append("| 令牌剩余 | 未配置 tokenExpiresAt，无法预警 |")
+          if not result.get("ok"):
+              lines.append("")
+              lines.append("> ⚠️ 结论文件显示本次未成功，请以本摘要和 data/history.json 为准，不要只看绿色勾选。")
+          open("/tmp/wb_summary.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY
+          cat /tmp/wb_summary.md >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '真实成败 | 失败' /tmp/wb_summary.md; then
+            echo "::warning::结论文件显示抓取未成功，详见 Step Summary"
+          fi
+          if grep -q '令牌将在' /tmp/wb_summary.md; then
+            echo "::warning::令牌即将过期，请尽快更新"
+          fi
+
       - name: 把结果提交回仓库
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.json
+          git add data/history.json status/fetch.json
           if git diff --cached --quiet; then
             echo "数据无变化，跳过提交"
           else
@@ -62,23 +120,21 @@ jobs:
         continue-on-error: true
         run: |
           echo "清除 jsDelivr CDN 缓存..."
-          RESULT=$(curl -s --max-time 60 \
-            "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/data/history.json")
-          echo "$RESULT"
-          if echo "$RESULT" | grep -q '"status":"finished"'; then
-            echo "CDN 缓存已刷新"
-          else
-            echo "CDN 刷新未确认（不影响主流程）"
-          fi
+          for f in data/history.json status/fetch.json; do
+            RESULT=$(curl -s --max-time 60 \
+              "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f")
+            echo "$f -> $RESULT"
+          done
+          echo "CDN 缓存刷新已请求（不影响主流程）"
 
       - name: 触发 Pages 重新构建
         if: success()
         continue-on-error: true
         run: |
-          # 用新的 deploy-pages workflow（443712091），dispatch 方式触发
-          if gh api -X POST "repos/${{ github.repository }}/actions/workflows/443712091/dispatches" \
+          # 用文件名触发，避免数字 ID 难读
+          if gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-pages.yml/dispatches" \
                -f ref=main; then
-            echo "已触发 Pages 重建 (deploy-pages workflow 443712091)"
+            echo "已触发 Pages 重建 (deploy-pages.yml)"
           else
             echo "Pages 重建触发失败，跳过"
           fi
