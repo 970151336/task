@@ -15,6 +15,8 @@
  *
  * 目录说明：脚本位于 src/，数据目录在仓库根目录的 file/，故用 dirname(__DIR__)。
  */
+require __DIR__ . '/config.php'; // 统一路径常量（BING_IMAGE_JSON / BING_LOG_JSON 等）
+
 date_default_timezone_set('Asia/Shanghai');
 
 /**
@@ -27,10 +29,7 @@ date_default_timezone_set('Asia/Shanghai');
  */
 function write_bing_conclusion($result, $ok, $message, $extra = array())
 {
-    $dir = dirname(__DIR__) . '/file';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
-    }
+    ensure_file_dir(); // 确保 file/ 存在
     $data = array_merge(array(
         'result'  => $result,
         'ok'      => $ok,
@@ -38,18 +37,15 @@ function write_bing_conclusion($result, $ok, $message, $extra = array())
         'message' => $message,
     ), $extra);
     file_put_contents(
-        $dir . '/bing_log.json',
+        BING_LOG_JSON,
         json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n"
     );
 }
 
 // 必应官方接口地址，可用环境变量 BING_API 覆盖（便于改市场/取多张）
 $api = getenv('BING_API') ?: 'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN';
-$dir = dirname(__DIR__) . '/file';
-if (!is_dir($dir)) {
-    mkdir($dir, 0755, true);
-}
-$file = $dir . '/bing_image.json';
+ensure_file_dir(); // 确保 file/ 存在
+$file = BING_IMAGE_JSON; // 必应壁纸数据文件路径（见 config.php）
 
 // 读取已有历史（不存在或非数组则视为空）
 $history = file_exists($file) ? json_decode(file_get_contents($file), true) : array();
