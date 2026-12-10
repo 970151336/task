@@ -12,7 +12,7 @@
  *   Actions 操作（触发后约 15~30 秒才真正执行完，204 只代表已排队）：
  *     FT.run(options)                          触发每天抓取（fetch-hourly.yml），会写 file/data.json
  *     FT.refreshPages(options)                 强制重新部署 Pages（deploy-pages.yml）
- *     FT.fallow(data, api, note, options)      向第三方 POST 数据（fallow.yml），会写 file/agent.json
+ *     FT.fallow(data, api, note, options)      向第三方 POST 数据（agent.yml），会写 file/agent.json
  *   文件读取：
  *     FT.getHistory(options)                   读 file/data.json，带缓存，页面多处调用只请求一次
  *     FT.getFetchStatus(options)               读 file/log.json 真实结论（不要只看绿色勾选）
@@ -60,7 +60,7 @@
     repo: '970151336/task',
     workflowId: 'fetch-hourly.yml',    // 每天抓取工作流（文件名即可，无需数字 ID）
     pagesWorkflowId: 'deploy-pages.yml', // Pages 部署工作流（取代废弃的 pages-build-deployment）
-    fallowWorkflowId: 'fallow.yml',    // POST 提交工作流
+    fallowWorkflowId: 'agent.yml',    // POST 提交工作流
     fallowApi: 'https://httpbin.org/post', // fallow 默认转发地址（demo）
     ref: 'main',
     apiBase: 'https://api.github.com',
@@ -318,7 +318,7 @@
   }
 
   /**
-   * 触发「第三方提交」工作流（fallow.yml）：把参数交给 login.php，向第三方网站 POST 数据。
+   * 触发「第三方提交」工作流（agent.yml）：把参数交给 login.php，向第三方网站 POST 数据。
    *
    * 它会做什么：login.php 以 form 表单编码 POST 到目标地址 → 把打印内容（含第三方响应）
    *             写进 file/agent.json（只保留最近 10 条）→ 提交回仓库 → 刷 jsDelivr CDN
