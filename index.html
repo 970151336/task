@@ -302,7 +302,7 @@
       const type = r.type === 'json' ? 'JSON' : 'HTML';
       const noteTag = r.note
         ? '<span class="note-tag">' + FT.esc(r.note) + '</span>' : '';
-      const ip = r.visitor && r.visitor.geo && r.visitor.geo.ip;
+      const ip = false;// r.visitor && r.visitor.geo && r.visitor.geo.ip;
       const ipTag = ip
         ? '<span class="note-tag" title="访客 IP">' + FT.esc(ip) + '</span>' : '';
       // 旧记录没有 source 字段，不显示标签，避免误判
