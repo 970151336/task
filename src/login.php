@@ -21,6 +21,8 @@
  * 提交方式统一为 form 表单编码（application/x-www-form-urlencoded）。
  */
 
+require __DIR__ . '/config.php'; // 统一路径常量（AGENT_JSON 等）
+
 date_default_timezone_set('Asia/Shanghai');
 
 /** 读取字符串环境变量，空值返回默认值 */
@@ -37,12 +39,8 @@ function env_str($name, $default = '')
  */
 function write_log($lines, $meta)
 {
-    // 脚本已移入 src/，数据目录在仓库根目录的 file/，因此取上一级目录
-    $dir = dirname(__DIR__) . '/file';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
-    }
-    $file = $dir . '/agent.json';
+    ensure_file_dir(); // 确保 file/ 存在
+    $file = AGENT_JSON; // 第三方提交日志路径（见 config.php）
 
     $records = file_exists($file) ? json_decode(file_get_contents($file), true) : [];
     if (!is_array($records)) {
