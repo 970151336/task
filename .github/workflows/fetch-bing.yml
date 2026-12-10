@@ -1,11 +1,10 @@
 name: WallFollow · 采集必应每日一图
 
 on:
-  # 必应图片每天更新一次，北京时间 00:30（凌晨 30 分）抓取：cron 按 Asia/Shanghai 解释。
+  # 必应图片每天更新一次，北京时间 00:30（凌晨 30 分）抓取
   # GitHub cron 是尽力而为，若担心漏跑可再加一个时段；脚本按 startDate 幂等，重复运行不会追加重复记录。
   schedule:
-    - cron: '30 0 * * *'
-      timezone: Asia/Shanghai
+    - cron: '30 16 * * *' # 每天UTC 16:30点执行（北京时间 00:30）
   workflow_dispatch:
 
 env:
