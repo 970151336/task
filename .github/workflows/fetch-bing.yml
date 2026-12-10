@@ -1,0 +1,99 @@
+name: WallFollow · 采集必应每日一图
+
+on:
+  # 必应图片每天更新一次，北京时间 08:30 抓取（错开整点，避免高峰）。
+  # GitHub cron 是尽力而为，若担心漏跑可再加一个时段；脚本按 startDate 幂等，重复运行不会追加重复记录。
+  schedule:
+    - cron: '30 0 * * *'
+      timezone: Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: wallfollow-bing
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: 抓取必应官方每日一图
+        run: php src/fetch_bing.php
+        env:
+          BING_API: https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN
+
+      # 绿色勾选只代表脚本跑完；真实成败看 file/bing-log.json 的结论。
+      - name: 写入结论摘要
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          lines = ["### WallFollow 必应采集结论（以结论文件为准）", ""]
+          result = {}
+          try:
+              with open("file/bing-log.json", encoding="utf-8") as f:
+                  result = json.load(f)
+          except Exception:
+              pass
+          lines.append("| 项目 | 结论 |")
+          lines.append("| --- | --- |")
+          lines.append("| 结论码 | %s |" % result.get("result", "无结论文件"))
+          lines.append("| 真实成败 | %s |" % ("成功" if result.get("ok") else "失败"))
+          lines.append("| 日期 | %s |" % result.get("date", "-"))
+          lines.append("| 标题 | %s |" % result.get("title", "-"))
+          lines.append("| 说明 | %s |" % result.get("message", "-"))
+          lines.append("| 图片总数 | %s |" % result.get("count", "-"))
+          open("/tmp/bing_summary.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY
+          cat /tmp/bing_summary.md >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '真实成败 | 失败' /tmp/bing_summary.md; then
+            echo "::warning::必应采集未成功，详见 Step Summary"
+          fi
+
+      - name: 把结果提交回仓库
+        if: success()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # file/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件，避免失败时空提交报错
+          [ -f file/image.json ]  && git add -f file/image.json
+          [ -f file/bing-log.json ] && git add -f file/bing-log.json
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "bing: 采集必应壁纸 $(TZ=Asia/Shanghai date +'%Y-%m-%dT%H:%M:%S%:z')"
+            git push
+          fi
+
+      - name: 强制刷新 jsDelivr CDN 缓存
+        if: success()
+        continue-on-error: true
+        run: |
+          for f in file/image.json file/bing-log.json; do
+            RESULT=$(curl -s --max-time 60 \
+              "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f")
+            echo "$f -> $RESULT"
+          done
+
+      - name: 触发 Pages 重新构建
+        if: success()
+        continue-on-error: true
+        run: |
+          if gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-pages.yml/dispatches" \
+               -f ref=main; then
+            echo "已触发 Pages 重建 (deploy-pages.yml)"
+          else
+            echo "Pages 重建触发失败，跳过"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
