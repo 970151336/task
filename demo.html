@@ -192,7 +192,7 @@
       });
 
       // getFileContent(path) —— data 已是解析好的 JSON（file/agent.json 是数组）
-      FT.getFileContent('file/agent.json', {
+      FT.getFileContent(FT.FILES.agent, {
         onSuccess: function (res) {
           var list = Array.isArray(res.data) ? res.data : [];
           if (!list.length) {
