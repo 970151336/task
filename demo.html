@@ -80,7 +80,7 @@
   <!-- 按钮三：获取最新日志 -->
   <div class="card">
     <h2>③ 获取最新日志</h2>
-    <p class="hint">调用 getFileContent() 读取 log/fallow.json，显示最新一条记录。</p>
+    <p class="hint">调用 getFileContent() 读取 file/agent.json，显示最新一条记录。</p>
     <button class="purple" id="logBtn">获取最新日志</button>
     <div class="result" id="logResult"></div>
   </div>
@@ -120,7 +120,7 @@
       FT.fallow(DATA, API, NOTE, {
         onSuccess: function (res) {
           fallowResult.className = 'result ok';
-          fallowResult.textContent = '触发成功（HTTP ' + res.status + '）\n工作流正在运行 login.php，稍后可查看 Actions 日志与 log/fallow.json。';
+          fallowResult.textContent = '触发成功（HTTP ' + res.status + '）\n工作流正在运行 login.php，稍后可查看 Actions 日志与 file/agent.json。';
           fallowBtn.disabled = false;
           fallowBtn.textContent = '提交到第三方';
         },
@@ -191,8 +191,8 @@
         alert(JSON.stringify(visitor, null, 2));
       });
 
-      // getFileContent(path) —— data 已是解析好的 JSON（log/fallow.json 是数组）
-      FT.getFileContent('log/fallow.json', {
+      // getFileContent(path) —— data 已是解析好的 JSON（file/agent.json 是数组）
+      FT.getFileContent('file/agent.json', {
         onSuccess: function (res) {
           var list = Array.isArray(res.data) ? res.data : [];
           if (!list.length) {

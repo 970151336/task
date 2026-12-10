@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - 'data/**'
+      - 'file/**'
 
 permissions:
   contents: read

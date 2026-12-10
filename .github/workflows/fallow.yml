@@ -1,9 +1,9 @@
 name: Fallow · 前端触发的 POST 提交
 
 # 不设定时触发：只由前端网页通过 GitHub API 手动 dispatch。
-# 本工作流跑 login.php 向第三方 POST，把打印内容写入 log/fallow.json（最近 10 条）并提交回仓库，
+# 本工作流跑 login.php 向第三方 POST，把打印内容写入 file/agent.json（最近 10 条）并提交回仓库，
 # 随后刷新 jsDelivr CDN 缓存，并显式 dispatch deploy-pages，让 Pages 上的日志同步更新。
-# 不写 data/history.json。
+# 不写 file/data.json。
 on:
   workflow_dispatch:
     inputs:
@@ -23,7 +23,7 @@ on:
         type: string
         default: ''
 
-# 需要写权限：把 log/fallow.json 提交回仓库，并 dispatch Pages 部署
+# 需要写权限：把 file/agent.json 提交回仓库，并 dispatch Pages 部署
 permissions:
   contents: write
   actions: write
@@ -51,13 +51,13 @@ jobs:
           PAYLOAD: ${{ inputs.payload }}
           NOTE: ${{ inputs.note }}
 
-      # 无论 POST 成功或失败都提交日志：login.php 在两种情况下都会写入 log/fallow.json
+      # 无论 POST 成功或失败都提交日志：login.php 在两种情况下都会写入 file/agent.json
       - name: 把本次日志提交回仓库
         if: always()
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add log/fallow.json
+          git add file/agent.json
           if git diff --cached --quiet; then
             echo "日志无变化，跳过提交"
           else
@@ -65,14 +65,14 @@ jobs:
             git push
           fi
 
-      # 日志 push 后刷新 jsDelivr CDN 缓存（针对 log/fallow.json）
+      # 日志 push 后刷新 jsDelivr CDN 缓存（针对 file/agent.json）
       - name: 强制刷新 jsDelivr CDN 缓存
         if: always()
         continue-on-error: true
         run: |
           echo "清除 jsDelivr CDN 缓存..."
           RESULT=$(curl -s --max-time 60 \
-            "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/log/fallow.json")
+            "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/file/agent.json")
           echo "$RESULT"
           if echo "$RESULT" | grep -q '"status":"finished"'; then
             echo "CDN 缓存已刷新"
@@ -85,8 +85,11 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
-          gh api -X POST "repos/${{ github.repository }}/actions/workflows/443712091/dispatches" \
-            -f ref=main
-          echo "已触发 Pages 部署"
+          if gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-pages.yml/dispatches" \
+               -f ref=main; then
+            echo "已触发 Pages 部署 (deploy-pages.yml)"
+          else
+            echo "Pages 部署触发失败，跳过"
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

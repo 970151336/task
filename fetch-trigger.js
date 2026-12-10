@@ -10,12 +10,12 @@
  *
  * 【方法一览】
  *   Actions 操作（触发后约 15~30 秒才真正执行完，204 只代表已排队）：
- *     FT.run(options)                          触发每天抓取（fetch-hourly.yml），会写 data/history.json
+ *     FT.run(options)                          触发每天抓取（fetch-hourly.yml），会写 file/data.json
  *     FT.refreshPages(options)                 强制重新部署 Pages（deploy-pages.yml）
- *     FT.fallow(data, api, note, options)      向第三方 POST 数据（fallow.yml），会写 log/fallow.json
+ *     FT.fallow(data, api, note, options)      向第三方 POST 数据（fallow.yml），会写 file/agent.json
  *   文件读取：
- *     FT.getHistory(options)                   读 data/history.json，带缓存，页面多处调用只请求一次
- *     FT.getFetchStatus(options)               读 status/fetch.json 真实结论（不要只看绿色勾选）
+ *     FT.getHistory(options)                   读 file/data.json，带缓存，页面多处调用只请求一次
+ *     FT.getFetchStatus(options)               读 file/log.json 真实结论（不要只看绿色勾选）
  *     FT.getFileContent(path, options)         读仓库内任意 JSON 文件（走 GitHub 官方 API）
  *     FT.fetchJson(url, options)               读公开 JSON 链接（raw / Pages / jsDelivr CDN）
  *   辅助：
@@ -64,8 +64,8 @@
     fallowApi: 'https://httpbin.org/post', // fallow 默认转发地址（demo）
     ref: 'main',
     apiBase: 'https://api.github.com',
-    historyPath: 'data/history.json',
-    statusPath: 'status/fetch.json',   // 抓取真实结论文件（绿色勾选不等于成功）
+    historyPath: 'file/data.json',
+    statusPath: 'file/log.json',   // 抓取真实结论文件（绿色勾选不等于成功）
     // 前端令牌到期日（YYYY-MM-DD，北京时间）。GitHub API 不暴露精细令牌有效期，
     // 需在此手工填写；留空则页面显示"未配置"，不会误报为安全。
     tokenExpiresAt: '',
@@ -100,7 +100,7 @@
   /**
    * 把 ISO 时间字符串格式化为北京时间的可读文本。
    *
-   * 用途：页面展示 history.json / log/fallow.json 里的时间字段（fetched_at / time），
+   * 用途：页面展示 history.json / file/agent.json 里的时间字段（fetched_at / time），
    * 把 '2026-12-08T10:00:00+08:00' 转成 '2026/12/8 10:00:00' 这类本地可读格式。
    *
    * @param {string} s  ISO 8601 时间字符串；解析失败时原样返回，不会抛错
@@ -140,7 +140,7 @@
    *
    * 用途：数据入口那几行用来显示"真实记录数 + 最近抓取时间"。
    * 注意：它读取的是每条记录的 fetched_at 字段（抓取数据的字段），
-   * 若换成 log/fallow.json（字段是 time），需在页面层自己写摘要，别直接套用。
+   * 若换成 file/agent.json（字段是 time），需在页面层自己写摘要，别直接套用。
    *
    * @param {Array} data  记录数组，通常来自 getHistory() 的 res.data
    * @returns {string}    摘要文字；数据为空或不是数组时返回 '暂无记录'
@@ -234,7 +234,7 @@
   /**
    * 触发「立即抓取数据」工作流（fetch-hourly.yml）。
    *
-   * 它会做什么：跑 fetch.php 抓目标网页 → 追加写 data/history.json → 提交回仓库
+   * 它会做什么：跑 fetch.php 抓目标网页 → 追加写 file/data.json → 提交回仓库
    *              → 刷 jsDelivr CDN → 触发 Pages 重新部署。
    * 对应首页的「立即抓取数据」按钮。工作流本身每天北京时间 8:25 定时跑一次，本方法是手动补一次。
    *
@@ -285,7 +285,7 @@
    * 强制刷新 Pages：dispatch deploy-pages.yml 工作流，让线上页面重新部署一次。
    *
    * 它会做什么：只触发 Pages 重新构建发布，不改数据、不抓网页。
-   * 典型用途：改了静态文件想立刻生效；或 data/history.json 被 paths-ignore 忽略、
+   * 典型用途：改了静态文件想立刻生效；或 file/data.json 被 paths-ignore 忽略、
    * 光 push 不会触发部署时，手动补一次。对应首页「强制刷新配置」里的按钮。
    * 旧的 pages-build-deployment 已废弃（run 会卡死），本方法走的是新的自定义工作流。
    *
@@ -321,11 +321,11 @@
    * 触发「第三方提交」工作流（fallow.yml）：把参数交给 login.php，向第三方网站 POST 数据。
    *
    * 它会做什么：login.php 以 form 表单编码 POST 到目标地址 → 把打印内容（含第三方响应）
-   *             写进 log/fallow.json（只保留最近 10 条）→ 提交回仓库 → 刷 jsDelivr CDN
-   *             → 触发 Pages 重新部署。不写 data/history.json，跟抓取流程互相独立。
+   *             写进 file/agent.json（只保留最近 10 条）→ 提交回仓库 → 刷 jsDelivr CDN
+   *             → 触发 Pages 重新部署。不写 file/data.json，跟抓取流程互相独立。
    * 对应首页「第三方提交」卡片的按钮。
    *
-   * 注意：返回 204 只代表已排队；约 15~30 秒后日志才写入，可用 getFileContent('log/fallow.json') 查看。
+   * 注意：返回 204 只代表已排队；约 15~30 秒后日志才写入，可用 getFileContent('file/agent.json') 查看。
    * 安全提醒：第三方响应全文会写进公开日志，真实接口若回显密码/token 需自行脱敏。
    *
    * 三个位置参数都可选，按顺序传入即可（跳过某个用 undefined 占位）：
@@ -413,7 +413,7 @@
    *   - fetchJson 走公开链接（Pages/CDN/raw），不需要认证，但可能有缓存延迟。
    * 本方法每次调用都真实发请求（没有缓存）；需要缓存用 getHistory()。
    *
-   * @param {string}  path            仓库内路径，如 'data/history.json'、'log/fallow.json'
+   * @param {string}  path            仓库内路径，如 'file/data.json'、'file/agent.json'
    * @param {Object}  [options]       可选配置
    * @param {Function} [options.onSuccess] 成功回调，收到 { ok: true, status: 200, data }
    * @param {Function} [options.onError]   失败回调，收到 { ok: false, status, message }
@@ -421,7 +421,7 @@
    * @returns {Promise<Object>}       { ok, status, data }；失败时 data 为 undefined
    *
    * @example
-   *   FT.getFileContent('log/fallow.json').then(res => {
+   *   FT.getFileContent('file/agent.json').then(res => {
    *     if (res.ok) console.log('最新一条：', res.data[0]);
    *   });
    */
@@ -462,11 +462,11 @@
   var historyPromise = null;
 
   /**
-   * 读取 data/history.json（抓取历史数据），内部带缓存。
+   * 读取 file/data.json（抓取历史数据），内部带缓存。
    *
    * 它会做什么：第一次调用真正发请求，之后页面里其他调用共享同一次请求结果，
    * 避免顶部状态、最近记录、数据入口 API 行等多个位置重复请求、浪费 API 额度。
-   * 底层就是 getFileContent('data/history.json')。
+   * 底层就是 getFileContent('file/data.json')。
    *
    * 想拿最新数据（比如刚触发完抓取）时传 force: true，会丢弃缓存重新请求一次。
    *
@@ -515,7 +515,7 @@
    * @returns {Promise<Object>}        { ok, status, data }
    *
    * @example
-   *   FT.fetchJson('https://970151336.github.io/task/data/history.json')
+   *   FT.fetchJson('https://970151336.github.io/task/file/data.json')
    *     .then(res => { if (res.ok) console.log(res.data.length); });
    */
   function fetchJson(url, options) {
@@ -656,7 +656,7 @@
   }
 
   /**
-   * 读取抓取任务的真实结论文件（status/fetch.json）。
+   * 读取抓取任务的真实结论文件（file/log.json）。
    *
    * GitHub Actions 显示绿色只代表脚本跑完；幂等跳过、业务失败都可能被"绿灯"掩盖。
    * 本方法读取脚本写入的结论文件，以 result / ok 字段判断真实成败。

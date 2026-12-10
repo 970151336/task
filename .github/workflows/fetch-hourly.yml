@@ -51,7 +51,7 @@ jobs:
           NOTE: ${{ inputs.note }}
           VISITOR: ${{ inputs.visitor }}
 
-      # 绿色勾选只代表脚本跑完；真实成败看 status/fetch.json 的结论。
+      # 绿色勾选只代表脚本跑完；真实成败看 file/log.json 的结论。
       - name: 写入结论摘要与令牌预警
         if: always()
         run: |
@@ -60,7 +60,7 @@ jobs:
           lines = ["### 抓取结论（以结论文件为准）", ""]
           result = {}
           try:
-              with open("status/fetch.json", encoding="utf-8") as f:
+              with open("file/log.json", encoding="utf-8") as f:
                   result = json.load(f)
           except Exception:
               pass
@@ -92,7 +92,7 @@ jobs:
               lines.append("| 令牌剩余 | 未配置 tokenExpiresAt，无法预警 |")
           if not result.get("ok"):
               lines.append("")
-              lines.append("> ⚠️ 结论文件显示本次未成功，请以本摘要和 data/history.json 为准，不要只看绿色勾选。")
+              lines.append("> ⚠️ 结论文件显示本次未成功，请以本摘要和 file/data.json 为准，不要只看绿色勾选。")
           open("/tmp/wb_summary.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
           PY
           cat /tmp/wb_summary.md >> "$GITHUB_STEP_SUMMARY"
@@ -107,7 +107,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.json status/fetch.json
+          git add file/data.json file/log.json
           if git diff --cached --quiet; then
             echo "数据无变化，跳过提交"
           else
@@ -120,7 +120,7 @@ jobs:
         continue-on-error: true
         run: |
           echo "清除 jsDelivr CDN 缓存..."
-          for f in data/history.json status/fetch.json; do
+          for f in file/data.json file/log.json; do
             RESULT=$(curl -s --max-time 60 \
               "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f")
             echo "$f -> $RESULT"

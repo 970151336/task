@@ -3,8 +3,8 @@
 # 功能：触发抓取 → 等待完成 → 打开数据页面
 
 REPO="970151336/task"
-WORKFLOW_ID="443716776"
-DATA_URL="https://970151336.github.io/task/data/history.json"
+WORKFLOW_ID="fetch-hourly.yml"
+DATA_URL="https://970151336.github.io/task/file/data.json"
 PY="/usr/bin/python3"
 
 echo "======================================"
