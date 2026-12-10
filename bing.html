@@ -129,7 +129,7 @@
     <div class="sub">
       每天自动采集必应官方首页壁纸，最新在前 · 数据源：
       <a href="https://www.bing.com/HPImageArchive.aspx?format=js&amp;idx=0&amp;n=1" target="_blank" rel="noopener">Bing 官方接口</a>
-      · <a href="file/image.json" target="_blank">image.json</a>
+      · <a href="file/bing_image.json" target="_blank">bing_image.json</a>
     </div>
   </header>
 
@@ -143,7 +143,7 @@
   'use strict';
 
   var PER_PAGE = 9;                       // 九宫格：每页 9 张
-  var DATA_URL = 'file/image.json';       // 与本页面同目录，走 Pages 公开链接（带 CORS 头）
+  var DATA_URL = 'file/bing_image.json';       // 与本页面同目录，走 Pages 公开链接（带 CORS 头）
 
   var app  = document.getElementById('app');
   var pager = document.getElementById('pager');

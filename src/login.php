@@ -11,9 +11,9 @@
  *   - 每条记录带时间（北京时间）、目标地址、备注、以及本次全部打印内容
  *
  * 注意：本脚本只写 file/agent.json，不写 file/data.json；
- *       刷 CDN 和触发 Pages 由 fallow.yml 的后续步骤负责。
+ *       刷 CDN 和触发 Pages 由 agent.yml 的后续步骤负责。
  *
- * 环境变量（由 fallow.yml 注入）：
+ * 环境变量（由 agent.yml 注入）：
  *   TARGET_URL  第三方地址，默认 demo 站点 https://httpbin.org/post（会原样回显收到的请求）
  *   PAYLOAD     要 POST 的数据，JSON 对象字符串，如 {"username":"demo","password":"demo"}
  *   NOTE        可选备注，便于在日志里区分本次提交
