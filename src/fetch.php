@@ -12,6 +12,8 @@
  *           页面与 Actions 摘要以它为准，而不是只看退出码或绿色勾选。
  */
 
+require __DIR__ . '/config.php'; // 统一路径常量（FILE_DIR / DATA_JSON / LOG_JSON 等）
+
 date_default_timezone_set('Asia/Shanghai'); // 统一使用北京时间
 
 /**
@@ -24,11 +26,7 @@ date_default_timezone_set('Asia/Shanghai'); // 统一使用北京时间
  */
 function write_conclusion($result, $ok, $message, $extra = array())
 {
-    // 脚本已移入 src/，数据目录在仓库根目录的 file/，因此取上一级目录
-    $dir = dirname(__DIR__) . '/file';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
-    }
+    ensure_file_dir(); // 确保 file/ 存在
     $data = array_merge(array(
         'result'  => $result,
         'ok'      => $ok,
@@ -36,7 +34,7 @@ function write_conclusion($result, $ok, $message, $extra = array())
         'message' => $message,
     ), $extra);
     file_put_contents(
-        $dir . '/log.json',
+        LOG_JSON,
         json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n"
     );
 }
@@ -65,12 +63,8 @@ if ($visitorRaw !== false && trim($visitorRaw) !== '') {
     }
 }
 
-// 脚本已移入 src/，数据目录在仓库根目录的 file/，因此取上一级目录
-$dataDir = dirname(__DIR__) . '/file';
-if (!is_dir($dataDir)) {
-    mkdir($dataDir, 0755, true);
-}
-$file = $dataDir . '/data.json';
+ensure_file_dir(); // 确保 file/ 存在
+$file = DATA_JSON; // 抓取数据文件路径（见 config.php）
 
 $history = file_exists($file) ? json_decode(file_get_contents($file), true) : array();
 if (!is_array($history)) {

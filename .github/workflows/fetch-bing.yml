@@ -8,6 +8,10 @@ on:
       timezone: Asia/Shanghai
   workflow_dispatch:
 
+env:
+  BING_IMAGE_JSON: file/bing_image.json
+  BING_LOG_JSON: file/bing_log.json
+
 permissions:
   contents: write
   actions: write
@@ -37,11 +41,11 @@ jobs:
         if: always()
         run: |
           python3 - <<'PY'
-          import json
+          import json, os
           lines = ["### WallFollow 必应采集结论（以结论文件为准）", ""]
           result = {}
           try:
-              with open("file/bing_log.json", encoding="utf-8") as f:
+              with open(os.environ["BING_LOG_JSON"], encoding="utf-8") as f:
                   result = json.load(f)
           except Exception:
               pass
@@ -66,8 +70,8 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # file/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件，避免失败时空提交报错
-          [ -f file/bing_image.json ]  && git add -f file/bing_image.json
-          [ -f file/bing_log.json ] && git add -f file/bing_log.json
+          [ -f "$BING_IMAGE_JSON" ] && git add -f "$BING_IMAGE_JSON"
+          [ -f "$BING_LOG_JSON" ] && git add -f "$BING_LOG_JSON"
           if git diff --cached --quiet; then
             echo "数据无变化，跳过提交"
           else
@@ -79,7 +83,7 @@ jobs:
         if: success()
         continue-on-error: true
         run: |
-          for f in file/bing_image.json file/bing_log.json; do
+          for f in "$BING_IMAGE_JSON" "$BING_LOG_JSON"; do
             RESULT=$(curl -s --max-time 60 \
               "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f")
             echo "$f -> $RESULT"

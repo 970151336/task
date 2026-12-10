@@ -224,10 +224,10 @@
 
     <div class="section-title">数据入口</div>
     <ul class="list">
-      <li><span class="entry-main"><span>GitHub 原始文件（raw）</span><span class="entry-sub" data-entry-sub data-url="https://raw.githubusercontent.com/970151336/task/main/file/data.json">加载中…</span></span><a href="https://raw.githubusercontent.com/970151336/task/main/file/data.json" target="_blank">查看 ↗</a></li>
-      <li><span class="entry-main"><span>GitHub Pages 链接</span><span class="entry-sub" data-entry-sub data-url="https://970151336.github.io/task/file/data.json">加载中…</span></span><a href="https://970151336.github.io/task/file/data.json" target="_blank">查看 ↗</a></li>
-      <li><span class="entry-main"><span>jsDelivr CDN</span><span class="entry-sub" data-entry-sub data-url="https://cdn.jsdelivr.net/gh/970151336/task@main/file/data.json">加载中…</span></span><a href="https://cdn.jsdelivr.net/gh/970151336/task@main/file/data.json" target="_blank">查看 ↗</a></li>
-      <li><span class="entry-main"><span>GitHub API（Contents）</span><span class="entry-sub" data-entry-sub data-kind="api" data-url="https://api.github.com/repos/970151336/task/contents/file/data.json">加载中…</span></span><a href="https://api.github.com/repos/970151336/task/contents/file/data.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub 原始文件（raw）</span><span class="entry-sub" data-entry-sub data-file="data" data-url-kind="raw">加载中…</span></span><a href="#" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub Pages 链接</span><span class="entry-sub" data-entry-sub data-file="data" data-url-kind="pages">加载中…</span></span><a href="#" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>jsDelivr CDN</span><span class="entry-sub" data-entry-sub data-file="data" data-url-kind="cdn">加载中…</span></span><a href="#" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub API（Contents）</span><span class="entry-sub" data-entry-sub data-kind="api" data-file="data" data-url-kind="api">加载中…</span></span><a href="#" target="_blank">查看 ↗</a></li>
     </ul>
 
     <div class="section-title">最近记录</div>
@@ -252,10 +252,10 @@
 
     <div class="section-title">数据入口</div>
     <ul class="list">
-      <li><span class="entry-main"><span>GitHub 原始文件（raw）</span><span class="entry-sub" data-entry-sub data-kind="fallow" data-url="https://raw.githubusercontent.com/970151336/task/main/file/agent.json">加载中…</span></span><a href="https://raw.githubusercontent.com/970151336/task/main/file/agent.json" target="_blank">查看 ↗</a></li>
-      <li><span class="entry-main"><span>GitHub Pages 链接</span><span class="entry-sub" data-entry-sub data-kind="fallow" data-url="https://970151336.github.io/task/file/agent.json">加载中…</span></span><a href="https://970151336.github.io/task/file/agent.json" target="_blank">查看 ↗</a></li>
-      <li><span class="entry-main"><span>jsDelivr CDN</span><span class="entry-sub" data-entry-sub data-kind="fallow" data-url="https://cdn.jsdelivr.net/gh/970151336/task@main/file/agent.json">加载中…</span></span><a href="https://cdn.jsdelivr.net/gh/970151336/task@main/file/agent.json" target="_blank">查看 ↗</a></li>
-      <li><span class="entry-main"><span>GitHub API（Contents）</span><span class="entry-sub" data-entry-sub data-kind="fallow-api" data-url="https://api.github.com/repos/970151336/task/contents/file/agent.json">加载中…</span></span><a href="https://api.github.com/repos/970151336/task/contents/file/agent.json" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub 原始文件（raw）</span><span class="entry-sub" data-entry-sub data-kind="fallow" data-file="agent" data-url-kind="raw">加载中…</span></span><a href="#" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub Pages 链接</span><span class="entry-sub" data-entry-sub data-kind="fallow" data-file="agent" data-url-kind="pages">加载中…</span></span><a href="#" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>jsDelivr CDN</span><span class="entry-sub" data-entry-sub data-kind="fallow" data-file="agent" data-url-kind="cdn">加载中…</span></span><a href="#" target="_blank">查看 ↗</a></li>
+      <li><span class="entry-main"><span>GitHub API（Contents）</span><span class="entry-sub" data-entry-sub data-kind="fallow-api" data-file="agent" data-url-kind="api">加载中…</span></span><a href="#" target="_blank">查看 ↗</a></li>
     </ul>
 
     <div class="section-title">最近记录</div>
@@ -380,13 +380,22 @@
     // 第三方组：file/agent.json 只读一次，最近记录与数据入口 API 行共享
     let fallowPromise = null;
     function getFallow() {
-      if (!fallowPromise) fallowPromise = FT.getFileContent('file/agent.json');
+      if (!fallowPromise) fallowPromise = FT.getFileContent(FT.FILES.agent);
       return fallowPromise;
     }
     getFallow().then(res => {
       document.getElementById('fallowList').innerHTML = res.ok
         ? renderFallowHistory(res.data)
         : '<li class="empty">' + (res.status === 403 ? 'API 访问受限' : '读取失败') + '</li>';
+    });
+
+    // 先用常量表把入口链接补全（data-url + href），再读取摘要
+    document.querySelectorAll('[data-entry-sub][data-file]').forEach(span => {
+      const url = FT.buildUrl(span.getAttribute('data-file'), span.getAttribute('data-url-kind'));
+      span.setAttribute('data-url', url);
+      const li = span.closest('li');
+      const a = li && li.querySelector('a');
+      if (a) a.setAttribute('href', url);
     });
 
     // 数据入口：按 data-kind 决定数据源与摘要方式

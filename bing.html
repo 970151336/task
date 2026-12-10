@@ -129,7 +129,7 @@
     <div class="sub">
       每天自动采集必应官方首页壁纸，最新在前 · 数据源：
       <a href="https://www.bing.com/HPImageArchive.aspx?format=js&amp;idx=0&amp;n=1" target="_blank" rel="noopener">Bing 官方接口</a>
-      · <a href="file/bing_image.json" target="_blank">bing_image.json</a>
+      · <a href="#" data-file="bingImage" data-url-kind="pages" target="_blank">bing_image.json</a>
     </div>
   </header>
 
@@ -138,12 +138,18 @@
   <div id="info" class="info"></div>
 </div>
 
+<script src="src/fetch-trigger.js"></script>
 <script>
 (function () {
   'use strict';
 
   var PER_PAGE = 9;                       // 九宫格：每页 9 张
-  var DATA_URL = 'file/bing_image.json';       // 与本页面同目录，走 Pages 公开链接（带 CORS 头）
+  // 路径统一来自 FT.FILES（库未加载时回退字面值，保证页面仍可用）
+  var DATA_URL = (window.FetchTrigger && FetchTrigger.FILES.bingImage) || 'file/bing_image.json';
+
+  // 顶部文件链接也由常量生成
+  var dataLink = document.querySelector('[data-file="bingImage"]');
+  if (dataLink) dataLink.href = DATA_URL;
 
   var app  = document.getElementById('app');
   var pager = document.getElementById('pager');

@@ -64,12 +64,66 @@
     fallowApi: 'https://httpbin.org/post', // fallow 默认转发地址（demo）
     ref: 'main',
     apiBase: 'https://api.github.com',
-    historyPath: 'file/data.json',
-    statusPath: 'file/log.json',   // 抓取真实结论文件（绿色勾选不等于成功）
+    historyPath: 'file/data.json',          // 抓取数据
+    statusPath: 'file/log.json',            // 抓取结论（绿色勾选不等于成功）
+    agentPath: 'file/agent.json',           // 第三方提交日志
+    bingImagePath: 'file/bing_image.json',  // 必应壁纸
+    bingLogPath: 'file/bing_log.json',      // 必应采集结论
     // 前端令牌到期日（YYYY-MM-DD，北京时间）。GitHub API 不暴露精细令牌有效期，
     // 需在此手工填写；留空则页面显示"未配置"，不会误报为安全。
     tokenExpiresAt: '',
   };
+
+  /**
+   * 全局文件路径常量表（前端侧唯一路径来源）。
+   *
+   * 页面和库里任何需要仓库内 JSON 路径的地方，都从这里取，不要再手写 'file/xxx.json'。
+   * 改路径只需改 DEFAULTS 里对应的 *_Path 一行，这里与所有调用处自动跟随。
+   *
+   * 用法：
+   *   FT.FILES.data       → 'file/data.json'
+   *   FT.FILES.agent      → 'file/agent.json'
+   *   FT.FILES.bingImage  → 'file/bing_image.json'
+   */
+  var FILES = {
+    data:      DEFAULTS.historyPath,
+    log:       DEFAULTS.statusPath,
+    agent:     DEFAULTS.agentPath,
+    bingImage: DEFAULTS.bingImagePath,
+    bingLog:   DEFAULTS.bingLogPath,
+  };
+
+  /**
+   * 用常量路径拼出指定来源的完整 URL（统一生成，避免页面里到处手写域名和路径）。
+   *
+   * @param {string} fileKey  FILES 的键：'data' | 'log' | 'agent' | 'bingImage' | 'bingLog'
+   * @param {string} kind     链接类型：
+   *                            'raw'   原始文件  raw.githubusercontent.com
+   *                            'pages' Pages 站点 <user>.github.io/<repo>
+   *                            'cdn'   jsDelivr CDN
+   *                            'api'   GitHub Contents API
+   *                            省略时返回仓库内相对路径本身
+   * @returns {string} 完整 URL（或相对路径）
+   *
+   * @example
+   *   FT.buildUrl('agent', 'raw')   // https://raw.githubusercontent.com/970151336/task/main/file/agent.json
+   *   FT.buildUrl('data', 'pages')  // https://970151336.github.io/task/file/data.json
+   */
+  function buildUrl(fileKey, kind) {
+    var path = Object.prototype.hasOwnProperty.call(FILES, fileKey) ? FILES[fileKey] : fileKey;
+    var repo = DEFAULTS.repo;                 // '用户/仓库'
+    var ref = DEFAULTS.ref;                   // 'main'
+    var parts = repo.split('/');
+    var user = parts[0];
+    var name = parts[1] || '';
+    switch (kind) {
+      case 'raw':   return 'https://raw.githubusercontent.com/' + repo + '/' + ref + '/' + path;
+      case 'pages': return 'https://' + user + '.github.io/' + name + '/' + path;
+      case 'cdn':   return 'https://cdn.jsdelivr.net/gh/' + repo + '@' + ref + '/' + path;
+      case 'api':   return DEFAULTS.apiBase + '/repos/' + repo + '/contents/' + path;
+      default:      return path;
+    }
+  }
 
   function noop() {}
 
@@ -325,7 +379,7 @@
    *             → 触发 Pages 重新部署。不写 file/data.json，跟抓取流程互相独立。
    * 对应首页「第三方提交」卡片的按钮。
    *
-   * 注意：返回 204 只代表已排队；约 15~30 秒后日志才写入，可用 getFileContent('file/agent.json') 查看。
+   * 注意：返回 204 只代表已排队；约 15~30 秒后日志才写入，可用 getFileContent(FT.FILES.agent) 查看。
    * 安全提醒：第三方响应全文会写进公开日志，真实接口若回显密码/token 需自行脱敏。
    *
    * 三个位置参数都可选，按顺序传入即可（跳过某个用 undefined 占位）：
@@ -413,7 +467,7 @@
    *   - fetchJson 走公开链接（Pages/CDN/raw），不需要认证，但可能有缓存延迟。
    * 本方法每次调用都真实发请求（没有缓存）；需要缓存用 getHistory()。
    *
-   * @param {string}  path            仓库内路径，如 'file/data.json'、'file/agent.json'
+   * @param {string}  path            仓库内路径，如 FT.FILES.data、FT.FILES.agent
    * @param {Object}  [options]       可选配置
    * @param {Function} [options.onSuccess] 成功回调，收到 { ok: true, status: 200, data }
    * @param {Function} [options.onError]   失败回调，收到 { ok: false, status, message }
@@ -421,7 +475,7 @@
    * @returns {Promise<Object>}       { ok, status, data }；失败时 data 为 undefined
    *
    * @example
-   *   FT.getFileContent('file/agent.json').then(res => {
+   *   FT.getFileContent(FT.FILES.agent).then(res => {
    *     if (res.ok) console.log('最新一条：', res.data[0]);
    *   });
    */
@@ -466,7 +520,7 @@
    *
    * 它会做什么：第一次调用真正发请求，之后页面里其他调用共享同一次请求结果，
    * 避免顶部状态、最近记录、数据入口 API 行等多个位置重复请求、浪费 API 额度。
-   * 底层就是 getFileContent('file/data.json')。
+   * 底层就是 getFileContent(FT.FILES.data)。
    *
    * 想拿最新数据（比如刚触发完抓取）时传 force: true，会丢弃缓存重新请求一次。
    *
@@ -745,6 +799,8 @@
     fmt: fmt,
     esc: esc,
     summarize: summarize,
+    FILES: FILES,          // 全局路径常量表
+    buildUrl: buildUrl,    // 按来源生成完整 URL
     config: DEFAULTS,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
