@@ -1,6 +1,6 @@
 <?php
 /**
- * fetch_bing.php —— 采集「必应官方每日一图」，追加写入 file/image.json
+ * fetch_bing.php —— 采集「必应官方每日一图」，追加写入 file/bing_image.json
  * ============================================================================
  * 数据源：必应官方接口 HPImageArchive.aspx（不是任何第三方中转 API）。
  *   https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN
@@ -8,17 +8,17 @@
  *   GitHub Actions 服务端抓取，落成静态 JSON 后再由前端读取。
  *
  * 写入规则：
- *   1. file/image.json 是一个数组，最新一天的记录放在最前面（array_unshift）。
+ *   1. file/bing_image.json 是一个数组，最新一天的记录放在最前面（array_unshift）。
  *   2. 按 startDate 去重：同一天的壁纸只保留一条，重复运行不会重复追加（幂等）。
  *   3. 保留最近 2000 条，避免文件无限膨胀。
- *   4. 真实成败写入 file/bing-log.json（独立于抓取任务的 file/log.json，互不覆盖）。
+ *   4. 真实成败写入 file/bing_log.json（独立于抓取任务的 file/log.json，互不覆盖）。
  *
  * 目录说明：脚本位于 src/，数据目录在仓库根目录的 file/，故用 dirname(__DIR__)。
  */
 date_default_timezone_set('Asia/Shanghai');
 
 /**
- * 写结论文件 file/bing-log.json。
+ * 写结论文件 file/bing_log.json。
  *
  * @param string $result  FETCHED / ALREADY / ERROR
  * @param bool   $ok      真实成败
@@ -38,7 +38,7 @@ function write_bing_conclusion($result, $ok, $message, $extra = array())
         'message' => $message,
     ), $extra);
     file_put_contents(
-        $dir . '/bing-log.json',
+        $dir . '/bing_log.json',
         json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n"
     );
 }
@@ -49,7 +49,7 @@ $dir = dirname(__DIR__) . '/file';
 if (!is_dir($dir)) {
     mkdir($dir, 0755, true);
 }
-$file = $dir . '/image.json';
+$file = $dir . '/bing_image.json';
 
 // 读取已有历史（不存在或非数组则视为空）
 $history = file_exists($file) ? json_decode(file_get_contents($file), true) : array();
