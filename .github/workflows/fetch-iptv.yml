@@ -1,0 +1,117 @@
+name: WallFollow · IPTV 源每日测活
+
+on:
+  # 每天北京时间 01:30（UTC 17:30）跑一次：聚合日更源 + 并发测活 + 输出过滤后的 m3u
+  # 与抓取任务(00:45)、必应采集(00:30)错开；重复运行结果稳定，脚本自带去重与优选。
+  schedule:
+    - cron: '30 17 * * *' # UTC 17:30 = 北京时间 01:30
+  workflow_dispatch:
+
+env:
+  IPTV_M3U: file/iptv.m3u
+  IPTV_LOG_JSON: file/iptv-log.json
+  IPTV_CONCURRENCY: '200'
+  IPTV_TIMEOUT: '6'
+  # 订阅源可在仓库 Variables 里改 IPTV_SOURCES（每行 "名称=URL"），不填则用脚本默认列表
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: wallfollow-iptv
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python 与 aiohttp
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: python3 -m pip install --quiet aiohttp
+
+      - name: 聚合订阅源并并发测活
+        run: python3 src/iptv_checker.py
+        env:
+          IPTV_SOURCES: ${{ vars.IPTV_SOURCES }}
+
+      # 绿色勾选只代表脚本跑完；真实成败看 file/iptv-log.json 的结论。
+      - name: 写入结论摘要
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          lines = ["### IPTV 源测活结论（以结论文件为准）", ""]
+          result = {}
+          try:
+              with open(os.environ["IPTV_LOG_JSON"], encoding="utf-8") as f:
+                  result = json.load(f)
+          except Exception:
+              pass
+          lines.append("| 项目 | 结论 |")
+          lines.append("| --- | --- |")
+          lines.append("| 结论码 | %s |" % result.get("result", "无结论文件"))
+          lines.append("| 真实成败 | %s |" % ("成功" if result.get("ok") else "失败"))
+          lines.append("| 说明 | %s |" % result.get("message", "-"))
+          lines.append("| 待检测流 | %s |" % result.get("total", "-"))
+          lines.append("| 测活通过 | %s |" % result.get("valid", "-"))
+          lines.append("| 输出频道 | %s |" % result.get("count", "-"))
+          lines.append("| 耗时 | %s 秒 |" % result.get("elapsed", "-"))
+          lines.append("")
+          lines.append("| 订阅源 | 状态 | 频道数 |")
+          lines.append("| --- | --- | --- |")
+          for s in result.get("sources", []):
+              if s.get("ok"):
+                  lines.append("| %s | 成功 | %s |" % (s["name"], s.get("channels", "-")))
+              else:
+                  lines.append("| %s | 失败：%s | - |" % (s["name"], s.get("error", "-")))
+          open("/tmp/iptv_summary.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY
+          cat /tmp/iptv_summary.md >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '真实成败 | 失败' /tmp/iptv_summary.md; then
+            echo "::warning::IPTV 测活未成功，详见 Step Summary"
+          fi
+
+      - name: 把结果提交回仓库
+        if: success()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # file/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件
+          [ -f "$IPTV_M3U" ] && git add -f "$IPTV_M3U"
+          [ -f "$IPTV_LOG_JSON" ] && git add -f "$IPTV_LOG_JSON"
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "iptv: 每日测活 $(TZ=Asia/Shanghai date +'%Y-%m-%dT%H:%M:%S%:z')"
+            git push
+          fi
+
+      - name: 强制刷新 jsDelivr CDN 缓存
+        if: success()
+        continue-on-error: true
+        run: |
+          for f in "$IPTV_M3U" "$IPTV_LOG_JSON"; do
+            RESULT=$(curl -s --max-time 60 \
+              "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f")
+            echo "$f -> $RESULT"
+          done
+
+      - name: 触发 Pages 重新构建
+        if: success()
+        continue-on-error: true
+        run: |
+          if gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-pages.yml/dispatches" \
+               -f ref=main; then
+            echo "已触发 Pages 重建 (deploy-pages.yml)"
+          else
+            echo "Pages 重建触发失败，跳过"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
