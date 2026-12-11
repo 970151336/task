@@ -1,8 +1,10 @@
 {
-    "result": "ALREADY",
+    "result": "FETCHED",
     "ok": true,
-    "at": "2026-12-10T17:54:50+08:00",
-    "message": " startDate=20261209 的壁纸已存在，跳过重复写入",
-    "count": 1,
-    "date": "20261209"
+    "at": "2026-12-11T16:10:58+08:00",
+    "message": "已追加 2026-12-10《礼赞大自然的巨人》| 共 2 条",
+    "count": 2,
+    "date": "2026-12-10",
+    "title": "礼赞大自然的巨人",
+    "url": "https://www.bing.com/th?id=OHR.ChoptaTrek_ZH-CN8677683769_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp"
 }
