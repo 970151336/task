@@ -1,7 +1,7 @@
 name: 前端代理的 POST 提交
 
 # 不设定时触发：只由前端网页通过 GitHub API 手动 dispatch。
-# 本工作流跑 login.php 向第三方 POST，把打印内容写入 data/agent.json（最近 10 条）并提交回仓库，
+# 本工作流跑 login.php 向第三方 POST，把打印内容写入 log/agent.log（最近 10 条）并提交回仓库，
 # 随后刷新 jsDelivr CDN 缓存，并显式 dispatch deploy-pages，让 Pages 上的日志同步更新。
 # 不写 data/data.json。
 on:
@@ -23,9 +23,9 @@ on:
         type: string
         default: ''
 
-# 需要写权限：把 data/agent.json 提交回仓库，并 dispatch Pages 部署
+# 需要写权限：把 log/agent.log 提交回仓库，并 dispatch Pages 部署
 env:
-  AGENT_JSON: data/agent.json
+  AGENT_JSON: log/agent.log
 
 permissions:
   contents: write
@@ -54,7 +54,7 @@ jobs:
           PAYLOAD: ${{ inputs.payload }}
           NOTE: ${{ inputs.note }}
 
-      # 无论 POST 成功或失败都提交日志：login.php 在两种情况下都会写入 data/agent.json
+      # 无论 POST 成功或失败都提交日志：login.php 在两种情况下都会写入 log/agent.log
       - name: 把本次日志提交回仓库
         if: always()
         run: |
@@ -69,7 +69,7 @@ jobs:
             git push
           fi
 
-      # 日志 push 后刷新 jsDelivr CDN 缓存（针对 data/agent.json）
+      # 日志 push 后刷新 jsDelivr CDN 缓存（针对 log/agent.log）
       - name: 强制刷新 jsDelivr CDN 缓存
         if: always()
         continue-on-error: true

@@ -11,7 +11,7 @@
  *   1. data/bing_image.json 是一个数组，最新一天的记录放在最前面（array_unshift）。
  *   2. 按 startDate 去重：同一天的壁纸只保留一条，重复运行不会重复追加（幂等）。
  *   3. 保留最近 2000 条，避免文件无限膨胀。
- *   4. 真实成败写入 log/bing_log.json（独立于抓取任务的 log/log.json，互不覆盖）。
+ *   4. 真实成败写入 log/bing.log（独立于抓取任务的 log/log.json，互不覆盖）。
  *
  * 目录说明：脚本位于 src/collectors/，数据目录在仓库根目录的 data/、log/，故用 dirname(dirname(__DIR__))。
  */
@@ -20,7 +20,7 @@ require dirname(__DIR__) . '/config.php'; // 统一路径常量（脚本在 src/
 date_default_timezone_set('Asia/Shanghai');
 
 /**
- * 写结论文件 log/bing_log.json。
+ * 写结论文件 log/bing.log。
  *
  * @param string $result  FETCHED / ALREADY / ERROR
  * @param bool   $ok      真实成败

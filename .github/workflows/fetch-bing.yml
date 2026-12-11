@@ -9,7 +9,7 @@ on:
 
 env:
   BING_IMAGE_JSON: data/bing_image.json
-  BING_LOG_JSON: log/bing_log.json
+  BING_LOG_JSON: log/bing.log
 
 permissions:
   contents: write
@@ -35,7 +35,7 @@ jobs:
         env:
           BING_API: https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN
 
-      # 绿色勾选只代表脚本跑完；真实成败看 log/bing_log.json 的结论。
+      # 绿色勾选只代表脚本跑完；真实成败看 log/bing.log 的结论。
       - name: 写入结论摘要
         if: always()
         run: |

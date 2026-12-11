@@ -36,15 +36,15 @@ task/
 - 必应每日一图：`data/bing_image.json`
 - IPTV 播放列表：`data/iptv.m3u`（VLC 用）→ https://970151336.github.io/task/data/iptv.m3u
 - IPTV 分类数据：`data/iptv.json`（地区/类型分组）
-- 第三方提交记录：`data/agent.json` → https://970151336.github.io/task/data/agent.json
 
-**运行结论（`log/`，据此判断成败，绿色勾选不算数）**
+**运行记录与结论（`log/`，统一用 `.log` 扩展名，据此判断成败，绿色勾选不算数）**
 
 - 抓取结论：`log/log.json` → https://970151336.github.io/task/log/log.json
-- 必应采集结论：`log/bing_log.json`
-- IPTV 测活结论：`log/iptv-log.json`
+- 必应采集结论：`log/bing.log`
+- IPTV 测活结论：`log/iptv.log`
+- 第三方提交记录：`log/agent.log` → https://970151336.github.io/task/log/agent.log
 
-> 注意：目录名从旧版 `file/` 拆分而来。旧的 `/file/xxx` 链接已失效，VLC 里请改用上面的新地址。
+> 注意：目录名从旧版 `file/` 拆分而来。旧的 `/file/xxx` 链接已失效，VLC 里请改用上面的新地址。三个日志已从旧名 `bing_log.json` / `iptv-log.json` / `data/agent.json` 改为上表的新名。
 
 ## 文件路径集中管理
 
@@ -52,14 +52,14 @@ task/
 
 | 位置 | 唯一来源 | 用法 |
 | --- | --- | --- |
-| PHP 脚本（`src/collectors/fetch.php` / `fetch_bing.php` / `login.php`） | `src/config.php` 常量 | `DATA_DIR`、`LOG_DIR`；数据类 `DATA_JSON` / `BING_IMAGE_JSON` / `AGENT_JSON` / `IPTV_M3U` / `IPTV_JSON`，结论类 `LOG_JSON` / `BING_LOG_JSON` / `IPTV_LOG_JSON` |
+| PHP 脚本（`src/collectors/fetch.php` / `fetch_bing.php` / `login.php`） | `src/config.php` 常量 | `DATA_DIR`、`LOG_DIR`；数据类 `DATA_JSON` / `BING_IMAGE_JSON` / `IPTV_M3U` / `IPTV_JSON`，日志类 `LOG_JSON` / `BING_LOG_JSON` / `IPTV_LOG_JSON` / `AGENT_JSON` |
 | 前端项目配置与路径 | `src/web/task-kit.js` 的 `PROJECT` → `TaskKit.FILES` | `TaskKit.FILES.data` / `.log` / `.agent` / `.bingImage` / `.bingLog` |
 | 链接生成 | `TaskKit.buildUrl(fileKey, kind)` | `kind` 取 `raw` / `pages` / `cdn` / `api` |
-| GitHub Actions | 各 workflow 顶层 `env:` | 数据类 `$DATA_JSON` / `$BING_IMAGE_JSON` / `$AGENT_JSON` / `$IPTV_M3U` / `$IPTV_JSON`，结论类 `$LOG_JSON` / `$BING_LOG_JSON` / `$IPTV_LOG_JSON` |
+| GitHub Actions | 各 workflow 顶层 `env:` | 数据类 `$DATA_JSON` / `$BING_IMAGE_JSON` / `$IPTV_M3U` / `$IPTV_JSON`，日志类 `$LOG_JSON` / `$BING_LOG_JSON` / `$IPTV_LOG_JSON` / `$AGENT_JSON` |
 
 改文件名或目录时，只需改对应的那一处（`config.php` 的 `define`、`task-kit.js` 的 `PROJECT`、workflow 的 `env`），其余自动跟随。
 
-新增数据任务的目录约定：业务数据放 `data/<任务>.json`，真实成败放 `log/<任务>-log.json`。
+新增数据任务的目录约定：业务数据放 `data/<任务>.json`，运行日志放 `log/<任务>.log`。常量名 `AGENT_JSON` 为历史叫法，实际指向 `log/agent.log`（内容仍是 JSON 格式）。
 
 ## 前端 JS 分层（通用库 / 项目适配层）
 

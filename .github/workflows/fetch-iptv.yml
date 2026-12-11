@@ -10,7 +10,7 @@ on:
 env:
   IPTV_M3U: data/iptv.m3u
   IPTV_JSON: data/iptv.json
-  IPTV_LOG_JSON: log/iptv-log.json
+  IPTV_LOG_JSON: log/iptv.log
   IPTV_CONCURRENCY: '200'
   IPTV_TIMEOUT: '6'
   # 订阅源可在仓库 Variables 里改 IPTV_SOURCES（每行 "名称=URL"），不填则用脚本默认列表
@@ -42,7 +42,7 @@ jobs:
         env:
           IPTV_SOURCES: ${{ vars.IPTV_SOURCES }}
 
-      # 绿色勾选只代表脚本跑完；真实成败看 log/iptv-log.json 的结论。
+      # 绿色勾选只代表脚本跑完；真实成败看 log/iptv.log 的结论。
       - name: 写入结论摘要
         if: always()
         run: |
