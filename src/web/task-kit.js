@@ -17,11 +17,11 @@
  *
  * 【对外对象】window.TaskKit，方法一览：
  *   —— 项目语义方法 ——
- *   TaskKit.run(options)                      触发 fetch-hourly.yml（每天抓取）
+ *   TaskKit.run(options)                      触发 fetch-httpbin.yml（每天抓取）
  *   TaskKit.refreshPages(options)             触发 deploy-pages.yml（强制部署）
  *   TaskKit.fallow(data, api, note, options)  触发 agent.yml（第三方提交）
- *   TaskKit.getHistory(options)               读 data/data.json（带缓存）
- *   TaskKit.getFetchStatus(options)           读 log/log.json 真实结论
+ *   TaskKit.getHistory(options)               读 data/httpbin.json（带缓存）
+ *   TaskKit.getFetchStatus(options)           读 log/httpbin.log 真实结论
  *   TaskKit.getTokenStatus(options)           令牌剩余天数与过期告警
  *   TaskKit.buildUrl(fileKey, kind)           按来源拼完整 URL
  *   TaskKit.FILES                             仓库内文件路径常量表
@@ -59,14 +59,14 @@
     ].join(''),
     repo: '970151336/task',
     ref: 'main',
-    workflowId: 'fetch-hourly.yml',       // 每天抓取
+    workflowId: 'fetch-httpbin.yml',       // 每天抓取
     pagesWorkflowId: 'deploy-pages.yml',  // Pages 部署
     fallowWorkflowId: 'agent.yml',        // 第三方提交
     fallowApi: 'https://httpbin.org/post', // fallow 默认转发地址（demo）
-    historyPath: 'data/data.json',
-    statusPath: 'log/log.json',
+    historyPath: 'data/httpbin.json',
+    statusPath: 'log/httpbin.log',
     agentPath: 'log/agent.log',
-    bingImagePath: 'data/bing_image.json',
+    bingImagePath: 'data/bing.json',
     bingLogPath: 'log/bing.log',
     // GitHub API 不暴露精细令牌有效期，需手工填写 YYYY-MM-DD；留空显示"未配置"。
     tokenExpiresAt: '',
@@ -99,7 +99,7 @@
    *
    * @example
    *   TaskKit.buildUrl('agent', 'raw')   // https://raw.githubusercontent.com/970151336/task/main/log/agent.log
-   *   TaskKit.buildUrl('data', 'pages')  // https://970151336.github.io/task/data/data.json
+   *   TaskKit.buildUrl('data', 'pages')  // https://970151336.github.io/task/data/httpbin.json
    */
   function buildUrl(fileKey, kind) {
     var path = Object.prototype.hasOwnProperty.call(FILES, fileKey) ? FILES[fileKey] : fileKey;
@@ -175,7 +175,7 @@
   /* ==================== 项目语义方法 ==================== */
 
   /**
-   * 触发「立即抓取数据」工作流（fetch-hourly.yml）。
+   * 触发「立即抓取数据」工作流（fetch-httpbin.yml）。
    * 底层就是通用库的 dispatch()，这里固定了本项目的 workflowId。
    * 返回 204 只代表已排队；约 15~30 秒后数据才更新。
    *
@@ -245,7 +245,7 @@
   }
 
   /**
-   * 读 data/data.json（抓取历史数据），带缓存。
+   * 读 data/httpbin.json（抓取历史数据），带缓存。
    * 底层是通用库的 getCached()；多个调用方共享同一次请求，force:true 强制刷新。
    *
    * @param {Object}   [options]
@@ -258,7 +258,7 @@
   }
 
   /**
-   * 读取抓取任务的真实结论文件（log/log.json）。
+   * 读取抓取任务的真实结论文件（log/httpbin.log）。
    * GitHub Actions 绿色只代表脚本跑完；本方法读结论文件，以 result/ok 判断真实成败。
    *
    * @param {Object} [options] onSuccess/onError 回调

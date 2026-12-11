@@ -7,9 +7,9 @@
  *
  * 改路径只改这里一处，其余脚本自动跟随。
  *
- * 目录说明：脚本位于 src/，数据目录在仓库根目录，分两类：
- *   - data/  业务数据（抓取历史、壁纸、IPTV 列表与分类、第三方提交记录）
- *   - log/   运行结论（各任务真实成败，FETCHED/ALREADY/ERROR）
+ * 目录说明：脚本位于 src/collectors/，数据目录在仓库根目录，分两类：
+ *   - data/  业务数据（抓取历史、壁纸、IPTV 列表与分类）
+ *   - log/   运行结论与记录（各任务真实成败、第三方提交记录，统一 .log）
  * 前端展示读 data/，判断任务成败读 log/。两类分离，互不覆盖。
  */
 
@@ -18,17 +18,17 @@ define('DATA_DIR', dirname(__DIR__) . '/data');
 define('LOG_DIR',  dirname(__DIR__) . '/log');
 
 // data/ —— 业务数据（前端展示用）
-define('DATA_JSON',       DATA_DIR . '/data.json');        // 定时抓取数据
-define('BING_IMAGE_JSON', DATA_DIR . '/bing_image.json');  // 必应每日一图
-define('IPTV_M3U',        DATA_DIR . '/iptv.m3u');         // IPTV 播放列表（兼容 VLC）
-define('IPTV_JSON',       DATA_DIR . '/iptv.json');        // IPTV 分类数据（地区/类型，前端用）
+define('HTTPBIN_JSON',     DATA_DIR . '/httpbin.json');    // 定时抓取数据（httpbin）
+define('BING_JSON',        DATA_DIR . '/bing.json');       // 必应每日一图
+define('IPTV_M3U',         DATA_DIR . '/iptv.m3u');        // IPTV 播放列表（兼容 VLC）
+define('IPTV_JSON',        DATA_DIR . '/iptv.json');       // IPTV 分类数据（地区/类型，前端用）
 
 // log/ —— 运行记录与结论（统一用 .log 扩展名，判断真实成败）
-// 注：AGENT_JSON 常量名沿用历史叫法，实际指向 log/agent.log，内容仍是 JSON 格式。
-define('LOG_JSON',        LOG_DIR . '/log.json');          // 抓取结论（真实成败）
-define('BING_LOG_JSON',   LOG_DIR . '/bing.log');          // 必应采集结论
-define('IPTV_LOG_JSON',   LOG_DIR . '/iptv.log');          // IPTV 测活结论
-define('AGENT_JSON',      LOG_DIR . '/agent.log');         // 第三方提交记录
+// 注：日志文件内容仍是 JSON 格式，便于前端 fetchJson 直接解析。
+define('HTTPBIN_LOG_JSON', LOG_DIR . '/httpbin.log');      // 抓取结论（真实成败）
+define('BING_LOG_JSON',    LOG_DIR . '/bing.log');         // 必应采集结论
+define('IPTV_LOG_JSON',    LOG_DIR . '/iptv.log');         // IPTV 测活结论
+define('AGENT_LOG_JSON',   LOG_DIR . '/agent.log');        // 第三方提交记录
 
 /**
  * 确保所有数据目录都存在（不存在则递归创建）。

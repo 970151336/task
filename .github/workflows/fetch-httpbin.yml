@@ -22,8 +22,8 @@ on:
         default: ''
 
 env:
-  DATA_JSON: data/data.json
-  LOG_JSON: log/log.json
+  HTTPBIN_JSON: data/httpbin.json
+  HTTPBIN_LOG_JSON: log/httpbin.log
 
 permissions:
   contents: write
@@ -52,7 +52,7 @@ jobs:
           NOTE: ${{ inputs.note }}
           VISITOR: ${{ inputs.visitor }}
 
-      # 绿色勾选只代表脚本跑完；真实成败看 log/log.json 的结论。
+      # 绿色勾选只代表脚本跑完；真实成败看 log/httpbin.log 的结论。
       - name: 写入结论摘要与令牌预警
         if: always()
         run: |
@@ -61,7 +61,7 @@ jobs:
           lines = ["### 抓取结论（以结论文件为准）", ""]
           result = {}
           try:
-              with open(os.environ["LOG_JSON"], encoding="utf-8") as f:
+              with open(os.environ["HTTPBIN_LOG_JSON"], encoding="utf-8") as f:
                   result = json.load(f)
           except Exception:
               pass
@@ -93,7 +93,7 @@ jobs:
               lines.append("| 令牌剩余 | 未配置 tokenExpiresAt，无法预警 |")
           if not result.get("ok"):
               lines.append("")
-              lines.append("> ⚠️ 结论文件显示本次未成功，请以本摘要和 data/data.json 为准，不要只看绿色勾选。")
+              lines.append("> ⚠️ 结论文件显示本次未成功，请以本摘要和 data/httpbin.json 为准，不要只看绿色勾选。")
           open("/tmp/wb_summary.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
           PY
           cat /tmp/wb_summary.md >> "$GITHUB_STEP_SUMMARY"
@@ -109,7 +109,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # data/、log/ 被 .gitignore 忽略，这里必须 -f 强制加入，否则 Actions 提交失败
-          git add -f "$DATA_JSON" "$LOG_JSON"
+          git add -f "$HTTPBIN_JSON" "$HTTPBIN_LOG_JSON"
           if git diff --cached --quiet; then
             echo "数据无变化，跳过提交"
           else
@@ -122,7 +122,7 @@ jobs:
         continue-on-error: true
         run: |
           echo "清除 jsDelivr CDN 缓存..."
-          for f in "$DATA_JSON" "$LOG_JSON"; do
+          for f in "$HTTPBIN_JSON" "$HTTPBIN_LOG_JSON"; do
             RESULT=$(curl -s --max-time 60 \
               "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f")
             echo "$f -> $RESULT"

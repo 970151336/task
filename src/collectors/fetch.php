@@ -1,6 +1,6 @@
 <?php
 /**
- * 每天抓取网页数据，并把结果追加写入 data/data.json。
+ * 每天抓取网页数据，并把结果追加写入 data/httpbin.json。
  * 目标地址可通过环境变量 TARGET_URL 覆盖，默认抓 httpbin 的公开 JSON 接口。
  * 支持两类目标：
  *   1. JSON 接口  -> 记录完整 JSON 内容
@@ -8,7 +8,7 @@
  *
  * 来源通过环境变量 SOURCE 区分：auto = 定时自动抓取，manual = 网页手动抓取。
  * 幂等：同一天的自动抓取只落一条记录，多个定时时段互为备份也不会重复写入。
- * 结论文件：log/log.json 记录真实成败（FETCHED/ALREADY/ERROR），
+ * 结论文件：log/httpbin.log 记录真实成败（FETCHED/ALREADY/ERROR），
  *           页面与 Actions 摘要以它为准，而不是只看退出码或绿色勾选。
  */
 
@@ -34,7 +34,7 @@ function write_conclusion($result, $ok, $message, $extra = array())
         'message' => $message,
     ), $extra);
     file_put_contents(
-        LOG_JSON,
+        HTTPBIN_LOG_JSON,
         json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n"
     );
 }
@@ -64,7 +64,7 @@ if ($visitorRaw !== false && trim($visitorRaw) !== '') {
 }
 
 ensure_file_dir(); // 确保数据目录存在
-$file = DATA_JSON; // 抓取数据文件路径（见 config.php）
+$file = HTTPBIN_JSON; // 抓取数据文件路径（见 config.php）
 
 $history = file_exists($file) ? json_decode(file_get_contents($file), true) : array();
 if (!is_array($history)) {

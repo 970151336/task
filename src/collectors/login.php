@@ -10,7 +10,7 @@
  *   - 只保留最近 10 条，最新的排在最前
  *   - 每条记录带时间（北京时间）、目标地址、备注、以及本次全部打印内容
  *
- * 注意：本脚本只写 log/agent.log，不写 data/data.json；
+ * 注意：本脚本只写 log/agent.log，不写 data/httpbin.json；
  *       刷 CDN 和触发 Pages 由 agent.yml 的后续步骤负责。
  *
  * 环境变量（由 agent.yml 注入）：
@@ -40,7 +40,7 @@ function env_str($name, $default = '')
 function write_log($lines, $meta)
 {
     ensure_file_dir(); // 确保数据目录存在
-    $file = AGENT_JSON; // 第三方提交日志路径（见 config.php）
+    $file = AGENT_LOG_JSON; // 第三方提交日志路径（见 config.php）
 
     $records = file_exists($file) ? json_decode(file_get_contents($file), true) : [];
     if (!is_array($records)) {

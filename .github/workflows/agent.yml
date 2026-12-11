@@ -3,7 +3,7 @@ name: 前端代理的 POST 提交
 # 不设定时触发：只由前端网页通过 GitHub API 手动 dispatch。
 # 本工作流跑 login.php 向第三方 POST，把打印内容写入 log/agent.log（最近 10 条）并提交回仓库，
 # 随后刷新 jsDelivr CDN 缓存，并显式 dispatch deploy-pages，让 Pages 上的日志同步更新。
-# 不写 data/data.json。
+# 不写 data/httpbin.json。
 on:
   workflow_dispatch:
     inputs:
@@ -25,7 +25,7 @@ on:
 
 # 需要写权限：把 log/agent.log 提交回仓库，并 dispatch Pages 部署
 env:
-  AGENT_JSON: log/agent.log
+  AGENT_LOG_JSON: log/agent.log
 
 permissions:
   contents: write
@@ -61,7 +61,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # data/、log/ 被 .gitignore 忽略，这里必须 -f 强制加入，否则 Actions 提交失败
-          git add -f "$AGENT_JSON"
+          git add -f "$AGENT_LOG_JSON"
           if git diff --cached --quiet; then
             echo "日志无变化，跳过提交"
           else
@@ -76,7 +76,7 @@ jobs:
         run: |
           echo "清除 jsDelivr CDN 缓存..."
           RESULT=$(curl -s --max-time 60 \
-            "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$AGENT_JSON")
+            "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$AGENT_LOG_JSON")
           echo "$RESULT"
           if echo "$RESULT" | grep -q '"status":"finished"'; then
             echo "CDN 缓存已刷新"
