@@ -5,20 +5,15 @@
  * token / 仓库名 / 工作流文件名 / 文件路径。项目专属部分在 task-kit.js。
  *
  * 【设计分层】
- *   通用核心库（本文件）  →  create(config) 工厂 + 纯工具函数
+ *   通用核心库（本文件）  →  create(config) 工厂 + 通用网络能力
  *   项目适配层 task-kit.js →  注入本项目 token/repo/workflowId/文件路径，
  *                             派生出 run/fallow/getHistory 等语义方法，挂 window.TaskKit
  *   页面                →  同时引入两个文件，调用 window.TaskKit（旧代码仍可用 window.FetchTrigger 别名）
  *
- * 【两种用法】
- *   1) 直接用工厂（推荐，适用于任何项目）：
+ * 【用法】直接用工厂（适用于任何项目）：
  *        var kit = FetchTrigger.create({ token: '...', repo: '用户/仓库', ref: 'main' });
  *        kit.dispatch('build.yml', { inputs: {...}, onSuccess: fn });
  *        kit.getFileContent('path/to/file.json').then(...);
- *   2) 只用纯工具（不依赖配置）：
- *        FetchTrigger.fmt('2026-12-08T10:00:00+08:00');
- *        FetchTrigger.esc('<b>');
- *        FetchTrigger.summarize(list);
  *
  * 【通用方法一览（create 返回的实例 kit 上）】
  *   kit.dispatch(workflowId, options)    触发任意 workflow（POST dispatch，成功码 204）
@@ -28,9 +23,6 @@
  *   kit.config                           实例当前配置（只读快照）
  *   kit.clearCache()                     清空 getCached 缓存
  *   kit.getCached(path, options)         带缓存的读文件（多调用方共享同一次请求）
- *
- * 【纯工具函数（挂 window.FetchTrigger，无需 create）】
- *   fmt(s, timeZone) / esc(s) / summarize(data, timeField)
  *
  * 【统一返回约定】所有网络方法都 resolve 一个结果对象，永不 reject：
  *   成功：{ ok: true,  status: 200|204, data: ... }
@@ -83,61 +75,6 @@
       ref: config.ref || 'main',
       apiBase: config.apiBase || 'https://api.github.com',
     };
-  }
-
-  /* ==================== 纯工具函数（不依赖配置） ==================== */
-
-  /**
-   * 把时间字符串格式化为可读文本。
-   *
-   * @param {string} s              可被 Date 解析的时间字符串；解析失败时原样返回
-   * @param {string} [timeZone]     IANA 时区，默认 'Asia/Shanghai'；传其他时区可适配别的地区
-   * @returns {string}              本地可读字符串（zh-CN，24 小时制）
-   *
-   * @example
-   *   FetchTrigger.fmt('2026-12-08T10:00:00+08:00');           // 北京时间
-   *   FetchTrigger.fmt('2026-12-08T02:00:00Z', 'UTC');          // UTC 时间
-   */
-  function fmt(s, timeZone) {
-    var d = new Date(s);
-    if (isNaN(d)) return s;
-    return d.toLocaleString('zh-CN', { hour12: false, timeZone: timeZone || 'Asia/Shanghai' });
-  }
-
-  /**
-   * HTML 转义：把 & < > " ' 转成实体，避免外部数据拼进 innerHTML 时破坏结构或注入。
-   *
-   * @param {*} s      任意值，内部先 String() 转字符串
-   * @returns {string} 转义后的安全字符串
-   *
-   * @example
-   *   el.innerHTML = '<b>' + FetchTrigger.esc(note) + '</b>';
-   */
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  /**
-   * 生成一行记录摘要：共 N 条记录 · 最近 <时间>。
-   *
-   * 通用实现：读取首条记录的时间字段，字段名由 timeField 指定（默认 fetched_at）。
-   * 项目若用不同字段名（如 agent.json 的 time），适配层可传 'time' 或自己写摘要。
-   *
-   * @param {Array}  data              记录数组
-   * @param {string} [timeField]       首条记录的时间字段名，默认 'fetched_at'
-   * @param {string} [timeZone]        传给 fmt() 的时区
-   * @returns {string}                 摘要文字；空数据返回 '暂无记录'
-   *
-   * @example
-   *   FetchTrigger.summarize(list);                    // 用 fetched_at
-   *   FetchTrigger.summarize(agentList, 'time');       // 用 time
-   */
-  function summarize(data, timeField, timeZone) {
-    if (!Array.isArray(data) || !data.length) return '暂无记录';
-    var field = timeField || 'fetched_at';
-    return '共 ' + data.length + ' 条记录 · 最近 ' + fmt(data[0][field], timeZone);
   }
 
   /* ==================== 内部工具：请求头 / 通用请求 / 解码 ==================== */
@@ -509,10 +446,8 @@
   }
 
   // ==================== 对外导出：通用命名空间 ====================
+  // 只导出工厂；fmt/esc/summarize 这类展示层工具在 task-kit.js（项目适配层）。
   global.FetchTrigger = {
     create: create,        // 工厂：注入配置创建实例
-    fmt: fmt,              // 纯工具：时间格式化
-    esc: esc,              // 纯工具：HTML 转义
-    summarize: summarize,  // 纯工具：记录摘要
   };
 })(typeof window !== 'undefined' ? window : globalThis);

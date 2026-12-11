@@ -5,8 +5,9 @@
  * 底层能力全部复用通用库 fetch-trigger.js（window.FetchTrigger.create()）。
  *
  * 【职责边界】
- *   fetch-trigger.js（通用）  →  dispatch / getFileContent / fetchJson / collectVisitor / fmt / esc
+ *   fetch-trigger.js（通用）  →  create 工厂 + dispatch / getFileContent / fetchJson / collectVisitor
  *   task-kit.js（本项目）     →  token/repo/工作流ID/文件路径 + run/fallow/getHistory 等语义封装
+ *                               + fmt / esc / summarize 展示层工具
  *   页面                      →  引入两个文件后，用 window.TaskKit（也可用兼容别名 window.FetchTrigger）
  *
  * 【引入方式】（顺序：先通用库，后适配层，本文件依赖前者）
@@ -25,8 +26,10 @@
  *   TaskKit.FILES                             仓库内文件路径常量表
  *   —— 透传的通用方法（来自通用库实例）——
  *   TaskKit.getFileContent / fetchJson / collectVisitor / clearCache
- *   —— 纯工具 ——
- *   TaskKit.fmt / esc / summarize
+ *   —— 展示层工具（本项目）——
+ *   TaskKit.fmt(s, timeZone)                  时间格式化（默认北京时间）
+ *   TaskKit.esc(s)                            HTML 转义
+ *   TaskKit.summarize(data, timeField)       记录摘要（默认读 fetched_at）
  *
  * 【向后兼容】本文件加载后会把全部方法合并挂回 window.FetchTrigger，
  * 因此旧页面里写死的 FT.run() / FT.getFileContent() 等调用无需改动即可继续工作。
@@ -111,6 +114,61 @@
       case 'api':   return 'https://api.github.com/repos/' + repo + '/contents/' + path;
       default:      return path;
     }
+  }
+
+  /* ==================== 展示层工具（本项目专用） ==================== */
+
+  /**
+   * 把时间字符串格式化为可读文本。
+   *
+   * @param {string} s              可被 Date 解析的时间字符串；解析失败时原样返回
+   * @param {string} [timeZone]     IANA 时区，默认 'Asia/Shanghai'（北京时间）
+   * @returns {string}              可读字符串（zh-CN，24 小时制）
+   *
+   * @example
+   *   TaskKit.fmt('2026-12-08T10:00:00+08:00');           // 北京时间
+   *   TaskKit.fmt('2026-12-08T02:00:00Z', 'UTC');          // UTC 时间
+   */
+  function fmt(s, timeZone) {
+    var d = new Date(s);
+    if (isNaN(d)) return s;
+    return d.toLocaleString('zh-CN', { hour12: false, timeZone: timeZone || 'Asia/Shanghai' });
+  }
+
+  /**
+   * HTML 转义：把 & < > " ' 转成实体，避免外部数据拼进 innerHTML 时破坏结构或注入。
+   *
+   * @param {*} s      任意值，内部先 String() 转字符串
+   * @returns {string} 转义后的安全字符串
+   *
+   * @example
+   *   el.innerHTML = '<b>' + TaskKit.esc(note) + '</b>';
+   */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /**
+   * 生成一行记录摘要：共 N 条记录 · 最近 <时间>。
+   *
+   * 读取首条记录的时间字段，字段名由 timeField 指定（默认 fetched_at）。
+   * 第三方提交日志字段是 time，调用时传 'time' 即可（页面已统一用本方法，不再手写变体）。
+   *
+   * @param {Array}  data              记录数组
+   * @param {string} [timeField]       首条记录的时间字段名，默认 'fetched_at'
+   * @param {string} [timeZone]        传给 fmt() 的时区
+   * @returns {string}                 摘要文字；空数据返回 '暂无记录'
+   *
+   * @example
+   *   TaskKit.summarize(data);              // 用 fetched_at（抓取数据）
+   *   TaskKit.summarize(agentList, 'time'); // 用 time（第三方提交日志）
+   */
+  function summarize(data, timeField, timeZone) {
+    if (!Array.isArray(data) || !data.length) return '暂无记录';
+    var field = timeField || 'fetched_at';
+    return '共 ' + data.length + ' 条记录 · 最近 ' + fmt(data[0][field], timeZone);
   }
 
   /* ==================== 项目语义方法 ==================== */
@@ -276,10 +334,10 @@
     fetchJson: kit.fetchJson,
     collectVisitor: kit.collectVisitor,
     clearCache: kit.clearCache,
-    // 纯工具（来自通用库命名空间）
-    fmt: Core.fmt,
-    esc: Core.esc,
-    summarize: Core.summarize,
+    // 展示层工具（本项目专用，已从通用库下沉至此）
+    fmt: fmt,
+    esc: esc,
+    summarize: summarize,
     // 配置快照（便于调试，勿修改）
     config: PROJECT,
   };
@@ -287,7 +345,7 @@
   global.TaskKit = TaskKit;
 
   // 向后兼容：把全部方法合并挂回 FetchTrigger，旧页面 FT.xxx() 无需改动。
-  // 不覆盖通用库自身的 create/fmt/esc/summarize（它们与项目方法不重名，直接合并即可）。
+  // 通用库现在只导出 create，fmt/esc/summarize 由本文件提供，直接合并即可。
   Object.keys(TaskKit).forEach(function (k) {
     global.FetchTrigger[k] = TaskKit[k];
   });

@@ -332,12 +332,6 @@
     }).join('');
   }
 
-  // 第三方组数据入口摘要（时间字段为 time）
-  function summarizeFallow(data) {
-    if (!Array.isArray(data) || !data.length) return '暂无记录';
-    return '共 ' + data.length + ' 条记录 · 最近 ' + FT.fmt(data[0].time);
-  }
-
   const btn = document.getElementById('triggerBtn');
   const badge = document.getElementById('badge');
   const pagesBtn = document.getElementById('refreshPagesBtn');
@@ -406,9 +400,10 @@
       const kind = el.getAttribute('data-kind');
       if (!url) return;
       const isFallow = kind === 'fallow' || kind === 'fallow-api';
-      const summarize = isFallow ? summarizeFallow : FT.summarize;
+      // 统一用库的摘要工具：抓取数据字段 fetched_at，第三方提交日志字段 time
+      const timeField = isFallow ? 'time' : 'fetched_at';
       const render = res => {
-        el.textContent = res.ok ? summarize(res.data)
+        el.textContent = res.ok ? FT.summarize(res.data, timeField)
           : (res.status === 403 ? 'API 访问受限' : '读取失败');
       };
       if (kind === 'api') FT.getHistory().then(render);

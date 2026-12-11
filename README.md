@@ -26,8 +26,8 @@ task test
 
 | 文件 | 定位 | 内容 |
 | --- | --- | --- |
-| `src/fetch-trigger.js` | 通用库（零项目耦合） | `FetchTrigger.create(config)` 工厂 + `dispatch` / `getFileContent` / `fetchJson` / `collectVisitor` / `fmt` / `esc` / `summarize`。任何 GitHub 项目引入后传自己的 token/repo 即可复用 |
-| `src/task-kit.js` | 本项目适配层 | 写死本项目的 token / repo / 三个 workflowId / 文件路径，派生 `run` / `refreshPages` / `fallow` / `getHistory` / `getFetchStatus` / `getTokenStatus` / `buildUrl`，挂 `window.TaskKit` |
+| `src/fetch-trigger.js` | 通用库（零项目耦合） | `FetchTrigger.create(config)` 工厂 + `dispatch` / `getFileContent` / `fetchJson` / `collectVisitor`。任何 GitHub 项目引入后传自己的 token/repo 即可复用 |
+| `src/task-kit.js` | 本项目适配层 | 写死本项目的 token / repo / 三个 workflowId / 文件路径，派生 `run` / `refreshPages` / `fallow` / `getHistory` / `getFetchStatus` / `getTokenStatus` / `buildUrl`，以及展示层工具 `fmt` / `esc` / `summarize`，挂 `window.TaskKit` |
 
 引入顺序（三个页面均如此）：
 
@@ -37,5 +37,5 @@ task test
 ```
 
 - 新代码用 `window.TaskKit.run()` 等；旧的 `window.FetchTrigger.run()` 仍可用（适配层加载后会把方法合并挂回，向后兼容）。
-- 通用库单独引入时只有 `create` / `fmt` / `esc` / `summarize`，不含任何项目方法或凭据。
+- 通用库单独引入时只导出 `create`，不含任何项目方法、展示工具或凭据；`fmt` / `esc` / `summarize` 由 `task-kit.js` 提供（它们带展示语义，属业务层）。
 - 换项目时只改 `task-kit.js`，通用库无需改动。
