@@ -129,7 +129,7 @@
     <div class="sub">
       每天自动采集必应官方首页壁纸，最新在前 · 数据源：
       <a href="https://www.bing.com/HPImageArchive.aspx?format=js&amp;idx=0&amp;n=1" target="_blank" rel="noopener">Bing 官方接口</a>
-      · <a href="#" data-file="bingImage" data-url-kind="pages" target="_blank">bing_image.json</a>
+      · <a href="#" data-file="bingImage" data-url-kind="pages" target="_blank">bing.json</a>
     </div>
   </header>
 
@@ -150,7 +150,7 @@
   // 页面在 pages/ 下，相对路径会错；优先用常量表生成完整 Pages 地址。
   var DATA_URL = (KIT && KIT.buildUrl)
     ? KIT.buildUrl('bingImage', 'pages')
-    : 'https://970151336.github.io/task/data/bing_image.json';
+    : 'https://970151336.github.io/task/data/bing.json';
 
   // 顶部文件链接也由常量生成
   var dataLink = document.querySelector('[data-file="bingImage"]');
