@@ -1,9 +1,9 @@
-name: Fallow · 前端触发的 POST 提交
+name: 前端代理的 POST 提交
 
 # 不设定时触发：只由前端网页通过 GitHub API 手动 dispatch。
-# 本工作流跑 login.php 向第三方 POST，把打印内容写入 file/agent.json（最近 10 条）并提交回仓库，
+# 本工作流跑 login.php 向第三方 POST，把打印内容写入 data/agent.json（最近 10 条）并提交回仓库，
 # 随后刷新 jsDelivr CDN 缓存，并显式 dispatch deploy-pages，让 Pages 上的日志同步更新。
-# 不写 file/data.json。
+# 不写 data/data.json。
 on:
   workflow_dispatch:
     inputs:
@@ -23,9 +23,9 @@ on:
         type: string
         default: ''
 
-# 需要写权限：把 file/agent.json 提交回仓库，并 dispatch Pages 部署
+# 需要写权限：把 data/agent.json 提交回仓库，并 dispatch Pages 部署
 env:
-  AGENT_JSON: file/agent.json
+  AGENT_JSON: data/agent.json
 
 permissions:
   contents: write
@@ -48,19 +48,19 @@ jobs:
 
       - name: 运行 login.php 向第三方提交数据
         id: post
-        run: php src/login.php
+        run: php src/collectors/login.php
         env:
           TARGET_URL: ${{ inputs.target_url }}
           PAYLOAD: ${{ inputs.payload }}
           NOTE: ${{ inputs.note }}
 
-      # 无论 POST 成功或失败都提交日志：login.php 在两种情况下都会写入 file/agent.json
+      # 无论 POST 成功或失败都提交日志：login.php 在两种情况下都会写入 data/agent.json
       - name: 把本次日志提交回仓库
         if: always()
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # file/ 被 .gitignore 忽略，这里必须 -f 强制加入，否则 Actions 提交失败
+          # data/、log/ 被 .gitignore 忽略，这里必须 -f 强制加入，否则 Actions 提交失败
           git add -f "$AGENT_JSON"
           if git diff --cached --quiet; then
             echo "日志无变化，跳过提交"
@@ -69,7 +69,7 @@ jobs:
             git push
           fi
 
-      # 日志 push 后刷新 jsDelivr CDN 缓存（针对 file/agent.json）
+      # 日志 push 后刷新 jsDelivr CDN 缓存（针对 data/agent.json）
       - name: 强制刷新 jsDelivr CDN 缓存
         if: always()
         continue-on-error: true

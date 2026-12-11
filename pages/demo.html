@@ -80,14 +80,14 @@
   <!-- 按钮三：获取最新日志 -->
   <div class="card">
     <h2>③ 获取最新日志</h2>
-    <p class="hint">调用 getFileContent() 读取 file/agent.json，显示最新一条记录。</p>
+    <p class="hint">调用 getFileContent() 读取 data/agent.json，显示最新一条记录。</p>
     <button class="purple" id="logBtn">获取最新日志</button>
     <div class="result" id="logResult"></div>
   </div>
 
   <!-- 引用线上通用库 + 本项目适配层 -->
-  <script src="https://970151336.github.io/task/src/fetch-trigger.js"></script>
-  <script src="https://970151336.github.io/task/src/task-kit.js"></script>
+  <script src="https://970151336.github.io/task/src/web/fetch-trigger.js"></script>
+  <script src="https://970151336.github.io/task/src/web/task-kit.js"></script>
   <script>
     // 优先用项目适配层 TaskKit；若尚未加载则回退通用库（兼容旧部署）
     var FT = window.TaskKit || window.FetchTrigger;
@@ -122,7 +122,7 @@
       FT.fallow(DATA, API, NOTE, {
         onSuccess: function (res) {
           fallowResult.className = 'result ok';
-          fallowResult.textContent = '触发成功（HTTP ' + res.status + '）\n工作流正在运行 login.php，稍后可查看 Actions 日志与 file/agent.json。';
+          fallowResult.textContent = '触发成功（HTTP ' + res.status + '）\n工作流正在运行 login.php，稍后可查看 Actions 日志与 data/agent.json。';
           fallowBtn.disabled = false;
           fallowBtn.textContent = '提交到第三方';
         },
@@ -193,7 +193,7 @@
         alert(JSON.stringify(visitor, null, 2));
       });
 
-      // getFileContent(path) —— data 已是解析好的 JSON（file/agent.json 是数组）
+      // getFileContent(path) —— data 已是解析好的 JSON（data/agent.json 是数组）
       FT.getFileContent(FT.FILES.agent, {
         onSuccess: function (res) {
           var list = Array.isArray(res.data) ? res.data : [];

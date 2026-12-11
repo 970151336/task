@@ -3,14 +3,14 @@
  * login.php —— 被 fallow 工作流调用的「数据提交」脚本
  *
  * 职责：接收前端通过 workflow_dispatch inputs 传来的参数，向第三方网站 POST 数据，
- *       并把本次运行「打印的所有内容」写入仓库 file/agent.json。
+ *       并把本次运行「打印的所有内容」写入仓库 data/agent.json。
  *
  * 日志规则：
- *   - 路径：file/agent.json
+ *   - 路径：data/agent.json
  *   - 只保留最近 10 条，最新的排在最前
  *   - 每条记录带时间（北京时间）、目标地址、备注、以及本次全部打印内容
  *
- * 注意：本脚本只写 file/agent.json，不写 file/data.json；
+ * 注意：本脚本只写 data/agent.json，不写 data/data.json；
  *       刷 CDN 和触发 Pages 由 agent.yml 的后续步骤负责。
  *
  * 环境变量（由 agent.yml 注入）：
@@ -21,7 +21,7 @@
  * 提交方式统一为 form 表单编码（application/x-www-form-urlencoded）。
  */
 
-require __DIR__ . '/config.php'; // 统一路径常量（AGENT_JSON 等）
+require dirname(__DIR__) . '/config.php'; // 统一路径常量（脚本在 src/collectors/，config.php 在 src/）
 
 date_default_timezone_set('Asia/Shanghai');
 
@@ -33,13 +33,13 @@ function env_str($name, $default = '')
 }
 
 /**
- * 把本次打印的全部内容追加写入 file/agent.json，只保留最近 10 条。
+ * 把本次打印的全部内容追加写入 data/agent.json，只保留最近 10 条。
  * @param array $lines 本次运行累积的打印行
  * @param array $meta  附带元数据（目标、备注、是否成功）
  */
 function write_log($lines, $meta)
 {
-    ensure_file_dir(); // 确保 file/ 存在
+    ensure_file_dir(); // 确保数据目录存在
     $file = AGENT_JSON; // 第三方提交日志路径（见 config.php）
 
     $records = file_exists($file) ? json_decode(file_get_contents($file), true) : [];

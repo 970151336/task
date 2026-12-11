@@ -14,12 +14,12 @@ iptv_checker.py —— IPTV 直播源聚合 + 异步并发测活 + 过滤输出
   5. 写结论文件 LOG_JSON（result / ok / count / sources 明细）
 
 设计约定（与项目现有链路一致）：
-  - 绿色勾选只代表脚本跑完；真实成败看 file/iptv-log.json 的 ok 字段
+  - 绿色勾选只代表脚本跑完；真实成败看 log/iptv-log.json 的 ok 字段
   - 输出路径全部来自环境变量（workflow 顶层 env 集中定义），不硬编码
   - 任一源失败不影响其他源；全部源失败时 ok=false 且不覆盖已有 m3u
 
 依赖：aiohttp（workflow 里 pip install）
-用法：python3 src/iptv_checker.py
+用法：python3 src/collectors/iptv_checker.py
 """
 
 import asyncio
@@ -42,13 +42,13 @@ except ImportError:
 
 # ============================ 配置区（全部可由环境变量覆盖）============================
 
-# 仓库根目录（脚本在 src/ 下，取上一级）
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 仓库根目录（脚本在 src/collectors/ 下，向上退两级到仓库根）
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # 输出文件路径（相对仓库根；由 workflow env 传入，与 config.php 约定一致）
-OUTPUT_M3U = os.environ.get("IPTV_M3U", "file/iptv.m3u")
-OUTPUT_JSON = os.environ.get("IPTV_JSON", "file/iptv.json")
-LOG_JSON = os.environ.get("IPTV_LOG_JSON", "file/iptv-log.json")
+OUTPUT_M3U = os.environ.get("IPTV_M3U", "data/iptv.m3u")
+OUTPUT_JSON = os.environ.get("IPTV_JSON", "data/iptv.json")
+LOG_JSON = os.environ.get("IPTV_LOG_JSON", "log/iptv-log.json")
 
 # 订阅的日更源：优先选 30 天内仍在提交的仓库（提交停更的源不收）
 # 每个源带名字，写进结论文件方便看哪个源挂了
@@ -323,7 +323,7 @@ def build_m3u(channels):
 
 def build_json(channels, ok_sources, valid_count, elapsed, kind_stats=None):
     """
-    生成分类 JSON（file/iptv.json）：
+    生成分类 JSON（data/iptv.json）：
       - 地区优先，识别不出地区按类型兜底（见 iptv_category.categorize）
       - groups 按「地区组在前、类型组在后」排列，组内按频道名排序，保证每日 diff 稳定
       - 每个频道保留 url / 名称 / logo / tvg-id / 来源 / 响应类型 / 延迟，前端可直接用

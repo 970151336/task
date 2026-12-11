@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    # 不再忽略 file/**：任何 push 到 main 的变化都自动部署 Pages。
-    # 注：Actions 用 GITHUB_TOKEN 提交 file/ 数据不会触发本工作流（防循环），
+    # 不再忽略 data/**、log/**：任何 push 到 main 的变化都自动部署 Pages。
+    # 注：Actions 用 GITHUB_TOKEN 提交 data/、log/ 数据不会触发本工作流（防循环），
     #     那条链路靠 fetch-hourly.yml / agent.yml 末尾的 workflow_dispatch 触发。
 
 permissions:

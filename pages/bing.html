@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WallFollow · 必应每日一图</title>
+<title>必应每日一图</title>
 <meta name="description" content="WallFollow 必应每日一图相册，九宫格展示每天更新的高清壁纸，支持分页浏览。">
 <style>
   :root {
@@ -138,8 +138,8 @@
   <div id="info" class="info"></div>
 </div>
 
-<script src="src/fetch-trigger.js"></script>
-<script src="src/task-kit.js"></script>
+<script src="../src/web/fetch-trigger.js"></script>
+<script src="../src/web/task-kit.js"></script>
 <script>
 (function () {
   'use strict';
@@ -147,7 +147,10 @@
   var PER_PAGE = 9;                       // 九宫格：每页 9 张
   // 路径统一来自项目适配层的 FILES（库未加载时回退字面值，保证页面仍可用）
   var KIT = window.TaskKit || window.FetchTrigger;
-  var DATA_URL = (KIT && KIT.FILES && KIT.FILES.bingImage) || 'file/bing_image.json';
+  // 页面在 pages/ 下，相对路径会错；优先用常量表生成完整 Pages 地址。
+  var DATA_URL = (KIT && KIT.buildUrl)
+    ? KIT.buildUrl('bingImage', 'pages')
+    : 'https://970151336.github.io/task/data/bing_image.json';
 
   // 顶部文件链接也由常量生成
   var dataLink = document.querySelector('[data-file="bingImage"]');

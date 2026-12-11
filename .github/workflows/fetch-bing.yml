@@ -1,4 +1,4 @@
-name: WallFollow · 采集必应每日一图
+name: 采集必应每日一图
 
 on:
   # 必应图片每天更新一次，北京时间 00:30（凌晨 30 分）抓取
@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 env:
-  BING_IMAGE_JSON: file/bing_image.json
-  BING_LOG_JSON: file/bing_log.json
+  BING_IMAGE_JSON: data/bing_image.json
+  BING_LOG_JSON: log/bing_log.json
 
 permissions:
   contents: write
@@ -31,11 +31,11 @@ jobs:
           php-version: '8.3'
 
       - name: 抓取必应官方每日一图
-        run: php src/fetch_bing.php
+        run: php src/collectors/fetch_bing.php
         env:
           BING_API: https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN
 
-      # 绿色勾选只代表脚本跑完；真实成败看 file/bing_log.json 的结论。
+      # 绿色勾选只代表脚本跑完；真实成败看 log/bing_log.json 的结论。
       - name: 写入结论摘要
         if: always()
         run: |
@@ -68,7 +68,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # file/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件，避免失败时空提交报错
+          # data/、log/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件，避免失败时空提交报错
           [ -f "$BING_IMAGE_JSON" ] && git add -f "$BING_IMAGE_JSON"
           [ -f "$BING_LOG_JSON" ] && git add -f "$BING_LOG_JSON"
           if git diff --cached --quiet; then

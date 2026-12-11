@@ -1,4 +1,4 @@
-name: WallFollow · IPTV 源每日测活
+name: IPTV 源每日测活
 
 on:
   # 每天北京时间 01:30（UTC 17:30）跑一次：聚合日更源 + 并发测活 + 输出过滤后的 m3u
@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
 
 env:
-  IPTV_M3U: file/iptv.m3u
-  IPTV_JSON: file/iptv.json
-  IPTV_LOG_JSON: file/iptv-log.json
+  IPTV_M3U: data/iptv.m3u
+  IPTV_JSON: data/iptv.json
+  IPTV_LOG_JSON: log/iptv-log.json
   IPTV_CONCURRENCY: '200'
   IPTV_TIMEOUT: '6'
   # 订阅源可在仓库 Variables 里改 IPTV_SOURCES（每行 "名称=URL"），不填则用脚本默认列表
@@ -38,11 +38,11 @@ jobs:
         run: python3 -m pip install --quiet aiohttp
 
       - name: 聚合订阅源并并发测活
-        run: python3 src/iptv_checker.py
+        run: python3 src/collectors/iptv_checker.py
         env:
           IPTV_SOURCES: ${{ vars.IPTV_SOURCES }}
 
-      # 绿色勾选只代表脚本跑完；真实成败看 file/iptv-log.json 的结论。
+      # 绿色勾选只代表脚本跑完；真实成败看 log/iptv-log.json 的结论。
       - name: 写入结论摘要
         if: always()
         run: |
@@ -97,7 +97,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # file/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件
+          # data/、log/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件
           [ -f "$IPTV_M3U" ] && git add -f "$IPTV_M3U"
           [ -f "$IPTV_JSON" ] && git add -f "$IPTV_JSON"
           [ -f "$IPTV_LOG_JSON" ] && git add -f "$IPTV_LOG_JSON"

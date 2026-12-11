@@ -1,6 +1,6 @@
 <?php
 /**
- * fetch_bing.php —— 采集「必应官方每日一图」，追加写入 file/bing_image.json
+ * fetch_bing.php —— 采集「必应官方每日一图」，追加写入 data/bing_image.json
  * ============================================================================
  * 数据源：必应官方接口 HPImageArchive.aspx（不是任何第三方中转 API）。
  *   https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN
@@ -8,19 +8,19 @@
  *   GitHub Actions 服务端抓取，落成静态 JSON 后再由前端读取。
  *
  * 写入规则：
- *   1. file/bing_image.json 是一个数组，最新一天的记录放在最前面（array_unshift）。
+ *   1. data/bing_image.json 是一个数组，最新一天的记录放在最前面（array_unshift）。
  *   2. 按 startDate 去重：同一天的壁纸只保留一条，重复运行不会重复追加（幂等）。
  *   3. 保留最近 2000 条，避免文件无限膨胀。
- *   4. 真实成败写入 file/bing_log.json（独立于抓取任务的 file/log.json，互不覆盖）。
+ *   4. 真实成败写入 log/bing_log.json（独立于抓取任务的 log/log.json，互不覆盖）。
  *
- * 目录说明：脚本位于 src/，数据目录在仓库根目录的 file/，故用 dirname(__DIR__)。
+ * 目录说明：脚本位于 src/collectors/，数据目录在仓库根目录的 data/、log/，故用 dirname(dirname(__DIR__))。
  */
-require __DIR__ . '/config.php'; // 统一路径常量（BING_IMAGE_JSON / BING_LOG_JSON 等）
+require dirname(__DIR__) . '/config.php'; // 统一路径常量（脚本在 src/collectors/，config.php 在 src/）
 
 date_default_timezone_set('Asia/Shanghai');
 
 /**
- * 写结论文件 file/bing_log.json。
+ * 写结论文件 log/bing_log.json。
  *
  * @param string $result  FETCHED / ALREADY / ERROR
  * @param bool   $ok      真实成败
@@ -29,7 +29,7 @@ date_default_timezone_set('Asia/Shanghai');
  */
 function write_bing_conclusion($result, $ok, $message, $extra = array())
 {
-    ensure_file_dir(); // 确保 file/ 存在
+    ensure_file_dir(); // 确保数据目录存在
     $data = array_merge(array(
         'result'  => $result,
         'ok'      => $ok,
@@ -44,7 +44,7 @@ function write_bing_conclusion($result, $ok, $message, $extra = array())
 
 // 必应官方接口地址，可用环境变量 BING_API 覆盖（便于改市场/取多张）
 $api = getenv('BING_API') ?: 'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN';
-ensure_file_dir(); // 确保 file/ 存在
+ensure_file_dir(); // 确保数据目录存在
 $file = BING_IMAGE_JSON; // 必应壁纸数据文件路径（见 config.php）
 
 // 读取已有历史（不存在或非数组则视为空）

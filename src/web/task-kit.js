@@ -11,16 +11,17 @@
  *   页面                      →  引入两个文件后，用 window.TaskKit（也可用兼容别名 window.FetchTrigger）
  *
  * 【引入方式】（顺序：先通用库，后适配层，本文件依赖前者）
- *   <script src="src/fetch-trigger.js"></script>
- *   <script src="src/task-kit.js"></script>
+ *   <script src="src/web/fetch-trigger.js"></script>
+ *   <script src="src/web/task-kit.js"></script>
+ * 页面在 pages/ 子目录下时，改用 ../src/web/xxx.js 相对路径。
  *
  * 【对外对象】window.TaskKit，方法一览：
  *   —— 项目语义方法 ——
  *   TaskKit.run(options)                      触发 fetch-hourly.yml（每天抓取）
  *   TaskKit.refreshPages(options)             触发 deploy-pages.yml（强制部署）
  *   TaskKit.fallow(data, api, note, options)  触发 agent.yml（第三方提交）
- *   TaskKit.getHistory(options)               读 file/data.json（带缓存）
- *   TaskKit.getFetchStatus(options)           读 file/log.json 真实结论
+ *   TaskKit.getHistory(options)               读 data/data.json（带缓存）
+ *   TaskKit.getFetchStatus(options)           读 log/log.json 真实结论
  *   TaskKit.getTokenStatus(options)           令牌剩余天数与过期告警
  *   TaskKit.buildUrl(fileKey, kind)           按来源拼完整 URL
  *   TaskKit.FILES                             仓库内文件路径常量表
@@ -62,11 +63,11 @@
     pagesWorkflowId: 'deploy-pages.yml',  // Pages 部署
     fallowWorkflowId: 'agent.yml',        // 第三方提交
     fallowApi: 'https://httpbin.org/post', // fallow 默认转发地址（demo）
-    historyPath: 'file/data.json',
-    statusPath: 'file/log.json',
-    agentPath: 'file/agent.json',
-    bingImagePath: 'file/bing_image.json',
-    bingLogPath: 'file/bing_log.json',
+    historyPath: 'data/data.json',
+    statusPath: 'log/log.json',
+    agentPath: 'data/agent.json',
+    bingImagePath: 'data/bing_image.json',
+    bingLogPath: 'log/bing_log.json',
     // GitHub API 不暴露精细令牌有效期，需手工填写 YYYY-MM-DD；留空显示"未配置"。
     tokenExpiresAt: '',
   };
@@ -78,7 +79,7 @@
 
   /**
    * 全局文件路径常量表（前端侧唯一路径来源）。
-   * 页面和适配层里任何需要仓库内 JSON 路径的地方都从这里取，不手写 'file/xxx.json'。
+   * 页面和适配层里任何需要仓库内 JSON 路径的地方都从这里取，不手写 'data/xxx.json' / 'log/xxx.json'。
    * 改路径只需改 PROJECT 里对应的 *_Path 一行，这里与所有调用处自动跟随。
    */
   var FILES = {
@@ -97,8 +98,8 @@
    * @returns {string}        完整 URL（或相对路径）
    *
    * @example
-   *   TaskKit.buildUrl('agent', 'raw')   // https://raw.githubusercontent.com/970151336/task/main/file/agent.json
-   *   TaskKit.buildUrl('data', 'pages')  // https://970151336.github.io/task/file/data.json
+   *   TaskKit.buildUrl('agent', 'raw')   // https://raw.githubusercontent.com/970151336/task/main/data/agent.json
+   *   TaskKit.buildUrl('data', 'pages')  // https://970151336.github.io/task/data/data.json
    */
   function buildUrl(fileKey, kind) {
     var path = Object.prototype.hasOwnProperty.call(FILES, fileKey) ? FILES[fileKey] : fileKey;
@@ -244,7 +245,7 @@
   }
 
   /**
-   * 读 file/data.json（抓取历史数据），带缓存。
+   * 读 data/data.json（抓取历史数据），带缓存。
    * 底层是通用库的 getCached()；多个调用方共享同一次请求，force:true 强制刷新。
    *
    * @param {Object}   [options]
@@ -257,7 +258,7 @@
   }
 
   /**
-   * 读取抓取任务的真实结论文件（file/log.json）。
+   * 读取抓取任务的真实结论文件（log/log.json）。
    * GitHub Actions 绿色只代表脚本跑完；本方法读结论文件，以 result/ok 判断真实成败。
    *
    * @param {Object} [options] onSuccess/onError 回调
