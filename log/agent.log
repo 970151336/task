@@ -1,0 +1,9 @@
+[
+    {
+        "time": "2026-12-11T19:14:21+08:00",
+        "url": "https://httpbin.org/post",
+        "output": "===== Fallow 提交开始 =====\n时间：2026-12-11T19:14:21+08:00\n目标：https://httpbin.org/post\n备注：demo.html 写死参数测试\n提交内容：0%5Busername%5D=demo&0%5Bpassword%5D=demo123&1%5Baction%5D=login&1%5Bsource%5D=demo.html\n----------------------------\n第三方响应 HTTP 200：\n{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"application/json, text/plain, */*\",\n    \"Content-Length\": \"88\",\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"FallowClient/1.0 (GitHub Actions)\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"130.131.204.239\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"\",\n  \"files\": {},\n  \"form\": {\n    \"0[password]\": \"demo123\",\n    \"0[username]\": \"demo\",\n    \"1[action]\": \"login\",\n    \"1[source]\": \"demo.html\"\n  },\n  \"json\": null\n}\n\n===== Fallow 提交完成 =====",
+        "note": "demo.html 写死参数测试",
+        "ok": true
+    }
+]
