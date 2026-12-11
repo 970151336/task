@@ -1,0 +1,255 @@
+{
+  "result": "FETCHED",
+  "ok": true,
+  "at": "2026-12-11T10:45:17+08:00",
+  "message": "成功：7 个源可用，423 条流通过测活，输出 396 个频道",
+  "total": 2375,
+  "valid": 423,
+  "count": 396,
+  "elapsed": 38.9,
+  "sources": [
+    {
+      "name": "suxuang-ipv4",
+      "ok": true,
+      "channels": 1212
+    },
+    {
+      "name": "suxuang-ipv6",
+      "ok": true,
+      "channels": 853
+    },
+    {
+      "name": "fanmingming-ipv6",
+      "ok": true,
+      "channels": 82
+    },
+    {
+      "name": "fanmingming-ipv4",
+      "ok": true,
+      "channels": 189
+    },
+    {
+      "name": "vbskycn-ipv4",
+      "ok": true,
+      "channels": 335
+    },
+    {
+      "name": "vbskycn-ipv6",
+      "ok": true,
+      "channels": 1
+    },
+    {
+      "name": "YanG-1989",
+      "ok": true,
+      "channels": 123
+    }
+  ],
+  "kind_stats": {
+    "http_403": 386,
+    "hls": 278,
+    "http_302": 20,
+    "http_404": 135,
+    "err_TimeoutError": 535,
+    "err_ClientConnectorError": 371,
+    "err_ClientConnectorDNSError": 234,
+    "hls_dead": 60,
+    "text": 29,
+    "http_500": 42,
+    "err_ClientConnectorSSLError": 72,
+    "http_423": 3,
+    "http_418": 9,
+    "html": 17,
+    "http_502": 23,
+    "http_400": 3,
+    "unknown": 1,
+    "http_523": 5,
+    "empty": 2,
+    "http_409": 1,
+    "video": 145,
+    "http_304": 1,
+    "err_ServerDisconnectedError": 1,
+    "http_410": 2
+  },
+  "rejected": [
+    {
+      "name": "熊猫直播",
+      "url": "https://gcwbndali.v.myalicdn.com/gcwbnd/ipanda1000_2/index.m3u8",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "河北卫视",
+      "url": "http://120.76.248.139/live/bfgd/4200000108.m3u8",
+      "kind": "text",
+      "note": "纯文本非播放列表"
+    },
+    {
+      "name": "内蒙古卫视",
+      "url": "http://120.76.248.139/live/bfgd/4200000110.m3u8",
+      "kind": "text",
+      "note": "纯文本非播放列表"
+    },
+    {
+      "name": "海南卫视",
+      "url": "http://120.76.248.139/live/bfgd/4200000473.m3u8",
+      "kind": "text",
+      "note": "纯文本非播放列表"
+    },
+    {
+      "name": "宁夏卫视",
+      "url": "http://120.76.248.139/live/bfgd/4200000118.m3u8",
+      "kind": "text",
+      "note": "纯文本非播放列表"
+    },
+    {
+      "name": "延边卫视",
+      "url": "http://120.76.248.139/live/bfgd/4200000117.m3u8",
+      "kind": "text",
+      "note": "纯文本非播放列表"
+    },
+    {
+      "name": "农林卫视",
+      "url": "http://120.76.248.139/live/bfgd/4200000122.m3u8",
+      "kind": "text",
+      "note": "纯文本非播放列表"
+    },
+    {
+      "name": "纪实科教",
+      "url": "http://120.76.248.139/live/bfgd/4200000113.m3u8",
+      "kind": "text",
+      "note": "纯文本非播放列表"
+    },
+    {
+      "name": "新视觉HD",
+      "url": "http://120.76.248.139/live/bfgd/4200000249.m3u8",
+      "kind": "text",
+      "note": "纯文本非播放列表"
+    },
+    {
+      "name": "乐游频道",
+      "url": "http://8.138.7.223/tv/shtv.php?id=ly",
+      "kind": "html",
+      "note": "HTML/拦截页"
+    },
+    {
+      "name": "凤凰中文",
+      "url": "http://r.jdshipin.com/cCCzW",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "凤凰资讯",
+      "url": "http://r.jdshipin.com/0Rp07",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "凤凰香港",
+      "url": "http://r.jdshipin.com/yDoTN",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "凤凰香港",
+      "url": "http://r.jdshipin.com/NfC0f",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "澳视澳门",
+      "url": "http://r.jdshipin.com/n2YZI",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "澳视卫星",
+      "url": "http://r.jdshipin.com/QFhCq",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "翡翠台",
+      "url": "http://r.jdshipin.com/qClQf",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "翡翠台",
+      "url": "http://r.jdshipin.com/qrfbg",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "翡翠台",
+      "url": "http://r.jdshipin.com/62WM7",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "翡翠台",
+      "url": "http://r.jdshipin.com/n90gt",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "翡翠台",
+      "url": "http://r.jdshipin.com/GeWKr",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "明珠台",
+      "url": "http://r.jdshipin.com/ZQ4kN",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "明珠台",
+      "url": "http://r.jdshipin.com/jUx8K",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "TVB Plus",
+      "url": "http://r.jdshipin.com/Nr5jq",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "TVB Plus",
+      "url": "http://r.jdshipin.com/ndGgS",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "无线新闻",
+      "url": "http://r.jdshipin.com/CkuBd",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "TVB星河",
+      "url": "http://r.jdshipin.com/Voac4",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "华丽翡翠台",
+      "url": "http://r.jdshipin.com/thuYX",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "ViuTV",
+      "url": "http://r.jdshipin.com/vSJvl",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "ViuTV",
+      "url": "http://r.jdshipin.com/TcKr2",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    }
+  ]
+}
