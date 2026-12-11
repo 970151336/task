@@ -1,0 +1,8 @@
+{
+    "result": "ALREADY",
+    "ok": true,
+    "at": "2026-12-11T17:40:08+08:00",
+    "message": " startDate=20261210 的壁纸已存在，跳过重复写入",
+    "count": 1,
+    "date": "20261210"
+}
