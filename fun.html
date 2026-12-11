@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>功能列表</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1a2233;
+    --muted: #6b7688;
+    --border: #e3e8ef;
+    --accent: #3b6ef5;
+    --accent-hover: #2d5bdb;
+    --accent-soft: #eef3ff;
+    --ok: #1a8a5a;
+    --ok-soft: #e8f6ef;
+    --fail: #c0392b;
+    --fail-soft: #fdecea;
+    --code-bg: #f7f9fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 32px 16px 64px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 28px; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -.5px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  header p a { margin: 0 6px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(20,30,60,.04);
+  }
+  h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .list { list-style: none; }
+  .list li {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px;
+  }
+  .list li:first-child { border-top: none; }
+  .list .main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .list .name { font-weight: 500; word-break: break-all; }
+  .list .meta { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .item-btn {
+    flex-shrink: 0; border: none; cursor: pointer;
+    background: var(--accent-soft); color: var(--accent);
+    border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+    transition: background .15s;
+  }
+  .item-btn:hover { background: #dfe9ff; }
+  a.link { color: var(--accent); text-decoration: none; }
+  a.link:hover { text-decoration: underline; }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 16px 0; }
+  .state {
+    display: inline-block; font-size: 11px; padding: 1px 8px;
+    border-radius: 12px; margin-left: 8px; vertical-align: 1px;
+  }
+  .state.active { background: var(--ok-soft); color: var(--ok); }
+  .state.disabled_manually { background: var(--fail-soft); color: var(--fail); }
+  .back {
+    display: inline-block; color: var(--accent); font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-bottom: 14px; background: none; border: none; padding: 0;
+  }
+  .back:hover { text-decoration: underline; }
+  button.primary {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:active { transform: scale(.99); }
+  button.primary:disabled { opacity: .7; cursor: wait; }
+  .run-result { font-size: 13px; margin-top: 10px; display: none; }
+  .run-result.ok { display: block; color: var(--ok); }
+  .run-result.fail { display: block; color: var(--fail); word-break: break-all; }
+  .inputs { margin: 16px 0 4px; }
+  .input-row { margin-bottom: 14px; }
+  .input-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .input-row .req { color: var(--fail); margin-left: 2px; }
+  .input-row .desc { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .input-row input[type="text"], .input-row input[type="number"], .input-row select {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 12px; font-size: 14px; color: var(--text); background: #fff;
+    outline: none; transition: border-color .15s;
+  }
+  .input-row input:focus, .input-row select:focus { border-color: var(--accent); }
+  .input-row input[type="checkbox"] { width: 16px; height: 16px; vertical-align: -3px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .section-title {
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    margin: 22px 0 10px; padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  pre.code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+    user-select: text;
+  }
+  pre.code .c { color: #8a919e; }
+  pre.code .k { color: #0550ae; font-weight: 600; }
+  .loading { color: var(--muted); font-size: 14px; text-align: center; padding: 16px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>功能列表</h1>
+    <p>
+      <a class="link" href="index.html">数据控制台</a> ·
+      <a class="link" href="pages/bing.html">必应每日一图</a> ·
+      <a class="link" href="pages/demo.html">第三方提交演示</a>
+    </p>
+  </header>
+
+  <!-- ============ 列表视图 ============ -->
+  <div id="listView">
+    <div class="card">
+      <h2>工作流</h2>
+      <p class="card-desc">仓库 .github/workflows 下的所有工作流，点「查看」进入详情并执行</p>
+      <div id="wfList"><div class="loading">加载中…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>data 数据</h2>
+      <p class="card-desc">data/ 目录下的业务数据文件，点击在线查看</p>
+      <div id="dataList"><div class="loading">加载中…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>log 日志</h2>
+      <p class="card-desc">log/ 目录下的运行日志文件，点击在线查看</p>
+      <div id="logList"><div class="loading">加载中…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>页面</h2>
+      <p class="card-desc">pages/ 目录下的功能页面，点击跳转到对应页面</p>
+      <div id="pageList"><div class="loading">加载中…</div></div>
+    </div>
+  </div>
+
+  <!-- ============ 详情视图（工作流 / data / log 通用） ============ -->
+  <div id="detailView" style="display:none">
+    <div class="card">
+      <button class="back" id="backBtn">&larr; 返回功能列表</button>
+      <h2 id="wfTitle">详情</h2>
+      <p class="card-desc" id="wfPath"></p>
+
+      <!-- 工作流专属：执行按钮 + 输入表单（data/log 文件详情时隐藏） -->
+      <div id="runArea" style="display:none">
+        <button class="primary" id="runBtn">立即执行</button>
+        <div class="run-result" id="runResult"></div>
+        <div class="inputs" id="wfInputs"></div>
+        <p class="hint" id="runHint">「立即执行」返回成功只代表任务已排队，不代表执行完成；实际结果以 log 日志为准。</p>
+      </div>
+      <p class="hint" id="rawHint" style="display:none">需要下载或在外部打开？
+        <a class="link" id="rawLink" href="#" target="_blank" rel="noopener">查看原始文件</a> ·
+        <a class="link" id="proxyLink" href="#" target="_blank" rel="noopener">国内代理访问</a>
+        （gh-proxy.com 转发 raw）
+      </p>
+      <div class="section-title" id="codeTitle">内容（只读）</div>
+      <pre class="code" id="wfCode">加载中…</pre>
+    </div>
+  </div>
+</div>
+
+<script src="src/web/fetch-trigger.js"></script>
+<script src="src/web/task-kit.js"></script>
+<script>
+(function (global) {
+  'use strict';
+
+  var KIT = global.TaskKit;
+  var esc = KIT.esc;
+  var cfg = KIT.config;                       // token / repo / ref（唯一配置来源）
+  var API = 'https://api.github.com';
+  // 独立实例：需要 dispatch 任意工作流文件名，通用工厂直接可用
+  var kit = global.FetchTrigger.create({ token: cfg.token, repo: cfg.repo, ref: cfg.ref });
+
+  var listView = document.getElementById('listView');
+  var detailView = document.getElementById('detailView');
+
+  /* ==================== 通用：GitHub API 请求 ==================== */
+
+  /**
+   * 请求 GitHub REST API（带 token 提升额度）。
+   * @param {string} path 仓库级路径，如 '/actions/workflows'
+   * @returns {Promise<{ok:boolean,status:number,data:*,message?:string}>}
+   */
+  function api(path) {
+    return fetch(API + '/repos/' + cfg.repo + path + '?ref=' + cfg.ref, {
+      headers: {
+        'Authorization': 'Bearer ' + cfg.token,
+        'Accept': 'application/vnd.github+json',
+      },
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.json().catch(function () { return {}; }).then(function (body) {
+          return { ok: false, status: r.status, data: null,
+                   message: (body && body.message) || ('HTTP ' + r.status) };
+        });
+      }
+      return r.json().then(function (data) { return { ok: true, status: 200, data: data }; });
+    }).catch(function (e) {
+      return { ok: false, status: 0, data: null, message: '网络错误：' + (e.message || e) };
+    });
+  }
+
+  /** Contents API 读原始文本（base64 → UTF-8 文本），用于读取工作流 yml。 */
+  function apiText(path) {
+    return api(path).then(function (res) {
+      if (!res.ok) return res;
+      var bin = atob((res.data.content || '').replace(/\s/g, ''));
+      var bytes = Uint8Array.from(bin, function (c) { return c.charCodeAt(0); });
+      res.data = new TextDecoder('utf-8').decode(bytes);
+      return res;
+    });
+  }
+
+  /** 字节数转可读大小。 */
+  function humanSize(n) {
+    if (n == null) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB';
+  }
+
+  /* ==================== 第一组：工作流列表 ==================== */
+
+  function renderWorkflows() {
+    var box = document.getElementById('wfList');
+    return api('/actions/workflows', true).then(function (res) {
+      if (!res.ok) {
+        box.innerHTML = '<div class="empty">加载失败：' + esc(res.message) + '</div>';
+        return;
+      }
+      var items = (res.data.workflows || []).filter(function (w) {
+        return /\.ya?ml$/.test(w.path || '');
+      });
+      if (!items.length) {
+        box.innerHTML = '<div class="empty">（没有工作流）</div>';
+        return;
+      }
+      var html = '<ul class="list">';
+      items.forEach(function (w) {
+        var file = (w.path || '').split('/').pop();
+        html += '<li>' +
+          '<div class="main">' +
+            '<span class="name">' + esc(w.name || file) +
+              '<span class="state ' + esc(w.state || '') + '">' + esc(w.state) + '</span>' +
+            '</span>' +
+            '<span class="meta">' + esc(file) + '</span>' +
+          '</div>' +
+          '<button class="item-btn" data-file="' + esc(file) + '" data-name="' + esc(w.name || file) + '">查看</button>' +
+        '</li>';
+      });
+      html += '</ul>';
+      box.innerHTML = html;
+      box.querySelectorAll('.item-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          location.hash = 'wf=' + btn.getAttribute('data-file');
+        });
+      });
+    });
+  }
+
+  /* ==================== 第二/三组：data 与 log 目录列表 ==================== */
+
+  /**
+   * 列出仓库某目录下的文件并渲染。
+   * @param {string} dir      'data' 或 'log'
+   * @param {string} boxId    渲染容器 id
+   */
+  function renderDir(dir, boxId) {
+    var box = document.getElementById(boxId);
+    return api('/contents/' + dir).then(function (res) {
+      if (!res.ok) {
+        // 目录不存在（没有任何被追踪的文件）视为空，其他错误如实展示
+        box.innerHTML = res.status === 404
+          ? '<div class="empty">（暂无文件）</div>'
+          : '<div class="empty">加载失败：' + esc(res.message) + '</div>';
+        return;
+      }
+      var files = Array.isArray(res.data)
+        ? res.data.filter(function (f) { return f.type === 'file'; })
+        : [];
+      files.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      if (!files.length) {
+        box.innerHTML = '<div class="empty">（暂无文件）</div>';
+        return;
+      }
+      var html = '<ul class="list">';
+      files.forEach(function (f) {
+        html += '<li>' +
+          '<div class="main">' +
+            '<span class="name">' + esc(f.name) + '</span>' +
+            '<span class="meta">' + humanSize(f.size) + '</span>' +
+          '</div>' +
+          '<button class="item-btn" data-path="' + esc(dir + '/' + f.name) + '" data-name="' + esc(f.name) + '">查看</button>' +
+        '</li>';
+      });
+      html += '</ul>';
+      box.innerHTML = html;
+      box.querySelectorAll('.item-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          location.hash = 'file=' + btn.getAttribute('data-path');
+        });
+      });
+    });
+  }
+
+  /**
+   * 列出 pages/ 目录下的功能页面，点击整行跳转到对应页面。
+   * 页面是完整 HTML，不适合只读详情视图，直接跳转即可。
+   */
+  function renderPages() {
+    var box = document.getElementById('pageList');
+    return api('/contents/pages').then(function (res) {
+      if (!res.ok) {
+        box.innerHTML = res.status === 404
+          ? '<div class="empty">（暂无页面）</div>'
+          : '<div class="empty">加载失败：' + esc(res.message) + '</div>';
+        return;
+      }
+      var pages = Array.isArray(res.data)
+        ? res.data.filter(function (f) { return f.type === 'file' && /\.html?$/i.test(f.name); })
+        : [];
+      pages.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      if (!pages.length) {
+        box.innerHTML = '<div class="empty">（暂无页面）</div>';
+        return;
+      }
+      var html = '<ul class="list">';
+      pages.forEach(function (f) {
+        var url = KIT.buildUrl('pages/' + f.name, 'pages');
+        html += '<li class="page-row" data-url="' + esc(url) + '" style="cursor:pointer">' +
+          '<div class="main">' +
+            '<span class="name">' + esc(f.name) + '</span>' +
+            '<span class="meta">' + humanSize(f.size) + '</span>' +
+          '</div>' +
+          '<button class="item-btn">打开</button>' +
+        '</li>';
+      });
+      html += '</ul>';
+      box.innerHTML = html;
+      box.querySelectorAll('.page-row').forEach(function (row) {
+        row.addEventListener('click', function () {
+          location.href = row.getAttribute('data-url');
+        });
+      });
+    });
+  }
+
+  /* ==================== 详情视图：解析 workflow_dispatch inputs ==================== */
+
+  /** 去掉 YAML 标量的成对引号。 */
+  function unquote(s) {
+    s = (s || '').trim();
+    if (s.length >= 2 && ((s[0] === "'" && s[s.length - 1] === "'") || (s[0] === '"' && s[s.length - 1] === '"'))) {
+      return s.slice(1, -1);
+    }
+    return s;
+  }
+
+  /**
+   * 从工作流 yml 文本解析 workflow_dispatch.inputs 定义（轻量缩进解析，不引第三方库）。
+   * @param {string} text  yml 全文
+   * @returns {Array<{name,description,type,required,default,options}>}
+   */
+  function parseDispatchInputs(text) {
+    var lines = text.split(/\r?\n/);
+    var i, di = -1;
+    // 1. 定位 workflow_dispatch: 所在行
+    for (i = 0; i < lines.length; i++) {
+      var m = lines[i].match(/^(\s*)workflow_dispatch:\s*$/);
+      if (m) { di = m[1].length; break; }
+    }
+    if (di < 0) return [];
+    // 2. 在其下找 inputs:（缩进更深；先遇到同级以下的其他键则说明没有 inputs）
+    var ii = -1, inputsIndent = 0;
+    for (var j = i + 1; j < lines.length; j++) {
+      var l = lines[j];
+      if (!l.trim() || /^\s*#/.test(l)) continue;
+      var ind = l.match(/^(\s*)/)[1].length;
+      if (ind <= di) return [];
+      var m2 = l.match(/^(\s*)inputs:\s*$/);
+      if (m2) { ii = j; inputsIndent = m2[1].length; break; }
+    }
+    if (ii < 0) return [];
+    // 3. 逐行解析 inputs 下的各输入项
+    var inputs = [], cur = null, entryIndent = -1, lastProp = '';
+    for (var k = ii + 1; k < lines.length; k++) {
+      var l2 = lines[k];
+      if (!l2.trim() || /^\s*#/.test(l2)) continue;
+      var ind2 = l2.match(/^(\s*)/)[1].length;
+      if (ind2 <= inputsIndent) break;
+      var m3 = l2.match(/^(\s*)([A-Za-z_][\w-]*):\s*(.*)$/);
+      if (m3 && (entryIndent < 0 || m3[1].length === entryIndent)) {
+        if (cur) inputs.push(cur);
+        cur = { name: m3[2], description: '', type: 'string', required: false, default: '', options: [] };
+        entryIndent = m3[1].length;
+        lastProp = '';
+        continue;
+      }
+      if (!cur) continue;
+      var m4 = l2.match(/^\s*(description|required|type|default|options):\s*(.*)$/);
+      if (m4) {
+        var prop = m4[1], val = (m4[2] || '').trim();
+        lastProp = prop;
+        if (prop === 'required') cur.required = val === 'true';
+        else if (prop === 'type') cur.type = val || 'string';
+        else if (prop === 'default') cur.default = unquote(val);
+        else if (prop === 'description') cur.description = unquote(val);
+      } else if (lastProp === 'options') {
+        var mo = l2.match(/^\s*-\s+(.*)$/);
+        if (mo) cur.options.push(unquote(mo[1]));
+      }
+    }
+    if (cur) inputs.push(cur);
+    return inputs;
+  }
+
+  /** 极简 yml 高亮：注释灰、键蓝（在已转义文本上做，不引入注入风险）。 */
+  function highlightYml(text) {
+    return esc(text).split('\n').map(function (line) {
+      // 整行注释
+      if (/^\s*#/.test(line)) return '<span class="c">' + line + '</span>';
+      // 「键:」部分高亮（行首缩进后的第一个冒号前）
+      var s = line.replace(/^(\s*)([A-Za-z_][\w.-]*)(:)(\s|$)/, function (_, ws, key, colon, tail) {
+        return ws + '<span class="k">' + key + '</span>' + colon + tail;
+      });
+      // 行尾注释置灰
+      return s.replace(/(\s)(#.*)$/, function (_, ws, cm) {
+        return ws + '<span class="c">' + cm + '</span>';
+      });
+    }).join('\n');
+  }
+
+  /* ==================== 详情视图：渲染与执行 ==================== */
+
+  var currentFile = '';      // 当前详情页的工作流文件名（仅工作流详情使用）
+  var currentInputs = [];    // 当前详情页解析出的 inputs 定义
+
+  /** 进入详情视图前的公共重置：隐藏列表、清空旧内容、滚回顶部。 */
+  function enterDetail(title, pathDesc, isWorkflow) {
+    document.getElementById('wfTitle').textContent = title;
+    document.getElementById('wfPath').textContent = pathDesc;
+    document.getElementById('runArea').style.display = isWorkflow ? '' : 'none';
+    document.getElementById('codeTitle').textContent = isWorkflow ? '工作流内容（只读）' : '文件内容（只读）';
+    document.getElementById('runResult').className = 'run-result';
+    document.getElementById('runResult').textContent = '';
+    document.getElementById('wfInputs').innerHTML = '';
+    document.getElementById('wfCode').textContent = '加载中…';
+    document.getElementById('rawHint').style.display = 'none';
+    currentFile = '';
+    currentInputs = [];
+    listView.style.display = 'none';
+    detailView.style.display = '';
+    window.scrollTo(0, 0);
+  }
+
+  /** 工作流详情：拉取 yml、解析 inputs 表单。 */
+  function showDetail(file, name) {
+    enterDetail(name || file, '.github/workflows/' + file, true);
+    currentFile = file;
+
+    apiText('/contents/.github/workflows/' + file).then(function (res) {
+      if (!res.ok) {
+        document.getElementById('wfCode').textContent = '读取失败：' + res.message;
+        renderInputs();
+        return;
+      }
+      var text = res.data;
+      document.getElementById('wfCode').innerHTML = highlightYml(text);
+      currentInputs = parseDispatchInputs(text);
+      renderInputs();
+    });
+  }
+
+  /**
+   * data/log 文件详情：站内只读展示内容，不跳外链。
+   * @param {string} path 仓库内路径，如 'data/httpbin.json'
+   */
+  function showFileDetail(path) {
+    var name = path.split('/').pop();
+    enterDetail(name, path, false);
+
+    // 底部附两个外链（仅辅助用途，主视图仍是站内详情）：
+    //   rawLink   → Pages 原始地址
+    //   proxyLink → gh-proxy.com 国内代理转发 raw（raw 链接去掉 https:// 前缀直接拼上代理域名）
+    var rawUrl = KIT.buildUrl(path, 'raw');
+    document.getElementById('rawLink').href = KIT.buildUrl(path, 'pages');
+    document.getElementById('proxyLink').href =
+      'https://gh-proxy.com/' + rawUrl.replace(/^https?:\/\//, '');
+    document.getElementById('rawHint').style.display = '';
+
+    apiText('/contents/' + path).then(function (res) {
+      if (!res.ok) {
+        document.getElementById('wfCode').textContent = '读取失败：' + res.message +
+          (res.status === 404 ? '（文件尚未生成，等对应任务运行后就有了）' : '');
+        return;
+      }
+      var text = res.data;
+      // JSON 文件自动格式化，方便阅读
+      if (/\.json$/i.test(name)) {
+        try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e) { /* 保持原文 */ }
+      }
+      document.getElementById('wfCode').innerHTML = highlightYml(text);
+    });
+  }
+
+  /** 按解析结果渲染 inputs 表单（boolean→勾选框，choice→下拉，其余→文本框）。 */
+  function renderInputs() {
+    var box = document.getElementById('wfInputs');
+    if (!currentInputs.length) {
+      box.innerHTML = '<p class="hint">该工作流没有声明 workflow_dispatch 输入参数，直接点击「立即执行」即可。</p>';
+      return;
+    }
+    var html = '<div class="section-title" style="border-top:none;padding-top:0;margin-top:16px">输入参数</div>';
+    currentInputs.forEach(function (inp) {
+      var fid = 'inp_' + inp.name;
+      html += '<div class="input-row">' +
+        '<label for="' + esc(fid) + '">' + esc(inp.name) +
+          (inp.required ? '<span class="req" title="必填">*</span>' : '') +
+        '</label>' +
+        (inp.description ? '<div class="desc">' + esc(inp.description) + '</div>' : '');
+      if (inp.type === 'boolean') {
+        html += '<input type="checkbox" id="' + esc(fid) + '" data-name="' + esc(inp.name) + '"' +
+                (inp.default === 'true' ? ' checked' : '') + '>';
+      } else if (inp.type === 'choice' && inp.options.length) {
+        html += '<select id="' + esc(fid) + '" data-name="' + esc(inp.name) + '">';
+        inp.options.forEach(function (op) {
+          html += '<option value="' + esc(op) + '"' + (op === inp.default ? ' selected' : '') + '>' + esc(op) + '</option>';
+        });
+        html += '</select>';
+      } else {
+        html += '<input type="' + (inp.type === 'number' ? 'number' : 'text') + '" id="' + esc(fid) +
+                '" data-name="' + esc(inp.name) + '" value="' + esc(inp.default) + '">';
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  /** 收集表单值 → inputs 对象（GitHub API 要求值均为字符串）。 */
+  function collectInputs() {
+    var inputs = {};
+    currentInputs.forEach(function (inp) {
+      var el = document.getElementById('inp_' + inp.name);
+      if (!el) return;
+      if (inp.type === 'boolean') {
+        inputs[inp.name] = el.checked ? 'true' : 'false';
+      } else {
+        var v = String(el.value || '').trim();
+        if (v !== '') inputs[inp.name] = v;
+      }
+    });
+    return inputs;
+  }
+
+  function runWorkflow() {
+    if (!currentFile) return;
+    var btn = document.getElementById('runBtn');
+    var out = document.getElementById('runResult');
+    btn.disabled = true;
+    out.className = 'run-result';
+    out.textContent = '触发中…';
+
+    kit.dispatch(currentFile, {
+      inputs: collectInputs(),
+      onSuccess: function () {
+        btn.disabled = false;
+        out.className = 'run-result ok';
+        out.textContent = '✔ 已触发（HTTP 204），任务已排队。可稍后在本页 log 分组查看运行日志。';
+      },
+      onError: function (err) {
+        btn.disabled = false;
+        out.className = 'run-result fail';
+        out.textContent = '✘ 触发失败：' + (err.message || '') +
+          (err.raw ? '　' + err.raw : '');
+      },
+    });
+  }
+
+  /* ==================== 路由：#wf= 工作流详情 / #file= 文件详情 / 空为列表 ==================== */
+
+  function route() {
+    var mw = /^#wf=(.+)$/.exec(location.hash || '');
+    var mf = /^#file=(.+)$/.exec(location.hash || '');
+    if (mw) {
+      var file = decodeURIComponent(mw[1]);
+      showDetail(file, file);
+    } else if (mf) {
+      showFileDetail(decodeURIComponent(mf[1]));
+    } else {
+      detailView.style.display = 'none';
+      listView.style.display = '';
+    }
+  }
+
+  document.getElementById('backBtn').addEventListener('click', function () {
+    location.hash = '';
+  });
+  document.getElementById('runBtn').addEventListener('click', runWorkflow);
+  window.addEventListener('hashchange', route);
+
+  /* ==================== 初始化 ==================== */
+
+  renderWorkflows();
+  renderDir('data', 'dataList');
+  renderDir('log', 'logList');
+  renderPages();
+  route();
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+</body>
+</html>
