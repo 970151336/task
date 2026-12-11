@@ -373,7 +373,7 @@
       document.getElementById('fetchList').innerHTML = renderFetchHistory(data);
     });
 
-    // 第三方组：data/agent.json 只读一次，最近记录与数据入口 API 行共享
+    // 第三方组：log/agent.log 只读一次，最近记录与数据入口 API 行共享
     let fallowPromise = null;
     function getFallow() {
       if (!fallowPromise) fallowPromise = FT.getFileContent(FT.FILES.agent);

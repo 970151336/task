@@ -65,9 +65,9 @@
     fallowApi: 'https://httpbin.org/post', // fallow 默认转发地址（demo）
     historyPath: 'data/data.json',
     statusPath: 'log/log.json',
-    agentPath: 'data/agent.json',
+    agentPath: 'log/agent.log',
     bingImagePath: 'data/bing_image.json',
-    bingLogPath: 'log/bing_log.json',
+    bingLogPath: 'log/bing.log',
     // GitHub API 不暴露精细令牌有效期，需手工填写 YYYY-MM-DD；留空显示"未配置"。
     tokenExpiresAt: '',
   };
@@ -98,7 +98,7 @@
    * @returns {string}        完整 URL（或相对路径）
    *
    * @example
-   *   TaskKit.buildUrl('agent', 'raw')   // https://raw.githubusercontent.com/970151336/task/main/data/agent.json
+   *   TaskKit.buildUrl('agent', 'raw')   // https://raw.githubusercontent.com/970151336/task/main/log/agent.log
    *   TaskKit.buildUrl('data', 'pages')  // https://970151336.github.io/task/data/data.json
    */
   function buildUrl(fileKey, kind) {

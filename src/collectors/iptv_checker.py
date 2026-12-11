@@ -14,7 +14,7 @@ iptv_checker.py —— IPTV 直播源聚合 + 异步并发测活 + 过滤输出
   5. 写结论文件 LOG_JSON（result / ok / count / sources 明细）
 
 设计约定（与项目现有链路一致）：
-  - 绿色勾选只代表脚本跑完；真实成败看 log/iptv-log.json 的 ok 字段
+  - 绿色勾选只代表脚本跑完；真实成败看 log/iptv.log 的 ok 字段
   - 输出路径全部来自环境变量（workflow 顶层 env 集中定义），不硬编码
   - 任一源失败不影响其他源；全部源失败时 ok=false 且不覆盖已有 m3u
 
@@ -48,7 +48,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 # 输出文件路径（相对仓库根；由 workflow env 传入，与 config.php 约定一致）
 OUTPUT_M3U = os.environ.get("IPTV_M3U", "data/iptv.m3u")
 OUTPUT_JSON = os.environ.get("IPTV_JSON", "data/iptv.json")
-LOG_JSON = os.environ.get("IPTV_LOG_JSON", "log/iptv-log.json")
+LOG_JSON = os.environ.get("IPTV_LOG_JSON", "log/iptv.log")
 
 # 订阅的日更源：优先选 30 天内仍在提交的仓库（提交停更的源不收）
 # 每个源带名字，写进结论文件方便看哪个源挂了
