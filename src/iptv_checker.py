@@ -31,6 +31,8 @@ import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
 
+from iptv_category import categorize
+
 try:
     import aiohttp
 except ImportError:
@@ -45,6 +47,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # 输出文件路径（相对仓库根；由 workflow env 传入，与 config.php 约定一致）
 OUTPUT_M3U = os.environ.get("IPTV_M3U", "file/iptv.m3u")
+OUTPUT_JSON = os.environ.get("IPTV_JSON", "file/iptv.json")
 LOG_JSON = os.environ.get("IPTV_LOG_JSON", "file/iptv-log.json")
 
 # 订阅的日更源：优先选 30 天内仍在提交的仓库（提交停更的源不收）
@@ -318,6 +321,64 @@ def build_m3u(channels):
     return "\n".join(lines) + "\n"
 
 
+def build_json(channels, ok_sources, valid_count, elapsed, kind_stats=None):
+    """
+    生成分类 JSON（file/iptv.json）：
+      - 地区优先，识别不出地区按类型兜底（见 iptv_category.categorize）
+      - groups 按「地区组在前、类型组在后」排列，组内按频道名排序，保证每日 diff 稳定
+      - 每个频道保留 url / 名称 / logo / tvg-id / 来源 / 响应类型 / 延迟，前端可直接用
+    """
+    grouped = {}
+    for ch in channels:
+        kind, name = categorize(ch["name"] or ch["tvg_name"], ch["group"])
+        key = kind + "|" + name
+        grouped.setdefault(key, {
+            "category": kind,
+            "name": name,
+            "channels": [],
+        })
+        grouped[key]["channels"].append({
+            "name": ch["name"],
+            "tvg_id": ch["tvg_id"] or ch["tvg_name"] or ch["name"],
+            "tvg_name": ch["tvg_name"] or ch["name"],
+            "logo": ch["tvg_logo"],
+            "group": standardize_group(ch),   # 保留上游原始分组，供参考
+            "url": ch["url"],
+            "source": ch["source"],
+            "type": ch.get("kind", ""),        # ts / hls / video（内容特征判定结果）
+            "delay": ch.get("delay"),
+        })
+
+    def sort_key(item):
+        # 地区组在前，类型组在后；组内按分类名，保证稳定
+        category, gname = item[1]["category"], item[1]["name"]
+        return (0 if category == "地区" else 1, gname)
+
+    groups = []
+    for _, g in sorted(grouped.items(), key=sort_key):
+        g["channels"].sort(key=lambda c: c["name"])
+        g["count"] = len(g["channels"])
+        groups.append(g)
+
+    region_groups = sum(1 for g in groups if g["category"] == "地区")
+    genre_groups = len(groups) - region_groups
+    return {
+        "result": "FETCHED",
+        "ok": True,
+        "at": datetime.now(TZ).isoformat(timespec="seconds"),
+        "total": valid_count,
+        "count": len(channels),
+        "elapsed": round(elapsed, 1),
+        "group_count": len(groups),
+        "region_groups": region_groups,
+        "genre_groups": genre_groups,
+        "epg": EPG_URL,
+        "sources_ok": ok_sources,
+        "kind_stats": kind_stats or {},
+        "groups": groups,
+    }
+
+
 def write_result(ok, result, message, sources, total, valid, kept, elapsed,
                  kind_stats=None, rejected=None):
     """写结论文件（绿色勾只代表脚本跑完，真实成败看这里的 ok）。"""
@@ -423,12 +484,22 @@ async def main():
         kept = list(best.values())
         log("按频道名优选后：%d 个频道" % len(kept))
 
-        # 5. 写 m3u 与结论
+        # 5. 写分类 JSON（主交付）+ m3u（兼容现有 VLC 用法）+ 结论
+        elapsed = time.monotonic() - t0
+        out_json = abs_path(OUTPUT_JSON)
+        ensure_dir(out_json)
+        with open(out_json, "w", encoding="utf-8") as f:
+            json.dump(build_json(kept, ok_sources, len(valid), elapsed, kind_stats),
+                      f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        log("已写入 %s（分类 JSON）" % OUTPUT_JSON)
+
+        # m3u 继续生成：VLC 等播放器仍要用，JSON 给前端/程序用，两者互补
         out = abs_path(OUTPUT_M3U)
         ensure_dir(out)
         with open(out, "w", encoding="utf-8") as f:
             f.write(build_m3u(kept))
-        log("已写入 %s" % OUTPUT_M3U)
+        log("已写入 %s（兼容 VLC）" % OUTPUT_M3U)
 
         msg = "成功：%d 个源可用，%d 条流通过测活，输出 %d 个频道" % (
             ok_sources, len(valid), len(kept))

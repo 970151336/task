@@ -19,7 +19,8 @@ define('LOG_JSON',        FILE_DIR . '/log.json');         // 抓取结论（真
 define('BING_IMAGE_JSON', FILE_DIR . '/bing_image.json');  // 必应每日一图
 define('BING_LOG_JSON',   FILE_DIR . '/bing_log.json');    // 必应采集结论
 define('AGENT_JSON',      FILE_DIR . '/agent.json');       // 第三方提交日志
-define('IPTV_M3U',        FILE_DIR . '/iptv.m3u');         // IPTV 过滤后播放列表
+define('IPTV_M3U',        FILE_DIR . '/iptv.m3u');         // IPTV 播放列表（兼容 VLC）
+define('IPTV_JSON',       FILE_DIR . '/iptv.json');        // IPTV 分类数据（地区/类型，前端用）
 define('IPTV_LOG_JSON',   FILE_DIR . '/iptv-log.json');    // IPTV 测活结论
 
 /**

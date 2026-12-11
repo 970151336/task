@@ -9,6 +9,7 @@ on:
 
 env:
   IPTV_M3U: file/iptv.m3u
+  IPTV_JSON: file/iptv.json
   IPTV_LOG_JSON: file/iptv-log.json
   IPTV_CONCURRENCY: '200'
   IPTV_TIMEOUT: '6'
@@ -64,6 +65,19 @@ jobs:
           lines.append("| 输出频道 | %s |" % result.get("count", "-"))
           lines.append("| 耗时 | %s 秒 |" % result.get("elapsed", "-"))
           lines.append("")
+          # 分类 JSON 统计（地区组 / 类型组）
+          try:
+              with open(os.environ["IPTV_JSON"], encoding="utf-8") as f:
+                  cat = json.load(f)
+              lines.append("| 分类组数 | 地区 %s + 类型 %s = %s |" % (
+                  cat.get("region_groups", 0), cat.get("genre_groups", 0),
+                  cat.get("group_count", 0)))
+              top = sorted(cat.get("groups", []), key=lambda g: -g["count"])[:8]
+              lines.append("| 主要分组 | %s |" % "、".join(
+                  "%s%s(%d)" % (g["category"], g["name"], g["count"]) for g in top))
+              lines.append("")
+          except Exception:
+              pass
           lines.append("| 订阅源 | 状态 | 频道数 |")
           lines.append("| --- | --- | --- |")
           for s in result.get("sources", []):
@@ -85,6 +99,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # file/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件
           [ -f "$IPTV_M3U" ] && git add -f "$IPTV_M3U"
+          [ -f "$IPTV_JSON" ] && git add -f "$IPTV_JSON"
           [ -f "$IPTV_LOG_JSON" ] && git add -f "$IPTV_LOG_JSON"
           if git diff --cached --quiet; then
             echo "数据无变化，跳过提交"
@@ -97,7 +112,7 @@ jobs:
         if: success()
         continue-on-error: true
         run: |
-          for f in "$IPTV_M3U" "$IPTV_LOG_JSON"; do
+          for f in "$IPTV_M3U" "$IPTV_JSON" "$IPTV_LOG_JSON"; do
             RESULT=$(curl -s --max-time 60 \
               "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f")
             echo "$f -> $RESULT"
