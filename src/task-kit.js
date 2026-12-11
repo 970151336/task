@@ -150,7 +150,7 @@
    * @param {Object|Array|string} [data]  要 POST 的数据；对象/数组自动 JSON.stringify
    * @param {string}        [api]         转发目标地址，默认 PROJECT.fallowApi
    * @param {string}        [note]        备注，写进日志
-   * @param {Object}        [options]     onSuccess/onError 及配置覆盖
+   * @param {Object}        [options]     onSuccess / onError 回调
    * @returns {Promise<Object>}           结果对象
    *
    * @example
@@ -176,12 +176,10 @@
       inputs.note = String(note);
     }
 
-    // 复用通用 dispatch，只固定本项目的 workflowId 和 inputs 结构。
+    // 复用通用 dispatch：workflowId 固定、token/repo/ref 已在 create(PROJECT) 时注入，
+    // 这里只传 inputs 和回调，无需重复透传配置。
     return kit.dispatch(PROJECT.fallowWorkflowId, {
       inputs: inputs,
-      token: options.token,
-      repo: options.repo,
-      ref: options.ref,
       onSuccess: options.onSuccess,
       onError: options.onError,
     });
