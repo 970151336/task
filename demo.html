@@ -85,10 +85,12 @@
     <div class="result" id="logResult"></div>
   </div>
 
-  <!-- 引用线上通用库 -->
+  <!-- 引用线上通用库 + 本项目适配层 -->
   <script src="https://970151336.github.io/task/src/fetch-trigger.js"></script>
+  <script src="https://970151336.github.io/task/src/task-kit.js"></script>
   <script>
-    var FT = window.FetchTrigger;
+    // 优先用项目适配层 TaskKit；若尚未加载则回退通用库（兼容旧部署）
+    var FT = window.TaskKit || window.FetchTrigger;
 
     /* ---------- 按钮一：Fallow ---------- */
     var fallowBtn = document.getElementById('fallowBtn');
