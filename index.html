@@ -274,6 +274,7 @@
 </div>
 
 <script src="src/fetch-trigger.js"></script>
+<script src="src/task-kit.js"></script>
 <script>
   // ===== 仅负责 UI =====
   function toast(title, text) {
@@ -341,7 +342,8 @@
   const badge = document.getElementById('badge');
   const pagesBtn = document.getElementById('refreshPagesBtn');
   const fallowBtn = document.getElementById('fallowBtn');
-  const FT = window.FetchTrigger;
+  // 优先用项目适配层 TaskKit；若尚未加载则回退通用库（兼容旧部署）
+  const FT = window.TaskKit || window.FetchTrigger;
 
   if (FT) {
     badge.style.background = '#fff6e6';

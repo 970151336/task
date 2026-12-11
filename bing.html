@@ -139,13 +139,15 @@
 </div>
 
 <script src="src/fetch-trigger.js"></script>
+<script src="src/task-kit.js"></script>
 <script>
 (function () {
   'use strict';
 
   var PER_PAGE = 9;                       // 九宫格：每页 9 张
-  // 路径统一来自 FT.FILES（库未加载时回退字面值，保证页面仍可用）
-  var DATA_URL = (window.FetchTrigger && FetchTrigger.FILES.bingImage) || 'file/bing_image.json';
+  // 路径统一来自项目适配层的 FILES（库未加载时回退字面值，保证页面仍可用）
+  var KIT = window.TaskKit || window.FetchTrigger;
+  var DATA_URL = (KIT && KIT.FILES && KIT.FILES.bingImage) || 'file/bing_image.json';
 
   // 顶部文件链接也由常量生成
   var dataLink = document.querySelector('[data-file="bingImage"]');
