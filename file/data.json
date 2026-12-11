@@ -1,5 +1,22 @@
 [
     {
+        "fetched_at": "2026-12-11T16:13:23+08:00",
+        "url": "https://httpbin.org/get",
+        "type": "json",
+        "source": "auto",
+        "data": {
+            "args": [],
+            "headers": {
+                "Accept": "*/*",
+                "Host": "httpbin.org",
+                "User-Agent": "DemoFetcher/1.0 (GitHub Actions)"
+            },
+            "method": "GET",
+            "origin": "52.242.219.65",
+            "url": "https://httpbin.org/get"
+        }
+    },
+    {
         "fetched_at": "2026-12-10T22:19:29+08:00",
         "url": "https://httpbin.org/get",
         "type": "json",

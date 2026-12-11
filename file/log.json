@@ -1,11 +1,11 @@
 {
     "result": "FETCHED",
     "ok": true,
-    "at": "2026-12-10T22:19:29+08:00",
-    "message": "已记录 2026-12-10T22:19:29+08:00 | 类型=json | 来源=manual",
-    "source": "manual",
+    "at": "2026-12-11T16:13:23+08:00",
+    "message": "已记录 2026-12-11T16:13:23+08:00 | 类型=json | 来源=auto",
+    "source": "auto",
     "url": "https://httpbin.org/get",
     "type": "json",
-    "count": 85,
-    "fetched_at": "2026-12-10T22:19:29+08:00"
+    "count": 86,
+    "fetched_at": "2026-12-11T16:13:23+08:00"
 }
