@@ -1,0 +1,47 @@
+{
+  "result": "FETCHED",
+  "ok": true,
+  "at": "2026-12-11T09:39:05+08:00",
+  "message": "成功：7 个源可用，552 条流通过测活，输出 488 个频道",
+  "total": 2375,
+  "valid": 552,
+  "count": 488,
+  "elapsed": 35.1,
+  "sources": [
+    {
+      "name": "suxuang-ipv4",
+      "ok": true,
+      "channels": 1212
+    },
+    {
+      "name": "suxuang-ipv6",
+      "ok": true,
+      "channels": 853
+    },
+    {
+      "name": "fanmingming-ipv6",
+      "ok": true,
+      "channels": 82
+    },
+    {
+      "name": "fanmingming-ipv4",
+      "ok": true,
+      "channels": 189
+    },
+    {
+      "name": "vbskycn-ipv4",
+      "ok": true,
+      "channels": 335
+    },
+    {
+      "name": "vbskycn-ipv6",
+      "ok": true,
+      "channels": 1
+    },
+    {
+      "name": "YanG-1989",
+      "ok": true,
+      "channels": 123
+    }
+  ]
+}
