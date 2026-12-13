@@ -91,6 +91,12 @@
   .noapp h3 { margin-bottom: 8px; }
   .noapp p { color: #4b5563; margin: 4px 0; font-size: 14px; }
   .err { text-align: center; color: #ef4444; padding: 16px; background: #fef2f2; border-radius: 8px; }
+  /* 应用图标 + 名称头部 */
+  .app-head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .app-icon { width: 80px; height: 80px; border-radius: 18px; flex: 0 0 auto; object-fit: cover; background: #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .app-head-info { min-width: 0; }
+  .app-name { font-size: 22px; font-weight: 700; color: #1f2937; line-height: 1.3; word-break: break-word; }
+  .app-seller { font-size: 14px; color: #6b7280; margin-top: 4px; }
 </style>
 </head>
 <body data-page-node-id="9KulZ4eaEDE4mdWa4dFgbW">
@@ -321,9 +327,21 @@ function renderNetworkError(bundleId, total, failCount) {
 
 function renderAppInfoAndTableHeader(appInfo) {
   const releaseDate = appInfo.releaseDate ? new Date(appInfo.releaseDate).toLocaleDateString() : '未知';
+  // Apple lookup 返回的图标地址：优先 512，退化到 100 / 60
+  const iconUrl = appInfo.artworkUrl512 || appInfo.artworkUrl100 || appInfo.artworkUrl60 || '';
+  const iconHtml = iconUrl
+    ? `<img class="app-icon" src="${iconUrl}" alt="应用图标" onerror="this.style.visibility='hidden'">`
+    : `<div class="app-icon"></div>`;
   $('result').innerHTML = `
     <div style="margin-bottom:24px">
       <h3>应用基本信息</h3>
+      <div class="app-head">
+        ${iconHtml}
+        <div class="app-head-info">
+          <div class="app-name">${appInfo.trackName || '未知应用'}</div>
+          <div class="app-seller">开发者：${appInfo.sellerName || '未知'}</div>
+        </div>
+      </div>
       <div class="grid">
         <div class="tile"><span class="label">应用名称：</span><span class="value">${appInfo.trackName}</span></div>
         <div class="tile"><span class="label">Bundle ID：</span><span class="value link" onclick="linkASO100('${appInfo.trackId}')">${appInfo.bundleId}</span></div>
