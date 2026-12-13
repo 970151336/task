@@ -177,10 +177,13 @@
         <div class="inputs" id="wfInputs"></div>
         <p class="hint" id="runHint">「立即执行」返回成功只代表任务已排队，不代表执行完成；实际结果以 log 日志为准。</p>
       </div>
-
+      <p class="hint" id="rawHint" style="display:none">需要下载或在外部打开？
+        <a class="link" id="rawLink" href="#" target="_blank" rel="noopener">查看原始文件</a> ·
+        <a class="link" id="proxyLink" href="#" target="_blank" rel="noopener">国内代理访问</a>
+        （gh-proxy.com 转发 raw）
+      </p>
       <div class="section-title" id="codeTitle">内容（只读）</div>
       <pre class="code" id="wfCode">加载中…</pre>
-      <p class="hint" id="rawHint" style="display:none">需要下载或在外部打开？<a class="link" id="rawLink" href="#" target="_blank" rel="noopener">查看原始文件</a></p>
     </div>
   </div>
 </div>
@@ -506,9 +509,13 @@
     var name = path.split('/').pop();
     enterDetail(name, path, false);
 
-    // 底部附一个原始文件外链（仅辅助用途，主视图仍是站内详情）
-    var rawUrl = KIT.buildUrl(path, 'pages');
-    document.getElementById('rawLink').href = rawUrl;
+    // 底部附两个外链（仅辅助用途，主视图仍是站内详情）：
+    //   rawLink   → Pages 原始地址
+    //   proxyLink → gh-proxy.com 国内代理转发 raw（raw 链接去掉 https:// 前缀直接拼上代理域名）
+    var rawUrl = KIT.buildUrl(path, 'raw');
+    document.getElementById('rawLink').href = KIT.buildUrl(path, 'pages');
+    document.getElementById('proxyLink').href =
+      'https://gh-proxy.com/' + rawUrl.replace(/^https?:\/\//, '');
     document.getElementById('rawHint').style.display = '';
 
     apiText('/contents/' + path).then(function (res) {

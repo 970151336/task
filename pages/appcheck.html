@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html data-page-node-id="0PxBoJbCpohf6psWZZHjhV" lang="zh-CN">
+<head data-page-node-id="jjxlJQ27v9WfXaMhNKSo8b">
+<script data-page-node-id="KT7ZAoV39azAyFn8URHKCp" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="hp1mZwpqH45VL0LdnW2Zfs" charset="UTF-8">
+<meta data-page-node-id="n8Ml0NHjZ1xqYatQZbpSTF" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="cfjDtrAlu8TVTu4zNBdFUx" data-pnid-children="gsxDR6l3yQf5UVsroj29l0">App Store Bundle ID 上架检测</title>
+<style data-page-node-id="SqbJgklG32vUorWBYy8xRf" data-pnid-children="wccTDNFTt7V6IaptzcWikC">
+  /* 复刻参考页面的 Tailwind 视觉，全部内联，不依赖外部 CDN */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f3f4f6;
+    min-height: 100vh;
+    padding: 16px;
+    color: #374151;
+  }
+  @media (min-width: 768px) { body { padding: 32px; } }
+  .card {
+    max-width: 672px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+    padding: 24px;
+  }
+  @media (min-width: 768px) { .card { padding: 32px; } }
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    color: #1f2937;
+    margin: 0 0 24px;
+  }
+  @media (min-width: 768px) { h1 { font-size: 30px; } }
+  .field { margin-bottom: 24px; }
+  label { display: block; color: #374151; margin-bottom: 8px; font-size: 14px; }
+  input[type=text] {
+    width: 100%;
+    padding: 8px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border .15s, box-shadow .15s;
+  }
+  input[type=text]:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.3);
+  }
+  button {
+    width: 100%;
+    background: #3b82f6;
+    color: #fff;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s;
+    margin-bottom: 24px;
+  }
+  button:hover { background: #2563eb; }
+  button:disabled { background: #9ca3af; cursor: not-allowed; }
+  .loading { text-align: center; color: #6b7280; margin-bottom: 16px; font-size: 14px; }
+  .spin { display: inline-block; animation: spin 1s linear infinite; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+  .result { margin-top: 8px; }
+  h3 { font-size: 20px; font-weight: 700; color: #1f2937; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
+  @media (min-width: 768px) { .grid { grid-template-columns: 1fr 1fr; } .span2 { grid-column: span 2; } }
+  .tile { background: #f9fafb; padding: 12px; border-radius: 8px; font-size: 14px; }
+  .label { color: #6b7280; }
+  .value { font-weight: 500; color: #111827; }
+  .link { color: #3b82f6; cursor: pointer; }
+  .link:hover { color: #2563eb; }
+  table { width: 100%; border-collapse: collapse; box-shadow: 0 1px 2px rgba(0,0,0,.05); margin-bottom: 16px; font-size: 14px; }
+  th, td { border: 1px solid #d1d5db; padding: 12px 16px; text-align: left; }
+  th { background: #eff6ff; color: #1f2937; }
+  tbody tr:hover td { background: #f9fafb; }
+  .ok { color: #16a34a; font-weight: 500; }
+  .no { color: #dc2626; font-weight: 500; }
+  .warn { color: #f97316; font-weight: 500; }
+  .na { color: #9ca3af; font-weight: 500; }
+  .foot { font-size: 12px; color: #6b7280; text-align: center; }
+  .noapp { text-align: center; padding: 24px; background: #f9fafb; border-radius: 8px; }
+  .noapp .emoji { font-size: 36px; margin-bottom: 16px; }
+  .noapp h3 { margin-bottom: 8px; }
+  .noapp p { color: #4b5563; margin: 4px 0; font-size: 14px; }
+  .err { text-align: center; color: #ef4444; padding: 16px; background: #fef2f2; border-radius: 8px; }
+</style>
+</head>
+<body data-page-node-id="9KulZ4eaEDE4mdWa4dFgbW">
+<div data-page-node-id="SbFe9F7gcOhaT1723EDINm" class="card">
+  <h1 data-page-node-id="FkWsMmYis54gh3jrVuFLtT"><!--pnid:sqiUkdobcOzRbcfDP4KrSC-->App Store 上架状态检测</h1>
+
+  <div data-page-node-id="3X0SXEbJspzMV6XF9ulbTU" class="field">
+    <label data-page-node-id="B2ZFs6hGfJnKgITTVlINiw" for="bundleId"><!--pnid:HSoJxYbTE5pyWETN3WDX6G-->请输入 Bundle ID</label>
+    <input data-page-node-id="lBBRRT2LYPE6hF9rfPSm1y" id="bundleId" placeholder="例如：com.tencent.xin（微信 Bundle ID）" type="text" value="com.tencent.xin">
+  </div>
+
+  <button data-page-node-id="ysid8MHWqfzfUzwjKahdEF" id="checkBtn"><!--pnid:HCTHEvpZlbwdiW22vlK46w-->检测上架状态</button>
+
+  <div data-page-node-id="FY5LGJ45pLI2zYaeOiVzOF" class="loading hidden" id="loading"><span data-page-node-id="3XFSPDL5bvCUNjiAMQIgvn" class="spin"><!--pnid:EjhnHX6d6cmjtnzvmnEqdZ-->⟳</span> <span data-page-node-id="0MmStmEh1o0EU4ZKCMm3Cz" id="loadingText"><!--pnid:aesS46KZChWlT4Y0m67u4V-->检测中，请稍候...</span></div>
+  <div data-page-node-id="LWhgYxWmsaHd7rrIzLqEGM" class="result hidden" id="result"></div>
+</div>
+
+<script data-page-node-id="fhvceGiCgN9wD9LM3lvlwo" data-pnid-children="aRWbrVhxOuP71yg4OJrt5m">
+// 全部 App Store 地区：热门在前，显示中文名称（遵循中国规范表述）
+const RAW = [
+  // 热门地区（排在前面）
+  ['cn','中国大陆'], ['us','美国'], ['gb','英国'], ['hk','中国香港'], ['tw','中国台湾'],
+  ['ca','加拿大'], ['jp','日本'], ['sg','新加坡'], ['mo','中国澳门'], ['kr','韩国'],
+  ['au','澳大利亚'], ['de','德国'], ['fr','法国'], ['in','印度'], ['br','巴西'],
+  // 其余地区（按代码字母序）
+  ['ad','安道尔'], ['ae','阿联酋'], ['af','阿富汗'], ['ag','安提瓜和巴布达'], ['ai','安圭拉'],
+  ['al','阿尔巴尼亚'], ['am','亚美尼亚'], ['ao','安哥拉'], ['ar','阿根廷'], ['at','奥地利'],
+  ['az','阿塞拜疆'], ['ba','波黑'], ['bb','巴巴多斯'], ['bd','孟加拉国'], ['be','比利时'],
+  ['bf','布基纳法索'], ['bg','保加利亚'], ['bh','巴林'], ['bi','布隆迪'], ['bj','贝宁'],
+  ['bm','百慕大'], ['bn','文莱'], ['bo','玻利维亚'], ['bs','巴哈马'], ['bt','不丹'],
+  ['bw','博茨瓦纳'], ['by','白俄罗斯'], ['bz','伯利兹'], ['cc','科科斯群岛'], ['cd','刚果民主共和国'],
+  ['cf','中非共和国'], ['cg','刚果共和国'], ['ch','瑞士'], ['ci','科特迪瓦'], ['ck','库克群岛'],
+  ['cl','智利'], ['cm','喀麦隆'], ['co','哥伦比亚'], ['cr','哥斯达黎加'], ['cu','古巴'],
+  ['cv','佛得角'], ['cw','库拉索'], ['cx','圣诞岛'], ['cy','塞浦路斯'], ['cz','捷克'],
+  ['dj','吉布提'], ['dk','丹麦'], ['dm','多米尼克'], ['do','多米尼加'], ['dz','阿尔及利亚'],
+  ['ec','厄瓜多尔'], ['ee','爱沙尼亚'], ['eg','埃及'], ['er','厄立特里亚'], ['es','西班牙'],
+  ['et','埃塞俄比亚'], ['fi','芬兰'], ['fj','斐济'], ['fk','福克兰群岛'], ['fm','密克罗尼西亚'],
+  ['fo','法罗群岛'], ['ga','加蓬'], ['gd','格林纳达'], ['ge','格鲁吉亚'], ['gf','法属圭亚那'],
+  ['gg','根西岛'], ['gh','加纳'], ['gi','直布罗陀'], ['gl','格陵兰'], ['gm','冈比亚'],
+  ['gn','几内亚'], ['gp','瓜德罗普'], ['gq','赤道几内亚'], ['gr','希腊'], ['gs','南乔治亚和南桑威奇群岛'],
+  ['gt','危地马拉'], ['gu','关岛'], ['gw','几内亚比绍'], ['gy','圭亚那'], ['hm','赫德岛和麦克唐纳群岛'],
+  ['hn','洪都拉斯'], ['hr','克罗地亚'], ['ht','海地'], ['hu','匈牙利'], ['id','印度尼西亚'],
+  ['ie','爱尔兰'], ['il','以色列'], ['im','马恩岛'], ['io','英属印度洋领地'], ['iq','伊拉克'],
+  ['ir','伊朗'], ['is','冰岛'], ['it','意大利'], ['je','泽西岛'], ['jm','牙买加'],
+  ['jo','约旦'], ['ke','肯尼亚'], ['kg','吉尔吉斯斯坦'], ['kh','柬埔寨'], ['ki','基里巴斯'],
+  ['km','科摩罗'], ['kn','圣基茨和尼维斯'], ['kp','朝鲜'], ['kw','科威特'], ['ky','开曼群岛'],
+  ['kz','哈萨克斯坦'], ['la','老挝'], ['lb','黎巴嫩'], ['lc','圣卢西亚'], ['li','列支敦士登'],
+  ['lk','斯里兰卡'], ['lr','利比里亚'], ['ls','莱索托'], ['lt','立陶宛'], ['lu','卢森堡'],
+  ['lv','拉脱维亚'], ['ly','利比亚'], ['ma','摩洛哥'], ['mc','摩纳哥'], ['md','摩尔多瓦'],
+  ['me','黑山'], ['mf','法属圣马丁'], ['mg','马达加斯加'], ['mh','马绍尔群岛'], ['mk','北马其顿'],
+  ['ml','马里'], ['mm','缅甸'], ['mn','蒙古'], ['mp','北马里亚纳群岛'], ['mq','马提尼克'],
+  ['mr','毛里塔尼亚'], ['ms','蒙塞拉特'], ['mt','马耳他'], ['mu','毛里求斯'], ['mv','马尔代夫'],
+  ['mw','马拉维'], ['mx','墨西哥'], ['my','马来西亚'], ['mz','莫桑比克'], ['na','纳米比亚'],
+  ['nc','新喀里多尼亚'], ['ne','尼日尔'], ['nf','诺福克岛'], ['ng','尼日利亚'], ['ni','尼加拉瓜'],
+  ['nl','荷兰'], ['no','挪威'], ['np','尼泊尔'], ['nr','瑙鲁'], ['nu','纽埃'],
+  ['nz','新西兰'], ['om','阿曼'], ['pa','巴拿马'], ['pe','秘鲁'], ['pf','法属波利尼西亚'],
+  ['pg','巴布亚新几内亚'], ['ph','菲律宾'], ['pk','巴基斯坦'], ['pl','波兰'], ['pm','圣皮埃尔和密克隆'],
+  ['pn','皮特凯恩群岛'], ['pr','波多黎各'], ['ps','巴勒斯坦'], ['pt','葡萄牙'], ['pw','帕劳'],
+  ['py','巴拉圭'], ['qa','卡塔尔'], ['re','留尼汪'], ['ro','罗马尼亚'], ['rs','塞尔维亚'],
+  ['ru','俄罗斯'], ['rw','卢旺达'], ['sa','沙特阿拉伯'], ['sb','所罗门群岛'], ['sc','塞舌尔'],
+  ['sd','苏丹'], ['se','瑞典'], ['sh','圣赫勒拿'], ['si','斯洛文尼亚'], ['sj','斯瓦尔巴和扬马延'],
+  ['sk','斯洛伐克'], ['sl','塞拉利昂'], ['sm','圣马力诺'], ['sn','塞内加尔'], ['so','索马里'],
+  ['sr','苏里南'], ['ss','南苏丹'], ['st','圣多美和普林西比'], ['sv','萨尔瓦多'], ['sx','荷属圣马丁'],
+  ['sy','叙利亚'], ['sz','斯威士兰'], ['tc','特克斯和凯科斯群岛'], ['td','乍得'], ['tf','法属南部领地'],
+  ['tg','多哥'], ['th','泰国'], ['tj','塔吉克斯坦'], ['tk','托克劳'], ['tl','东帝汶'],
+  ['tm','土库曼斯坦'], ['tn','突尼斯'], ['to','汤加'], ['tr','土耳其'], ['tt','特立尼达和多巴哥'],
+  ['tv','图瓦卢'], ['tz','坦桑尼亚'], ['ua','乌克兰'], ['ug','乌干达'], ['um','美国本土外小岛屿'],
+  ['uy','乌拉圭'], ['uz','乌兹别克斯坦'], ['va','梵蒂冈'], ['vc','圣文森特和格林纳丁斯'], ['ve','委内瑞拉'],
+  ['vg','英属维尔京群岛'], ['vi','美属维尔京群岛'], ['vn','越南'], ['vu','瓦努阿图'], ['wf','瓦利斯和富图纳'],
+  ['ws','萨摩亚'], ['ye','也门'], ['yt','马约特'], ['za','南非'], ['zm','赞比亚'], ['zw','津巴布韦']
+];
+const countries = RAW.map(([code, name]) => ({ code, name }));
+
+const $ = (id) => document.getElementById(id);
+
+// 用 JSONP（动态 script）调用苹果接口：不受 file:// 与预览环境的 CORS 限制
+// 回调执行 = 接口正常返回（supported:true, app 可能为 null 表示未上架）
+// onerror / 超时 = 该地区不支持或网络异常（supported:null）
+let cbSeq = 0;
+function jsonp(params, timeout = 12000) {
+  return new Promise((resolve) => {
+    const name = '__itunes_cb_' + (++cbSeq) + '_' + Date.now();
+    const script = document.createElement('script');
+    let settled = false;
+    const finish = (supported, app, reason) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { delete window[name]; } catch (e) { window[name] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+      resolve({ supported, app, reason });
+    };
+    const timer = setTimeout(() => finish(null, null, 'timeout'), timeout);
+    window[name] = (data) => {
+      const app = data && data.resultCount > 0 ? data.results[0] : null;
+      finish(true, app, 'ok');
+    };
+    script.onerror = () => finish(null, null, 'error');
+    const qs = new URLSearchParams(params);
+    qs.set('callback', name);
+    qs.set('_', Date.now());
+    script.src = 'https://itunes.apple.com/lookup?' + qs.toString();
+    document.head.appendChild(script);
+  });
+}
+
+async function fetchRegion(params, timeout = 12000) {
+  return jsonp(params, timeout);
+}
+
+// 带并发限制与进度回调的 map，结果按输入顺序排列
+async function mapLimit(items, limit, worker, onProgress) {
+  const out = new Array(items.length);
+  let cursor = 0, finished = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (cursor < items.length) {
+        const i = cursor++;
+        out[i] = await worker(items[i]);
+        if (onProgress) onProgress(++finished);
+      }
+    })
+  );
+  return out;
+}
+
+$('checkBtn').addEventListener('click', async () => {
+  const bundleId = $('bundleId').value.trim();
+  if (!bundleId) {
+    alert('请输入有效的 Bundle ID（如 com.company.appname）');
+    return;
+  }
+
+  const btn = $('checkBtn');
+  btn.disabled = true;
+  $('loading').classList.remove('hidden');
+  $('result').classList.add('hidden');
+  $('result').innerHTML = '';
+
+  const total = countries.length;
+  const target = bundleId.toLowerCase();
+
+  try {
+    // 第一步：按 Bundle ID 遍历地区找应用基本信息（热门在前，找到即停）
+    $('loadingText').textContent = '第一步：查找应用信息...';
+    let appInfo = null;
+    let cursor = 0, done1 = 0, okCount = 0, failCount = 0;
+    await Promise.all(
+      Array.from({ length: 15 }, async () => {
+        while (cursor < total && !appInfo) {
+          const c = countries[cursor++];
+          const r = await fetchRegion({ bundleId, country: c.code });
+          if (r.supported === true) okCount++; else failCount++;
+          if (r.app && String(r.app.bundleId || '').toLowerCase() === target) {
+            appInfo = r.app;
+          }
+          $('loadingText').textContent = '第一步：查找应用信息... (' + (++done1) + '/' + total + ')';
+        }
+      })
+    );
+
+    if (!appInfo) {
+      // 若所有请求都失败，说明是网络/环境问题，而非应用不存在
+      if (okCount === 0) {
+        renderNetworkError(bundleId, total, failCount);
+      } else {
+        renderNoAppResult(bundleId);
+      }
+      return;
+    }
+
+    const appId = appInfo.trackId;
+    renderAppInfoAndTableHeader(appInfo);
+
+    // 第二步：用 App ID 反查全部地区（确定所有上架区）
+    $('loadingText').textContent = '第二步：检测全部地区上架状态...';
+    const results = await mapLimit(countries, 20, async (c) => {
+      const r = await fetchRegion({ id: appId, country: c.code });
+      return r;
+    }, (done) => {
+      $('loadingText').textContent = '第二步：检测全部地区上架状态... (' + done + '/' + total + ')';
+    });
+
+    // 按顺序渲染每一行
+    let availableCount = 0, supportedCount = 0;
+    results.forEach((r, i) => {
+      const c = countries[i];
+      if (r.supported === true) supportedCount++;
+      if (r.supported === true && r.app) availableCount++;
+      appendRegionResult(c.name, r);
+    });
+    updateSummary(availableCount, supportedCount, total);
+  } catch (error) {
+    $('result').innerHTML = `<div class="err">检测失败：${error.message}</div>`;
+    $('result').classList.remove('hidden');
+  } finally {
+    $('loading').classList.add('hidden');
+    btn.disabled = false;
+  }
+});
+
+function renderNoAppResult(bundleId) {
+  $('result').innerHTML = `
+    <div class="noapp">
+      <div class="emoji">❌</div>
+      <h3>未查询到该应用</h3>
+      <p>Bundle ID：${bundleId}</p>
+      <p>接口已正常响应，但该应用未在任何地区的 App Store 上架，或 Bundle ID 不存在</p>
+    </div>`;
+  $('result').classList.remove('hidden');
+}
+
+function renderNetworkError(bundleId, total, failCount) {
+  $('result').innerHTML = `
+    <div class="noapp">
+      <div class="emoji">⚠️</div>
+      <h3>无法连接苹果接口</h3>
+      <p>Bundle ID：${bundleId}</p>
+      <p>已尝试 ${total} 个地区，其中 ${failCount} 个请求失败（超时或被拦截）。</p>
+      <p style="margin-top:12px;color:#9ca3af;line-height:1.7">
+        这不代表应用不存在，而是当前网络环境无法访问 <b>itunes.apple.com</b>。<br>
+        常见于：中国大陆网络访问不稳定、App 内置浏览器/WebView 拦截外部请求、离线环境。<br>
+        可尝试：换用系统 Safari 打开、切换网络、或改用能访问外网的代理环境。
+      </p>
+    </div>`;
+  $('result').classList.remove('hidden');
+}
+
+function renderAppInfoAndTableHeader(appInfo) {
+  const releaseDate = appInfo.releaseDate ? new Date(appInfo.releaseDate).toLocaleDateString() : '未知';
+  $('result').innerHTML = `
+    <div style="margin-bottom:24px">
+      <h3>应用基本信息</h3>
+      <div class="grid">
+        <div class="tile"><span class="label">应用名称：</span><span class="value">${appInfo.trackName}</span></div>
+        <div class="tile"><span class="label">Bundle ID：</span><span class="value link" onclick="linkASO100('${appInfo.trackId}')">${appInfo.bundleId}</span></div>
+        <div class="tile"><span class="label">应用 ID：</span><span class="value link" onclick="linkAppStore('${appInfo.trackId}')">${appInfo.trackId}</span></div>
+        <div class="tile"><span class="label">开发者：</span><span class="value">${appInfo.sellerName}</span></div>
+        <div class="tile"><span class="label">当前版本：</span><span class="value">${appInfo.version || '未知'}</span></div>
+        <div class="tile"><span class="label">上架时间：</span><span class="value">${releaseDate}</span></div>
+        <div id="summary" class="tile span2"><span class="label">上架地区数量：</span><span class="value">检测中...</span></div>
+      </div>
+    </div>
+
+    <h3>各地区上架状态</h3>
+    <table>
+      <thead>
+        <tr><th>国家/地区</th><th>上架状态</th></tr>
+      </thead>
+      <tbody id="resultsTableBody"></tbody>
+    </table>
+    <div class="foot">检测结果基于 Apple 官方 lookup 接口，数据实时准确</div>`;
+  $('result').classList.remove('hidden');
+}
+
+function linkASO100(appId) {
+  window.open('https://www.qimai.cn/app/rank/appid/' + appId, '_blank');
+}
+function linkAppStore(appId) {
+  window.open('https://apps.apple.com/app/id' + appId, '_blank');
+}
+
+function appendRegionResult(name, r) {
+  const row = document.createElement('tr');
+  let text, cls;
+  if (r.supported === false) { text = '— 不支持'; cls = 'na'; }
+  else if (r.supported === null) { text = '⚠️ 检测超时'; cls = 'warn'; }
+  else if (r.app) { text = '✅ 已上架'; cls = 'ok'; }
+  else { text = '❌ 未上架'; cls = 'no'; }
+  row.innerHTML = `<td>${name}</td><td class="${cls}">${text}</td>`;
+  $('resultsTableBody').appendChild(row);
+}
+
+function updateSummary(availableCount, supportedCount, totalCount) {
+  $('summary').innerHTML = `<span class="label">上架地区数量：</span><span class="value">${availableCount} / ${supportedCount}（共检测 ${totalCount} 个地区）</span>`;
+}
+
+// 通过 URL 参数自动填充 Bundle ID 并开始检测
+// 用法：appcheck-ui.html?bid=com.videodaquan.today1
+// 兼容 hash 形式：appcheck-ui.html#bid=com.videodaquan.today1
+(function initFromUrl() {
+  let bid = '';
+  try {
+    bid = new URLSearchParams(window.location.search).get('bid') || '';
+    if (!bid) {
+      const hash = window.location.hash.replace(/^#\/?\??/, '');
+      bid = new URLSearchParams(hash).get('bid') || '';
+    }
+  } catch (e) { /* 兼容老旧浏览器 */ }
+  bid = bid.trim();
+  if (bid) {
+    $('bundleId').value = bid;
+    $('checkBtn').click(); // 自动开始检测
+  }
+})();
+</script>
+</body>
+</html>
