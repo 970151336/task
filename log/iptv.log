@@ -1,12 +1,12 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-13T14:59:59+08:00",
-  "message": "成功：7 个源可用，429 条流通过测活，输出 405 个频道",
-  "total": 2367,
-  "valid": 429,
-  "count": 405,
-  "elapsed": 34.3,
+  "at": "2026-12-14T15:08:21+08:00",
+  "message": "成功：7 个源可用，425 条流通过测活，输出 400 个频道",
+  "total": 2373,
+  "valid": 425,
+  "count": 400,
+  "elapsed": 35.6,
   "sources": [
     {
       "name": "suxuang-ipv4",
@@ -31,7 +31,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 336
+      "channels": 335
     },
     {
       "name": "vbskycn-ipv6",
@@ -45,27 +45,26 @@
     }
   ],
   "kind_stats": {
-    "http_403": 386,
-    "hls": 278,
+    "http_403": 387,
+    "hls": 265,
     "http_302": 20,
-    "http_404": 129,
-    "err_TimeoutError": 494,
-    "err_ClientConnectorDNSError": 240,
-    "err_ClientConnectorError": 384,
-    "hls_dead": 57,
-    "text": 43,
+    "http_404": 133,
+    "err_ClientConnectorError": 299,
+    "err_TimeoutError": 578,
+    "err_ClientConnectorDNSError": 234,
+    "hls_dead": 84,
+    "text": 29,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
-    "http_423": 1,
     "http_418": 9,
-    "html": 23,
+    "html": 22,
     "http_502": 23,
     "http_400": 3,
     "unknown": 1,
     "http_523": 4,
-    "empty": 2,
+    "empty": 3,
     "http_409": 1,
-    "video": 151,
+    "video": 160,
     "http_304": 1,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
