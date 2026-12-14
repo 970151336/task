@@ -1,0 +1,70 @@
+[
+    {
+        "fetched_at": "2026-12-14T08:11:10+08:00",
+        "url": "https://httpbin.org/get",
+        "type": "json",
+        "source": "auto",
+        "data": {
+            "args": [],
+            "headers": {
+                "Accept": "*/*",
+                "Host": "httpbin.org",
+                "User-Agent": "DemoFetcher/1.0 (GitHub Actions)"
+            },
+            "method": "GET",
+            "origin": "135.232.118.58",
+            "url": "https://httpbin.org/get"
+        }
+    },
+    {
+        "fetched_at": "2026-12-13T08:35:35+08:00",
+        "url": "https://httpbin.org/get",
+        "type": "json",
+        "source": "auto",
+        "data": {
+            "args": [],
+            "headers": {
+                "Accept": "*/*",
+                "Host": "httpbin.org",
+                "User-Agent": "DemoFetcher/1.0 (GitHub Actions)"
+            },
+            "method": "GET",
+            "origin": "57.151.128.212",
+            "url": "https://httpbin.org/get"
+        }
+    },
+    {
+        "fetched_at": "2026-12-12T16:26:41+08:00",
+        "url": "https://httpbin.org/get",
+        "type": "json",
+        "source": "auto",
+        "data": {
+            "args": [],
+            "headers": {
+                "Accept": "*/*",
+                "Host": "httpbin.org",
+                "User-Agent": "DemoFetcher/1.0 (GitHub Actions)"
+            },
+            "method": "GET",
+            "origin": "3.42.157.113",
+            "url": "https://httpbin.org/get"
+        }
+    },
+    {
+        "fetched_at": "2026-12-11T18:36:27+08:00",
+        "url": "https://httpbin.org/get",
+        "type": "json",
+        "source": "manual",
+        "data": {
+            "args": [],
+            "headers": {
+                "Accept": "*/*",
+                "Host": "httpbin.org",
+                "User-Agent": "DemoFetcher/1.0 (GitHub Actions)"
+            },
+            "method": "GET",
+            "origin": "3.42.157.25",
+            "url": "https://httpbin.org/get"
+        }
+    }
+]
