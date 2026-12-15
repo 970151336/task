@@ -49,6 +49,29 @@
     border-color: #3b82f6;
     box-shadow: 0 0 0 3px rgba(59,130,246,.3);
   }
+  /* iOS 风格清除按钮：聚焦且有内容时显示 */
+  .input-wrap { position: relative; }
+  .input-wrap input[type=text] { padding-right: 40px; }
+  .clear-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    color: #fff;
+    font-size: 13px;
+    line-height: 19px;
+    text-align: center;
+    cursor: pointer;
+    display: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .input-wrap input:focus:not(:placeholder-shown) ~ .clear-btn { display: block; }
+  .clear-btn:hover { background: #94a3b8; }
   button {
     width: 100%;
     background: #3b82f6;
@@ -105,7 +128,10 @@
 
   <div data-page-node-id="3X0SXEbJspzMV6XF9ulbTU" class="field">
     <label data-page-node-id="B2ZFs6hGfJnKgITTVlINiw" for="bundleId"><!--pnid:HSoJxYbTE5pyWETN3WDX6G-->请输入 Bundle ID</label>
-    <input data-page-node-id="lBBRRT2LYPE6hF9rfPSm1y" id="bundleId" placeholder="例如：com.tencent.xin（微信 Bundle ID）" type="text" value="com.tencent.xin">
+    <div class="input-wrap">
+      <input data-page-node-id="lBBRRT2LYPE6hF9rfPSm1y" id="bundleId" placeholder="例如：com.tencent.xin（微信 Bundle ID）" type="text" value="com.tencent.xin">
+      <span class="clear-btn" id="clearBtn" title="清空" role="button" aria-label="清空输入">×</span>
+    </div>
   </div>
 
   <button data-page-node-id="ysid8MHWqfzfUzwjKahdEF" id="checkBtn"><!--pnid:HCTHEvpZlbwdiW22vlK46w-->检测上架状态</button>
@@ -171,6 +197,20 @@ const RAW = [
 const countries = RAW.map(([code, name]) => ({ code, name }));
 
 const $ = (id) => document.getElementById(id);
+
+// iOS 风格清除按钮：点击清空，并保持输入框聚焦（按钮才不会消失）
+(function initClearBtn() {
+  const input = $('bundleId');
+  const clear = $('clearBtn');
+  if (!input || !clear) return;
+  const doClear = (e) => {
+    e.preventDefault(); // 防止点击时输入框失焦
+    input.value = '';
+    input.focus();
+  };
+  clear.addEventListener('mousedown', doClear);
+  clear.addEventListener('touchstart', doClear, { passive: false });
+})();
 
 // 用 JSONP（动态 script）调用苹果接口：不受 file:// 与预览环境的 CORS 限制
 // 回调执行 = 接口正常返回（supported:true, app 可能为 null 表示未上架）
