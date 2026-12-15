@@ -53,6 +53,7 @@ LOG_JSON = os.environ.get("IPTV_LOG_JSON", "log/iptv.log")
 # 订阅的日更源：优先选 30 天内仍在提交的仓库（提交停更的源不收）
 # 每个源带名字，写进结论文件方便看哪个源挂了
 DEFAULT_SOURCES = [
+    ("YueChan-ipv4", "https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u"),
     ("suxuang-ipv4", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
     ("suxuang-ipv6", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv6.m3u"),
     ("fanmingming-ipv6", "https://live.fanmingming.com/tv/m3u/ipv6.m3u"),
