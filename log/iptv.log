@@ -1,13 +1,18 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-13T14:59:59+08:00",
-  "message": "成功：7 个源可用，429 条流通过测活，输出 405 个频道",
-  "total": 2367,
-  "valid": 429,
-  "count": 405,
-  "elapsed": 34.3,
+  "at": "2026-12-15T21:25:37+08:00",
+  "message": "成功：8 个源可用，495 条流通过测活，输出 467 个频道",
+  "total": 2445,
+  "valid": 495,
+  "count": 467,
+  "elapsed": 43.2,
   "sources": [
+    {
+      "name": "YueChan-ipv4",
+      "ok": true,
+      "channels": 90
+    },
     {
       "name": "suxuang-ipv4",
       "ok": true,
@@ -31,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 336
+      "channels": 325
     },
     {
       "name": "vbskycn-ipv6",
@@ -45,32 +50,50 @@
     }
   ],
   "kind_stats": {
-    "http_403": 386,
-    "hls": 278,
+    "http_404": 133,
+    "hls_dead": 62,
+    "text": 30,
+    "hls": 334,
+    "err_ClientConnectorDNSError": 235,
+    "http_401": 1,
+    "err_TimeoutError": 599,
+    "http_403": 387,
     "http_302": 20,
-    "http_404": 129,
-    "err_TimeoutError": 494,
-    "err_ClientConnectorDNSError": 240,
-    "err_ClientConnectorError": 384,
-    "hls_dead": 57,
-    "text": 43,
+    "err_ClientConnectorError": 299,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
-    "http_423": 1,
     "http_418": 9,
-    "html": 23,
+    "html": 22,
     "http_502": 23,
     "http_400": 3,
     "unknown": 1,
-    "http_523": 4,
+    "http_523": 5,
     "empty": 2,
     "http_409": 1,
-    "video": 151,
+    "video": 161,
     "http_304": 1,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
   },
   "rejected": [
+    {
+      "name": "TVBPlus",
+      "url": "https://cdn3.indevs.in/stream/tvb/tvbp/",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "星影台",
+      "url": "http://173.208.234.146/live/nowxy.m3u8",
+      "kind": "text",
+      "note": "纯文本非播放列表"
+    },
+    {
+      "name": "Tennis Channel",
+      "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8?ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdprconsent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.usprivacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.coppa=0&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
     {
       "name": "熊猫直播",
       "url": "https://gcwbndali.v.myalicdn.com/gcwbnd/ipanda1000_2/index.m3u8",
@@ -228,26 +251,8 @@
       "note": "HLS分片不可播"
     },
     {
-      "name": "TVB星河",
-      "url": "http://r.jdshipin.com/Voac4",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
       "name": "华丽翡翠台",
       "url": "http://r.jdshipin.com/thuYX",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "ViuTV",
-      "url": "http://r.jdshipin.com/vSJvl",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "ViuTV",
-      "url": "http://r.jdshipin.com/TcKr2",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     }
