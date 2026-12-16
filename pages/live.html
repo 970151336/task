@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>直播流播放器 · 全格式 Demo</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1a2233;
+    --muted: #6b7688;
+    --border: #e3e8ef;
+    --accent: #3b6ef5;
+    --accent-hover: #2d5bdb;
+    --accent-soft: #eef3ff;
+    --ok: #1a8a5a;
+    --ok-soft: #e8f6ef;
+    --warn: #b26a00;
+    --warn-soft: #fff6e6;
+    --fail: #c0392b;
+    --fail-soft: #fdecea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 24px 14px 60px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 22px; }
+  h1 { font-size: 24px; font-weight: 600; letter-spacing: -.4px; }
+  header p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(20,30,60,.04);
+  }
+  /* 播放器 */
+  .screen {
+    position: relative;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+  }
+  .screen video { width: 100%; height: 100%; display: block; background: #000; object-fit: contain; }
+  .screen-msg {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #cbd5e1; font-size: 14px; text-align: center;
+    padding: 20px; pointer-events: none;
+  }
+  .screen-msg.hide { display: none; }
+  .status {
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    margin-top: 12px; font-size: 12px; color: var(--muted);
+  }
+  .status b { color: var(--text); font-weight: 600; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); margin-right: 5px; }
+  .dot.playing { background: var(--ok); }
+  .dot.error { background: var(--fail); }
+  .dot.loading { background: var(--warn); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .controls { display: flex; gap: 8px; margin-top: 14px; }
+  .controls input[type="text"] {
+    flex: 1; min-width: 0;
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 11px 13px; font-size: 14px; outline: none;
+  }
+  .controls input[type="text"]:focus { border-color: var(--accent); }
+  .controls select {
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 8px; font-size: 13px; background: #fff; color: var(--text);
+  }
+  button.primary {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 9px; padding: 11px 20px;
+    font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:disabled { opacity: .65; cursor: wait; }
+  button.ghost {
+    background: var(--accent-soft); color: var(--accent); border: none;
+    border-radius: 9px; padding: 11px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  button.ghost:hover { background: #dfe9ff; }
+  .notice {
+    display: none; margin-top: 12px; padding: 10px 13px;
+    font-size: 13px; border-radius: 9px; line-height: 1.55;
+  }
+  .notice.show { display: block; }
+  .notice.warn { background: var(--warn-soft); color: var(--warn); }
+  .notice.fail { background: var(--fail-soft); color: var(--fail); }
+  .notice.ok { background: var(--ok-soft); color: var(--ok); }
+  h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .card-desc { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  /* 频道列表 */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .toolbar input {
+    flex: 1; min-width: 160px;
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 12px; font-size: 13px; outline: none;
+  }
+  .toolbar input:focus { border-color: var(--accent); }
+  .toolbar select { border: 1px solid var(--border); border-radius: 9px; padding: 9px; font-size: 13px; background: #fff; }
+  .ch-groups { max-height: 420px; overflow-y: auto; }
+  .g-title {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    padding: 10px 0 6px; position: sticky; top: 0; background: var(--card); z-index: 1;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; }
+  .ch {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px; cursor: pointer; background: #fff; text-align: left;
+    transition: border-color .15s, background .15s; min-width: 0;
+  }
+  .ch:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .ch.active { border-color: var(--accent); background: var(--accent-soft); }
+  .ch img { width: 28px; height: 28px; border-radius: 6px; object-fit: contain; background: #f1f5f9; flex: 0 0 auto; }
+  .ch .ch-txt { min-width: 0; }
+  .ch .ch-name { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ch .ch-meta { font-size: 11px; color: var(--muted); }
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 24px 0; }
+  /* 格式支持表 */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  tr:last-child td { border-bottom: none; }
+  code { background: var(--code-bg, #f1f5f9); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .yes { color: var(--ok); font-weight: 600; }
+  .no { color: var(--fail); font-weight: 600; }
+  .tip { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.7; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>直播流播放器</h1>
+    <p>H5 全格式 Demo · 自动识别 HLS / FLV / DASH / 原生视频，无后缀时按顺序自动探测</p>
+  </header>
+
+  <!-- 播放器 -->
+  <div class="card">
+    <div class="screen">
+      <video id="video" controls playsinline webkit-playsinline preload="metadata"></video>
+      <div class="screen-msg" id="screenMsg">输入直播流地址，或从下方频道列表选择</div>
+    </div>
+    <div class="status">
+      <span><span class="dot" id="stateDot"></span>状态：<b id="stState">待播放</b></span>
+      <span>格式：<b id="stFormat">—</b></span>
+      <span>引擎：<b id="stEngine">—</b></span>
+      <span id="stExtraWrap" style="display:none">延迟：<b id="stExtra">—</b></span>
+    </div>
+    <div class="controls">
+      <input type="text" id="streamUrl" placeholder="粘贴直播流地址，如 https://.../live.m3u8" autocomplete="off">
+      <select id="engineMode" title="引擎选择">
+        <option value="auto">自动识别</option>
+        <option value="hls">强制 HLS</option>
+        <option value="flv">强制 FLV</option>
+        <option value="dash">强制 DASH</option>
+        <option value="native">原生 video</option>
+      </select>
+      <button class="primary" id="playBtn">播放</button>
+      <button class="ghost" id="stopBtn">停止</button>
+    </div>
+    <div class="notice" id="notice"></div>
+    <div class="tip">
+      快捷测试：<a href="javascript:void(0)" class="try-stream" data-url="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">HLS 测试流</a> ·
+      <a href="javascript:void(0)" class="try-stream" data-url="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4">MP4 测试流</a>
+    </div>
+  </div>
+
+  <!-- 频道列表 -->
+  <div class="card">
+    <h2>IPTV 频道列表</h2>
+    <p class="card-desc">读取 data/iptv.m3u（项目每日采集结果），点击频道即可播放</p>
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="搜索频道名称或分组…" autocomplete="off">
+      <select id="groupFilter"><option value="">全部分组</option></select>
+    </div>
+    <div class="ch-groups" id="chGroups"><div class="empty">频道列表加载中…</div></div>
+  </div>
+
+  <!-- 格式支持说明 -->
+  <div class="card">
+    <h2>格式支持</h2>
+    <p class="card-desc">根据 URL 自动识别，也可在上方手动指定引擎</p>
+    <table>
+      <thead><tr><th>格式</th><th>播放引擎</th><th>浏览器支持</th></tr></thead>
+      <tbody>
+        <tr><td>HLS <code>.m3u8</code></td><td>Safari 原生 / hls.js</td><td class="yes">支持</td></tr>
+        <tr><td>HTTP-FLV <code>.flv</code></td><td>flv.js</td><td class="yes">支持</td></tr>
+        <tr><td>WebSocket-FLV <code>ws://</code></td><td>flv.js</td><td class="yes">支持</td></tr>
+        <tr><td>DASH <code>.mpd</code></td><td>dash.js</td><td class="yes">支持</td></tr>
+        <tr><td>MP4 / WebM 渐进式</td><td>浏览器原生 video</td><td class="yes">支持</td></tr>
+        <tr><td>RTMP <code>rtmp://</code></td><td>需转 HTTP-FLV / HLS</td><td class="no">不支持</td></tr>
+        <tr><td>RTSP <code>rtsp://</code></td><td>需服务端转码</td><td class="no">不支持</td></tr>
+      </tbody>
+    </table>
+    <div class="tip">
+      · 播放库按需从 CDN 加载（hls.js / flv.js / dash.js，带备用源），只在用到时才请求。<br>
+      · <b>无后缀自动探测</b>：地址看不出格式时，依次尝试 <code>HLS(m3u8) → FLV → 原生(MP4/WebM) → DASH</code>，每种等待约 6 秒，成功即停；全部失败才报错。也可在上方手动选引擎跳过探测。<br>
+      · <b>混合内容限制</b>：本页是 HTTPS 时，浏览器会拦截 HTTP 直播流。请换 HTTPS 源，或把本页放到本地 HTTP 环境（<code>python3 -m http.server</code>）测试。<br>
+      · 部分源有防盗链 / Referer 校验，浏览器直接播放可能 403，属源站限制，与播放器无关。
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var video = $('video');
+
+  /* ============ CDN 配置（多源 fallback，按需加载） ============ */
+  var CDN = {
+    hls: [
+      'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js',
+      'https://unpkg.com/hls.js@1.5.17/dist/hls.min.js',
+    ],
+    flv: [
+      'https://cdn.jsdelivr.net/npm/flv.js@1.6.2/dist/flv.min.js',
+      'https://unpkg.com/flv.js@1.6.2/dist/flv.min.js',
+    ],
+    dash: [
+      'https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js',
+      'https://unpkg.com/dashjs@4.7.4/dist/dash.all.min.js',
+    ],
+  };
+  var loaded = {};
+  function loadScript(urls) {
+    if (loaded[urls]) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var i = 0;
+      function next() {
+        if (i >= urls.length) return reject(new Error('所有 CDN 均加载失败'));
+        var s = document.createElement('script');
+        s.src = urls[i++];
+        s.onload = function () { loaded[urls] = true; resolve(); };
+        s.onerror = function () { s.remove(); next(); };
+        document.head.appendChild(s);
+      }
+      next();
+    });
+  }
+
+  /* ============ 工具 ============ */
+  function setState(state, text) {
+    $('stState').textContent = text;
+    $('stateDot').className = 'dot ' + state;
+  }
+  function notice(msg, kind) {
+    var el = $('notice');
+    el.textContent = msg || '';
+    el.className = msg ? 'notice show ' + (kind || 'warn') : 'notice';
+  }
+  function setScreenMsg(msg) {
+    $('screenMsg').textContent = msg || '';
+    $('screenMsg').className = msg ? 'screen-msg' : 'screen-msg hide';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ============ 格式识别 ============ */
+  function detectFormat(raw) {
+    var url = String(raw || '').trim();
+    var u = url.toLowerCase();
+    var path = u.split(/[?#]/)[0];
+    if (u.indexOf('rtmp://') === 0) return { key: 'rtmp', label: 'RTMP', engine: '不支持' };
+    if (u.indexOf('rtsp://') === 0) return { key: 'rtsp', label: 'RTSP', engine: '不支持' };
+    if (u.indexOf('ws://') === 0 || u.indexOf('wss://') === 0) return { key: 'flv', label: 'WS-FLV', engine: 'flv.js' };
+    if (/\.m3u8$/.test(path) || /mpegurl/.test(path)) return { key: 'hls', label: 'HLS (m3u8)', engine: '原生 / hls.js' };
+    if (/\.mpd$/.test(path)) return { key: 'dash', label: 'DASH (mpd)', engine: 'dash.js' };
+    if (/\.flv$/.test(path) || /http-flv/.test(path)) return { key: 'flv', label: 'HTTP-FLV', engine: 'flv.js' };
+    if (/\.mp4$/.test(path)) return { key: 'native', label: 'MP4', engine: '原生 video' };
+    if (/\.webm$/.test(path)) return { key: 'native', label: 'WebM', engine: '原生 video' };
+    if (/\.m3u$/.test(path)) return { key: 'm3u', label: 'M3U 列表', engine: '需选具体频道' };
+    return { key: 'unknown', label: '未知', engine: '按顺序探测' };
+  }
+
+  /* 无后缀时的探测顺序：HLS(m3u8) → FLV → 原生(MP4/WebM) → DASH */
+  var PROBE_ORDER = [
+    { key: 'hls',    label: 'HLS (m3u8)', engine: '原生 / hls.js' },
+    { key: 'flv',    label: 'HTTP-FLV',   engine: 'flv.js' },
+    { key: 'native', label: '原生视频',    engine: '原生 video (MP4/WebM)' },
+    { key: 'dash',   label: 'DASH (mpd)', engine: 'dash.js' },
+  ];
+  var FORCE_ENGINE = {
+    hls:    { key: 'hls',    label: 'HLS (m3u8)', engine: '原生 / hls.js' },
+    flv:    { key: 'flv',    label: 'HTTP-FLV',   engine: 'flv.js' },
+    dash:   { key: 'dash',   label: 'DASH (mpd)', engine: 'dash.js' },
+    native: { key: 'native', label: '原生视频',    engine: '原生 video' },
+  };
+  var PROBE_TIMEOUT = 6000;    // 探测链每一步的等待时长
+  var SINGLE_TIMEOUT = 15000;  // 已知格式 / 强制引擎的等待时长
+
+  /* ============ 播放器管理 ============ */
+  var player = null;       // 当前引擎实例，含 destroy()
+  var playToken = 0;       // 防止异步竞态：只有最新一次播放生效
+
+  /* 清空当前引擎与 video 状态，供下一次尝试 / 探测切换使用 */
+  function resetVideoPerTry() {
+    if (player && typeof player.destroy === 'function') {
+      try { player.destroy(); } catch (e) {}
+    }
+    player = null;
+    video.oncanplay = null;
+    video.onplaying = null;
+    video.onerror = null;
+    try { video.pause(); } catch (e) {}
+    video.removeAttribute('src');
+    try { video.load(); } catch (e) {}
+  }
+
+  function destroyPlayer() {
+    playToken++;
+    resetVideoPerTry();
+    $('stFormat').textContent = '—';
+    $('stEngine').textContent = '—';
+    $('stExtraWrap').style.display = 'none';
+  }
+
+  function markActiveChannel(url) {
+    document.querySelectorAll('.ch').forEach(function (el) {
+      el.classList.toggle('active', el.getAttribute('data-url') === url);
+    });
+  }
+
+  function startPlay(url) {
+    url = String(url || '').trim();
+    if (!url) { notice('请先输入直播流地址', 'fail'); return; }
+
+    destroyPlayer();
+    var myToken = playToken;
+    notice('');
+    setScreenMsg('正在连接…');
+    setState('loading', '加载中');
+    $('streamUrl').value = url;
+    markActiveChannel(url);
+
+    // HTTPS 页面播放 HTTP 流会被浏览器拦截，提前提示
+    if (location.protocol === 'https:' && /^http:\/\//i.test(url)) {
+      notice('注意：当前页面是 HTTPS，该流地址是 HTTP，浏览器可能拦截混合内容导致无法播放。可换 HTTPS 源或本地 HTTP 环境测试。', 'warn');
+    }
+
+    var fmt = detectFormat(url);
+    var mode = $('engineMode').value;
+
+    if (mode !== 'auto') {
+      runChain([FORCE_ENGINE[mode] || PROBE_ORDER[0]], url, myToken);
+      return;
+    }
+    if (fmt.key === 'rtmp' || fmt.key === 'rtsp') {
+      setState('error', '不支持');
+      setScreenMsg('浏览器不支持 ' + fmt.label + ' 协议，请转换为 HTTP-FLV 或 HLS 后重试');
+      notice(fmt.label + ' 无法在浏览器中直接播放，需要服务端转成 HLS / HTTP-FLV。', 'fail');
+      return;
+    }
+    if (fmt.key === 'm3u') {
+      setState('error', '不支持');
+      setScreenMsg('M3U 是列表文件，请点开下方频道列表选择具体频道');
+      return;
+    }
+    if (fmt.key === 'unknown') {
+      runChain(PROBE_ORDER, url, myToken);   // 无后缀：按顺序逐个尝试
+      return;
+    }
+    runChain([fmt], url, myToken);           // 已知格式：单引擎
+  }
+
+  /* 用某个引擎尝试一次：resolve = 流可用，reject = 不可用（自动进入下一个） */
+  function tryEngine(key, url, token, timeout) {
+    return new Promise(function (resolve, reject) {
+      if (token !== playToken) return reject(new Error('cancelled'));
+      resetVideoPerTry();
+
+      var settled = false;
+      var timer = null;
+      function ok() {
+        if (settled || token !== playToken) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        setScreenMsg('');
+        setState('playing', '播放中');
+        notice('');
+        resolve();
+      }
+      function bad(err) {
+        if (settled || token !== playToken) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        resetVideoPerTry();
+        reject(err || new Error('无法播放'));
+      }
+
+      // canplay 表示已有可播放数据；自动播放被拦截时也不会误判为失败
+      video.oncanplay = ok;
+      video.onplaying = ok;
+      video.onerror = function () { bad(new Error('视频加载失败')); };
+      timer = setTimeout(function () { bad(new Error('连接超时')); }, timeout);
+
+      if (key === 'native') {
+        video.src = url;
+        video.play().catch(function () {});
+        return;
+      }
+
+      if (key === 'hls') {
+        // Safari / iOS 原生支持 HLS
+        if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = url;
+          video.play().catch(function () {});
+          return;
+        }
+        loadScript(CDN.hls).then(function () {
+          if (settled || token !== playToken) return;
+          if (!window.Hls || !window.Hls.isSupported()) throw new Error('浏览器不支持 hls.js');
+          var hls = new window.Hls({ enableWorker: true, lowLatencyMode: true });
+          player = { destroy: function () { hls.destroy(); } };
+          var retry = 0;
+          hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
+            video.play().catch(function () {});
+          });
+          hls.on(window.Hls.Events.ERROR, function (e, d) {
+            if (settled || token !== playToken || !d.fatal) return;
+            if (retry++ < 1 && (d.type === window.Hls.ErrorTypes.NETWORK_ERROR || d.type === window.Hls.ErrorTypes.MEDIA_ERROR)) {
+              if (d.type === window.Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+              else hls.recoverMediaError();
+              return;
+            }
+            bad(new Error(d.details || 'HLS 错误'));
+          });
+          hls.loadSource(url);
+          hls.attachMedia(video);
+        }).catch(bad);
+        return;
+      }
+
+      if (key === 'flv') {
+        loadScript(CDN.flv).then(function () {
+          if (settled || token !== playToken) return;
+          if (!window.flvjs || !window.flvjs.isSupported()) throw new Error('浏览器不支持 flv.js（需 MSE）');
+          var fp = window.flvjs.createPlayer({ type: 'flv', url: url, isLive: true }, { enableWorker: true, lazyLoadMaxDuration: 180 });
+          player = { destroy: function () { try { fp.pause(); fp.unload(); fp.detachMediaElement(); } catch (e) {} fp.destroy(); } };
+          fp.attachMediaElement(video);
+          fp.load();
+          fp.play().catch(function () {});
+          fp.on(window.flvjs.Events.ERROR, function (type, detail) {
+            bad(new Error('FLV ' + (detail || type)));
+          });
+        }).catch(bad);
+        return;
+      }
+
+      if (key === 'dash') {
+        loadScript(CDN.dash).then(function () {
+          if (settled || token !== playToken) return;
+          if (!window.dashjs) throw new Error('dash.js 加载失败');
+          var dp = window.dashjs.MediaPlayer().create();
+          player = { destroy: function () { try { dp.reset(); } catch (e) {} } };
+          dp.on(window.dashjs.MediaPlayer.events.ERROR, function (e) {
+            bad(new Error('DASH ' + (e && e.error ? e.error.message : '错误')));
+          });
+          dp.initialize(video, url, true);
+        }).catch(bad);
+        return;
+      }
+
+      bad(new Error('未知引擎：' + key));
+    });
+  }
+
+  /* 按顺序尝试引擎链；全部失败才提示错误 */
+  function runChain(chain, url, token) {
+    var idx = 0;
+    var tried = [];
+    function next() {
+      if (token !== playToken) return;
+      if (idx >= chain.length) {
+        setState('error', '播放失败');
+        setScreenMsg('所有可用格式均无法播放');
+        $('stFormat').textContent = '—';
+        $('stEngine').textContent = '—';
+        notice('已依次尝试 ' + tried.join(' → ') + '，均无法播放。请检查地址是否有效、是否跨域/混合内容被拦截；RTMP/RTSP 需先转码为 HLS 或 HTTP-FLV。', 'fail');
+        return;
+      }
+      var item = chain[idx++];
+      tried.push(item.label);
+      var probing = chain.length > 1;
+      $('stFormat').textContent = item.label + (probing ? '（' + idx + '/' + chain.length + '）' : '');
+      $('stEngine').textContent = item.engine;
+      setState('loading', '尝试中');
+      setScreenMsg('正在尝试 ' + item.label + '…（' + idx + '/' + chain.length + '）');
+      if (probing && idx > 1) notice('上一种格式不可用，自动尝试：' + item.label + '（' + idx + '/' + chain.length + '）', 'warn');
+
+      tryEngine(item.key, url, token, probing ? PROBE_TIMEOUT : SINGLE_TIMEOUT)
+        .catch(function () { next(); });
+    }
+    next();
+  }
+
+  /* ============ 频道列表 ============ */
+  var allChannels = [];
+  var DATA_URL = '../data/iptv.m3u';   // 与 Pages 同构：pages/ 下退一层到 data/
+
+  /* 解析 M3U：#EXTINF 属性 + 紧随其后的 URL 行 */
+  function parseM3U(text) {
+    var lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    var out = [];
+    var pending = null;
+    var extGroup = '';
+    function attr(s, key) {
+      var m = s.match(new RegExp('(?:^|\\s)' + key + '="([^"]*)"'));
+      return m ? m[1] : '';
+    }
+    lines.forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) return;
+      if (line.charAt(0) !== '#') {
+        if (pending && /^[a-z][a-z0-9+.-]*:\/\//i.test(line)) {
+          var f = detectFormat(line);
+          out.push({
+            name: pending.name,
+            url: line,
+            logo: pending.logo,
+            group: pending.group || extGroup || '未分类',
+            type: f.key === 'unknown' ? '流' : f.label,
+            delay: null,
+          });
+        }
+        pending = null;
+        return;
+      }
+      if (/^#EXTGRP:/i.test(line)) { extGroup = line.slice(8).trim(); return; }
+      if (!/^#EXTINF:/i.test(line)) return;
+      var body = line.replace(/^#EXTINF:/i, '');
+      var comma = body.lastIndexOf(',');
+      var display = comma >= 0 ? body.slice(comma + 1).trim() : '';
+      pending = {
+        name: attr(body, 'tvg-name') || display || '未命名',
+        logo: attr(body, 'tvg-logo'),
+        group: attr(body, 'group-title'),
+      };
+    });
+    return out;
+  }
+
+  function loadChannels() {
+    fetch(DATA_URL + '?t=' + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (txt) {
+        allChannels = parseM3U(txt);
+        if (!allChannels.length) throw new Error('M3U 中未解析到频道');
+        fillGroupFilter();
+        renderChannels();
+      })
+      .catch(function (e) {
+        $('chGroups').innerHTML = '<div class="empty">频道列表加载失败：' + esc(e.message) +
+          '（本地打开 file:// 时浏览器会拦截 fetch，请用本地 HTTP 服务访问）</div>';
+      });
+  }
+
+  function fillGroupFilter() {
+    var groups = [];
+    allChannels.forEach(function (ch) { if (groups.indexOf(ch.group) < 0) groups.push(ch.group); });
+    groups.sort();
+    $('groupFilter').innerHTML = '<option value="">全部分组（' + allChannels.length + ' 个频道）</option>' +
+      groups.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join('');
+  }
+
+  function renderChannels() {
+    var kw = $('search').value.trim().toLowerCase();
+    var group = $('groupFilter').value;
+    var list = allChannels.filter(function (ch) {
+      if (group && ch.group !== group) return false;
+      if (kw && (ch.name + ' ' + ch.group).toLowerCase().indexOf(kw) < 0) return false;
+      return true;
+    });
+    if (!list.length) {
+      $('chGroups').innerHTML = '<div class="empty">没有匹配的频道</div>';
+      return;
+    }
+    // 按分组聚合展示
+    var grouped = {};
+    list.forEach(function (ch) { (grouped[ch.group] = grouped[ch.group] || []).push(ch); });
+    var html = '';
+    Object.keys(grouped).forEach(function (g) {
+      html += '<div class="g-title">' + esc(g) + '（' + grouped[g].length + '）</div><div class="grid">';
+      grouped[g].forEach(function (ch) {
+        html += '<div class="ch" data-url="' + esc(ch.url) + '">' +
+          (ch.logo ? '<img src="' + esc(ch.logo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<img alt="" style="visibility:hidden">') +
+          '<div class="ch-txt"><div class="ch-name" title="' + esc(ch.name) + '">' + esc(ch.name) + '</div>' +
+          '<div class="ch-meta">' + esc(ch.type || '流') + (ch.delay ? ' · ' + Number(ch.delay).toFixed(1) + 's' : '') + '</div></div>' +
+        '</div>';
+      });
+      html += '</div>';
+    });
+    $('chGroups').innerHTML = html;
+    $('chGroups').querySelectorAll('.ch').forEach(function (el) {
+      el.addEventListener('click', function () {
+        startPlay(el.getAttribute('data-url'));
+        document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    markActiveChannel($('streamUrl').value.trim());
+  }
+
+  /* ============ 事件绑定 ============ */
+  $('playBtn').addEventListener('click', function () { startPlay($('streamUrl').value); });
+  $('stopBtn').addEventListener('click', function () {
+    destroyPlayer();
+    setState('', '待播放');
+    setScreenMsg('已停止');
+    notice('');
+  });
+  $('streamUrl').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') startPlay(this.value);
+  });
+  $('search').addEventListener('input', renderChannels);
+  $('groupFilter').addEventListener('change', renderChannels);
+  document.querySelectorAll('.try-stream').forEach(function (a) {
+    a.addEventListener('click', function () { startPlay(a.getAttribute('data-url')); });
+  });
+  window.addEventListener('pagehide', destroyPlayer);
+
+  /* ============ 初始化 ============ */
+  loadChannels();
+})();
+</script>
+</body>
+</html>
