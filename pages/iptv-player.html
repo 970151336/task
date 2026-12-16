@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html data-page-node-id="fFLLdSFtV1sRZvsUcrUzBz" lang="zh-CN">
 <head data-page-node-id="A1FbzGpumgef3407zxieYw">
-<script data-page-node-id="xAXnFbhFD7MIfcWKIm7CDQ" src="/page/page_comm/inject.js"></script>
 <meta data-page-node-id="ZqVUmPFlwybkNEnspBbyyL" charset="utf-8">
 <meta data-page-node-id="RPJzXirf9SGGM2S74lTzTP" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" name="viewport">
 <meta data-page-node-id="fbqS2D9SvGrYKhWO44zM1W" content="no-referrer" name="referrer">
@@ -20,31 +19,67 @@
   .tools { padding:10px; border-bottom:1px solid var(--line); }
   .search { width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:9px 11px; font-size:14px; outline:none; }
   .search:focus{ border-color:var(--accent); }
-  /* 侧栏多级页面 */
-  .side-page { display:none; flex-direction:column; height:100%; min-height:0; }
-  .side-page.on { display:flex; }
-  .side-head { display:flex; align-items:center; gap:6px; padding:10px 10px 8px; border-bottom:1px solid var(--line); flex-shrink:0; }
-  .side-title { font-size:13px; font-weight:600; margin:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .side-ico { flex-shrink:0; width:28px; height:28px; padding:0; line-height:1; font-size:17px; border-radius:8px; display:flex; align-items:center; justify-content:center; }
-  .sources { padding:8px 10px; border-bottom:1px solid var(--line); flex-shrink:0; max-height:38%; overflow:auto; }
+  /* 层叠弹出菜单：每级为独立浮层，逐级向右偏移，宽度按内容自适应 */
+  .menulayer { position:fixed; inset:0; z-index:50; pointer-events:none; }
+  body.drawer-open .menulayer { pointer-events:auto; }
+  .mpanel { position:absolute; top:0; max-height:100vh; height:auto; display:flex; flex-direction:column;
+    background:var(--panel); border-right:1px solid var(--line); overflow:hidden;
+    opacity:0; visibility:hidden; transform:translateX(-18px);
+    transition:opacity .2s ease, transform .24s ease, visibility .24s; box-shadow:6px 0 22px rgba(0,0,0,.45); }
+  .mpanel.on { opacity:1; visibility:visible; transform:translateX(0); }
+  /* 层叠：第 N 层占满剩余宽度，前序层只露一条窄边作为层级提示 */
+  #mp1 { left:0; width:min(78vw,300px); }
+  #mp2 { left:0; width:min(80vw,320px); }
+  #mp3 { left:0; width:min(82vw,340px); }
+  .menulayer.lv2 #mp1 { width:26px; }
+  .menulayer.lv2 #mp2 { left:26px; width:min(calc(80vw - 26px),320px); }
+  .menulayer.lv3 #mp1 { width:8px; opacity:.55; }
+  .menulayer.lv3 #mp2 { width:26px; left:8px; }
+  .menulayer.lv3 #mp3 { left:34px; width:min(calc(82vw - 34px),340px); }
+  /* 窄边层只显示头部条，便于点击返回 */
+  .menulayer.lv2 #mp1 .sources, .menulayer.lv3 #mp1 .sources,
+  .menulayer.lv3 #mp2 .tools, .menulayer.lv3 #mp2 .grplist { display:none; }
+  .menulayer.lv3 #mp2 .mp-head, .menulayer.lv2 #mp1 .mp-head { flex-direction:column; align-items:center; padding:8px 2px; gap:8px; }
+  .menulayer.lv3 #mp2 .mp-title, .menulayer.lv2 #mp1 .mp-title { display:none; }
+  /* 窄边上的层级指示条（竖排文字），点击可返回上一层 */
+  .mpanel::after { content:attr(data-lv); position:absolute; top:0; left:0; right:0; bottom:0; display:none;
+    align-items:center; justify-content:center; writing-mode:vertical-rl; font-size:11px; color:var(--sub);
+    letter-spacing:2px; pointer-events:none; }
+  .menulayer.lv2 #mp1::after, .menulayer.lv3 #mp1::after, .menulayer.lv3 #mp2::after { display:flex; }
+  .menulayer.lv2 #mp1, .menulayer.lv3 #mp1, .menulayer.lv3 #mp2 { cursor:pointer; }
+  .mpanel.on { opacity:1; visibility:visible; transform:translateX(0); }
+  /* 一级最窄（内容少）；二级、三级按内容自然伸展 */
+  #mp1 { max-width:290px; }
+  #mp2 { max-width:330px; }
+  #mp3 { max-width:360px; }
+  /* 二级、三级依次向右偏移，露出前一级，形成层叠效果 */
+  #mp2 { margin-left:0; }
+  #mp3 { margin-left:0; }
+  .mp-head { display:flex; align-items:center; gap:6px; padding:9px 8px 9px 12px; border-bottom:1px solid var(--line); flex-shrink:0; }
+  .mp-title { font-size:13px; font-weight:600; margin:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mp-ico { flex-shrink:0; width:26px; height:26px; padding:0; line-height:1; font-size:16px; border-radius:7px; display:flex; align-items:center; justify-content:center; }
+  .sources { padding:8px; border-bottom:1px solid var(--line); flex-shrink:0; max-height:60vh; overflow:auto; }
   .src { display:flex; align-items:center; gap:8px; padding:8px 9px; margin-bottom:6px; border-radius:8px; background:var(--panel2); border:1px solid var(--line); cursor:pointer; }
   .src:last-child { margin-bottom:0; }
   .src.active { background:#1c3355; border-color:var(--accent); }
   .src .tag { font-size:10px; color:var(--accent); border:1px solid var(--accent); border-radius:5px; padding:1px 5px; flex-shrink:0; }
   .src .nm { font-size:12px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .src .url { font-size:10px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .src .del { flex-shrink:0; width:22px; height:22px; padding:0; font-size:13px; line-height:1; border-radius:6px; color:var(--sub); background:transparent; border:0; }
+  .src .del { flex-shrink:0; width:20px; height:20px; padding:0; font-size:13px; line-height:1; border-radius:6px; color:var(--sub); background:transparent; border:0; }
   .src .del:hover { color:var(--err); }
-  .grplist { flex:1; overflow:auto; -webkit-overflow-scrolling:touch; }
+  .tools { padding:8px; flex-shrink:0; }
+  .search { width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:8px 10px; font-size:13px; outline:none; }
+  .search:focus{ border-color:var(--accent); }
+  .grplist { flex:1; overflow-y:auto; overflow-x:hidden; max-height:calc(100vh - 104px); -webkit-overflow-scrolling:touch; }
   .grp-item { display:flex; align-items:center; gap:9px; padding:11px 12px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.04); }
   .grp-item:active { background:var(--panel2); }
   .grp-item .gi { font-size:14px; }
   .grp-item .gn { font-size:13px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .grp-item .gc { font-size:11px; color:var(--sub); }
   .grp-item .ar { font-size:13px; color:var(--sub); }
-  .addform { padding:12px 10px; display:flex; flex-direction:column; gap:8px; }
+  .addform { padding:12px; display:flex; flex-direction:column; gap:8px; }
   .addform label { font-size:11px; color:var(--sub); }
-  .chlist { flex:1; overflow:auto; -webkit-overflow-scrolling:touch; }
+  .chlist { flex:1; overflow-y:auto; overflow-x:hidden; max-height:calc(100vh - 56px); -webkit-overflow-scrolling:touch; }
   .grp { font-size:11px; color:var(--sub); padding:8px 12px 4px; position:sticky; top:0; background:var(--panel); z-index:1; }
   .ch { display:flex; align-items:center; gap:9px; padding:7px 12px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.03); }
   .ch:hover { background:var(--panel2); }
@@ -66,6 +101,10 @@
   /* 直播态：ZWPlayer 传 isLive:true 时本就不创建进度条；这里再隐藏当前时间，只留 Live 标签 */
   #stage.live .zwp__currenttime-container { display:none!important; }
   #stage.live .zwp__time-rail { display:none!important; }
+  /* 控制栏默认全展开：去掉折叠切换按钮，并让被折叠的按钮直接平铺显示 */
+  #stage .zwp-foldingToggleBtn { display:none!important; }
+  #stage .zwp-chan-off { display:flex!important; }
+  #stage .zwp-folding-group { display:flex!important; flex-wrap:nowrap!important; }
   #stage .zwp-bigplay, #stage .zwp-overlay-layer, #stage .zwp-loading { display:none!important; }
   #stage .errbox { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--sub); font-size:13px; text-align:center; padding:20px; }
   .now { margin-top:12px; font-size:15px; font-weight:600; }
@@ -102,13 +141,13 @@
     #stage { border-radius:8px; }
   }
   .menu-btn { padding:7px 11px; font-size:13px; white-space:nowrap; }
-  .drawer-mask { position:fixed; inset:0; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .25s; z-index:40; }
+  .drawer-mask { position:fixed; inset:0; background:rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:opacity .25s; z-index:45; }
   body.drawer-open .drawer-mask { opacity:1; pointer-events:auto; }
-  .sidebar { position:fixed; left:0; top:0; bottom:0; height:100%; width:33vw; min-width:260px; max-width:420px; transform:translateX(-105%); transition:transform .25s ease; z-index:50; box-shadow:8px 0 24px rgba(0,0,0,.45); }
-  body.drawer-open .sidebar { transform:translateX(0); }
-  .drawer-close { position:absolute; right:8px; top:8px; z-index:2; padding:4px 9px; font-size:16px; line-height:1; }
-  .sources h2 { padding-right:36px; }
   .chlist { max-height:none; }
+  /* 添加播放列表弹窗 */
+  .addmask { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:20px; }
+  .addmask.on { display:flex; }
+  .addbox { width:100%; max-width:340px; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:0 12px 40px rgba(0,0,0,.5); }
   .chlist .ch { padding-left:12px; }
 </style>
 </head>
@@ -121,37 +160,45 @@
 
 <div data-page-node-id="ktmzpLaOu0yaaDIKzdanmK" class="layout">
   <div data-page-node-id="fHDb0IWZJ33vNYK2trVZ1m" class="drawer-mask" id="drawerMask"></div>
-  <div data-page-node-id="ppnisMwtl8gnXf9Ti3uPET" class="sidebar">
-    <!--pnid:E8oUhde6UDRagaOqCmJ3r6--><!-- 一级页面：直播源列表 + 搜索 + 分组 -->
-    <div data-page-node-id="Zca5IdBvm0c62BYtq1aZ2h" class="side-page" id="pageHome">
-      <div data-page-node-id="MXnrxgxLKYBwGZkUPnxezV" class="side-head">
-        <h2 data-page-node-id="3XQVmfltO4F0Y0Wu8Y32d1" class="side-title"><!--pnid:UqKSHyPFhCvD8L0OxK1zjQ-->直播源列表</h2>
-        <button data-page-node-id="9RqB91jV5mspQNG063Y3O2" class="side-ico" id="addSrcBtn" title="添加 M3U 播放列表"><!--pnid:GIDxbykhnRX5qqogExLSs9-->＋</button>
-        <button data-page-node-id="jdZpoy5T2Q5KOknILCFzS6" class="side-ico" id="drawerClose" title="关闭"><!--pnid:JJ7JkShXx5CJeKMAsIVwCl-->×</button>
+  <!--pnid:6M2mb5u3XR7xNLh8lozOZf--><!-- 层叠弹出菜单：一级=直播源 → 二级=分组 → 三级=频道，宽度按内容自适应 -->
+  <div data-page-node-id="ppnisMwtl8gnXf9Ti3uPET" class="menulayer" id="menuLayer">
+    <div data-page-node-id="Zca5IdBvm0c62BYtq1aZ2h" class="mpanel" data-lv="直播源" id="mp1">
+      <div data-page-node-id="MXnrxgxLKYBwGZkUPnxezV" class="mp-head">
+        <h2 data-page-node-id="3XQVmfltO4F0Y0Wu8Y32d1" class="mp-title"><!--pnid:UqKSHyPFhCvD8L0OxK1zjQ-->直播源</h2>
+        <button data-page-node-id="9RqB91jV5mspQNG063Y3O2" class="mp-ico" id="addSrcBtn" title="添加 M3U 播放列表"><!--pnid:GIDxbykhnRX5qqogExLSs9-->＋</button>
+        <button data-page-node-id="jdZpoy5T2Q5KOknILCFzS6" class="mp-ico" data-close title="关闭"><!--pnid:JJ7JkShXx5CJeKMAsIVwCl-->×</button>
       </div>
       <div data-page-node-id="5D58ekuSD9fYbnIrYSVGRC" class="sources" id="sources"></div>
+    </div>
+    <div data-page-node-id="H50SNgQ2vM4f3JENfmzD8N" class="mpanel" data-lv="分组" id="mp2">
+      <div data-page-node-id="FZfVjBMOANHyxua283Rm3k" class="mp-head">
+        <button data-page-node-id="E8N5UKiw8PCk7iM4JivDYI" class="mp-ico" id="backBtn" title="返回"><!--pnid:lPqgCl1C21MITTC4oJ71D5--><!--pnid:RMVAg68PFtHjGD4iwZmER--><!--pnid:RhMY6aBoPZt3USKh3msbnK-->‹</button>
+        <h2 data-page-node-id="sUDELhf8jNvW0sg6ClHIrr" class="mp-title" id="plTitle"><!--pnid:vhdNXFAkqFfNZgVVvhe3S2-->分组</h2>
+        <button data-page-node-id="ADdL0MwIrBjzhOaoOLyFIC" class="mp-ico" data-close title="关闭"><!--pnid:vZItZ6JqzkrgpjUlhkKLqF-->×</button>
+      </div>
       <div data-page-node-id="jUFXeAPkFUUQMXbaAxG2jj" class="tools">
-        <input data-page-node-id="tWi20X9JHveHr8orwonbsA" class="search" id="search" placeholder="搜索频道名 / 分组…">
+        <input data-page-node-id="tWi20X9JHveHr8orwonbsA" class="search" id="search" placeholder="搜索频道 / 分组…">
       </div>
       <div data-page-node-id="l7LWJlsytdGxDvtLlsT4s0" class="grplist" id="grplist"></div>
     </div>
-    <!--pnid:nrUjFatAm0ySgDCEGxdFGx--><!-- 二级页面：某个分组下的频道列表 -->
-    <div data-page-node-id="H50SNgQ2vM4f3JENfmzD8N" class="side-page" id="pageGroup">
-      <div data-page-node-id="FZfVjBMOANHyxua283Rm3k" class="side-head">
-        <button data-page-node-id="E8N5UKiw8PCk7iM4JivDYI" class="side-ico" id="backBtn" title="返回"><!--pnid:RMVAg68PF4tHjGD4iwZmER-->‹</button>
-        <h2 data-page-node-id="sUDELhf8jNvW0sg6ClHIrr" class="side-title" id="groupTitle"><!--pnid:vhdNXFAkqFfNZgVVvhe3S2-->分组</h2>
-        <button data-page-node-id="ADdL0MwIrBjzhOaoOLyFIC" class="side-ico" id="closeBtn2" title="关闭"><!--pnid:vZItZ6JqzkrgpjUlhkKLqF-->×</button>
+    <div data-page-node-id="3brc3AeOomKy60wXc8U5FB" class="mpanel" data-lv="频道" id="mp3">
+      <div data-page-node-id="s4gijzQ1BI3zYmAlb4XX88" class="mp-head">
+        <button data-page-node-id="YTfNNTXUKJZZ6k88QoziSp" class="mp-ico" id="backBtn2" title="返回"><!--pnid:5WOpIwugsaxGsBqRpDs2KU-->‹</button>
+        <h2 data-page-node-id="61nDG5hcoTenitD7OZ2Mpe" class="mp-title" id="groupTitle"><!--pnid:qGE824z5SvwzpKYEEghEd2-->频道</h2>
+        <button data-page-node-id="1rOUuIsCHqmJ1RJimbaZuC" class="mp-ico" data-close title="关闭"><!--pnid:Drrcniv5PBiSYxgZAMP1CZ-->×</button>
       </div>
       <div data-page-node-id="dfkd4WmqeW5iO3oixA7RsY" class="chlist" id="chlist"></div>
     </div>
-    <!--pnid:vjJSUDqUSuzBr2sOUNFKYF--><!-- 添加 M3U 播放列表 -->
-    <div data-page-node-id="3brc3AeOomKy60wXc8U5FB" class="side-page" id="pageAdd">
-      <div data-page-node-id="s4gijzQ1BI3zYmAlb4XX88" class="side-head">
-        <button data-page-node-id="YTfNNTXUKJZZ6k88QoziSp" class="side-ico" id="backBtn2" title="返回"><!--pnid:5WOpIwugsaxGsBqRpDs2KU-->‹</button>
-        <h2 data-page-node-id="61nDG5hcoTenitD7OZ2Mpe" class="side-title"><!--pnid:qGE824z5SvwzpKYEEghEd2-->添加播放列表</h2>
-        <button data-page-node-id="1rOUuIsCHqmJ1RJimbaZuC" class="side-ico" id="closeBtn3" title="关闭"><!--pnid:Drrcniv5PBiSYxgZAMP1CZ-->×</button>
+  </div>
+
+  <!--pnid:NyNQkNRYd8TWuosE7KZ5QR--><!-- 添加 M3U 播放列表（独立弹窗） -->
+  <div data-page-node-id="vjJSUDqUSuzBr2sOUNFKYF" class="addmask" id="addMask">
+    <div data-page-node-id="qH5RgfUHrjpZKFRE3P0fgS" class="addbox">
+      <div data-page-node-id="o7ArAjHShN9VTk6uKgQEIG" class="mp-head">
+        <h2 data-page-node-id="zMShhqwvUhM7Zd3BE5m0g0" class="mp-title"><!--pnid:iNJGqtSqynXjUPdB8TFpFx-->添加播放列表</h2>
+        <button data-page-node-id="gu8LVgziS7XSgEim818V9F" class="mp-ico" id="addClose" title="关闭"><!--pnid:ku1vyvN2O6aj2Eioso4M40-->×</button>
       </div>
-      <div data-page-node-id="qH5RgfUHrjpZKFRE3P0fgS" class="addform">
+      <div data-page-node-id="L8IgCKHi9rjBbkyBQcN9ST" class="addform">
         <label data-page-node-id="y00SXvusscgsZfSbID5NiF"><!--pnid:c7vhnS4lyZCHKRoJf5DQDy-->名称</label>
         <input data-page-node-id="IF8b3bHijGHcUDZdx3AlQW" class="search" id="addName" placeholder="例如：我的直播源">
         <label data-page-node-id="GPCAFvs18cMOWsiAb8HvsI"><!--pnid:lfJwO2HprgOpJYREWRAGMt-->M3U 地址</label>
@@ -220,7 +267,7 @@ function renderSources(){
       }
       var id=el.getAttribute('data-id');
       var pl=null; PLAYLISTS.forEach(function(p){ if(p.id===id)pl=p; });
-      if(pl) switchPlaylist(pl);
+      if(pl){ $('plTitle').textContent=pl.name; switchPlaylist(pl,function(){ showLevel(2); }); }
     };
   });
 }
@@ -414,7 +461,7 @@ function renderGroups(){
   });
   box.innerHTML=html;
   Array.prototype.forEach.call(box.querySelectorAll('.grp-item'),function(el){
-    el.onclick=function(){ activeGroup=el.getAttribute('data-g'); $('groupTitle').textContent=activeGroup; renderList(); showPage('pageGroup'); };
+    el.onclick=function(){ activeGroup=el.getAttribute('data-g'); $('groupTitle').textContent=activeGroup; renderList(); showLevel(3); };
   });
 }
 /* 二级：某个分组下的频道列表 */
@@ -600,6 +647,14 @@ function playZwp(url,s,type){
     try{
       /* FLV/TS 走 mpegts.js：必须先打好补丁（关闭 Worker）再创建播放器，否则无法解码 */
       function boot(){
+        /* iOS/Safari 内核的 MSE 不支持直播流，FLV/TS 必然播不了，直接提示 */
+        if((type==='flv'||type==='ts') && !mpegtsLiveSupported()){
+          log('【ZWPlayer】✗ 当前环境不支持 FLV/TS 直播解码（MSE 直播能力缺失）','s-err');
+          showErr(type==='flv'
+            ? '当前环境（iOS/Safari 内核）无法播放 FLV 直播流：其 MediaSource 不支持直播流。\n请在电脑浏览器打开本页播放，或改选 HLS 源的频道。'
+            : '当前环境无法播放 TS 直播流，请在电脑浏览器打开本页播放。');
+          return;
+        }
         if(!isCur(s))return;
         try{
           state.zwp=new window.ZWPlayer(cfg);
@@ -730,23 +785,46 @@ function play(idx){
   else { log('类型：'+type.toUpperCase(),'s-info'); playByType(raw,s,type); }
 }
 
-$('search').oninput=function(){ renderGroups(); if($('pageGroup').classList.contains('on'))renderList(); };
+$('search').oninput=function(){ renderGroups(); if($('mp3').classList.contains('on'))renderList(); };
 $('replayBtn').onclick=function(){ if(state.idx>=0)play(state.idx); };
 $('stopBtn').onclick=function(){ newSession(); $('nowName').textContent='未选择频道'; $('nowMeta').textContent=''; log('已停止',''); };
 $('prevBtn').onclick=function(){ play((state.idx-1+CHANNELS.length)%CHANNELS.length); };
 $('nextBtn').onclick=function(){ play((state.idx+1)%CHANNELS.length); };
 
-/* ===== 左侧抽屉：多级页面（直播源列表 → 分组 → 频道） ===== */
-function showPage(name){
-  ['pageHome','pageGroup','pageAdd'].forEach(function(id){ $(id).classList.toggle('on', id===name); });
-  if(name==='pageHome'){ activeGroup=''; }
-  renderGroups();
+/* ===== 层叠弹出菜单：一级 直播源 → 二级 分组 → 三级 频道 =====
+   像电视遥控器：点一级项，右侧滑出二级；点二级项，再右侧滑出三级。
+   面板宽度按各自内容自适应，不占满屏幕。*/
+var menuLevel=1;
+function showLevel(n){
+  try{
+  menuLevel=n;
+  ['mp1','mp2','mp3'].forEach(function(id,i){ var e=$(id); if(!e){ log('showLevel: 缺少 '+id,'s-err'); return; } e.classList.toggle('on', i<n); });
+  if(n<=2)renderGroups();
+  /* 层级类驱动 CSS：当前层占主体，前序层只露窄边 */
+  var layer=$('menuLayer');
+  if(layer){ layer.classList.remove('lv2','lv3'); if(n>=2)layer.classList.add('lv2'); if(n>=3)layer.classList.add('lv3'); }
+  }catch(err){ log('菜单切换异常：'+err.message,'s-err'); }
 }
-$('backBtn').onclick=function(){ showPage('pageHome'); };
-$('backBtn2').onclick=function(){ showPage('pageHome'); };
-$('closeBtn2').onclick=function(){ setDrawer(false); };
-$('closeBtn3').onclick=function(){ setDrawer(false); };
-$('addSrcBtn').onclick=function(){ $('addName').value=''; $('addUrl').value=''; $('addMsg').textContent=''; showPage('pageAdd'); };
+function closeMenu(){ showLevel(1); setDrawer(false); }
+$('backBtn').onclick=function(){ showLevel(1); };
+$('backBtn2').onclick=function(){ showLevel(2); };
+/* 点击窄边（露出的那条边）可返回上一层；面板内部点击不触发 */
+function onPeekBack(id,level){
+  $(id).addEventListener('click',function(e){
+    if(e.target.closest('[data-close]'))return;
+    /* 只有点在"窄边条"上（层级指示区）才返回，避免与面板内内容点击冲突 */
+    if(!e.target.closest('.mp-head'))return;
+    if(menuLevel>level) showLevel(level);
+  });
+}
+onPeekBack('mp1',1);
+onPeekBack('mp2',2);
+Array.prototype.forEach.call(document.querySelectorAll('[data-close]'),function(el){ el.onclick=closeMenu; });
+$('addSrcBtn').onclick=function(){
+  $('addName').value=''; $('addUrl').value=''; $('addMsg').textContent='';
+  $('addMask').classList.add('on');
+};
+$('addClose').onclick=function(){ $('addMask').classList.remove('on'); };
 
 /* 添加 M3U 播放列表 */
 $('addOk').onclick=function(){
@@ -760,7 +838,7 @@ $('addOk').onclick=function(){
   savePlaylists();
   log('正在拉取播放列表：'+pl.name,'s-run');
   loadPlaylist(pl,function(ok){
-    if(ok){ renderSources(); showPage('pageHome'); log('已添加并载入：'+pl.name+'（'+pl.channels.length+' 频道）','s-ok'); }
+    if(ok){ renderSources(); $('addMask').classList.remove('on'); showLevel(1); log('已添加并载入：'+pl.name+'（'+pl.channels.length+' 频道）','s-ok'); }
     else { $('addMsg').textContent='加载失败，请检查地址是否可访问'; }
   });
 };
@@ -800,19 +878,18 @@ function switchPlaylist(pl,done){
 function applyPlaylist(pl,done){
   activePl=pl.id; CHANNELS=pl.channels||BUILTIN;
   $('cnt').textContent=CHANNELS.length+' 频道';
-  renderSources(); renderGroups(); showPage('pageHome');
+  renderSources(); renderGroups();
   if(done)done(true);
 }
 
 /* 左侧弹出菜单 */
 function setDrawer(open){ document.body.classList.toggle('drawer-open',!!open); }
 $('menuBtn').onclick=function(){ setDrawer(!document.body.classList.contains('drawer-open')); };
-$('drawerClose').onclick=function(){ setDrawer(false); };
 $('drawerMask').onclick=function(){ setDrawer(false); };
 
 /* 初始化 */
 $('cnt').textContent=CHANNELS.length+' 频道';
-renderSources(); renderGroups(); showPage('pageHome');
+renderSources(); renderGroups(); showLevel(1);
 refreshFromNet();
 renderEpg();
 /* 每分钟刷新"正在播"进度与时段 */
