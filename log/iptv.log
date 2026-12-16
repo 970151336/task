@@ -1,12 +1,12 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-15T21:25:37+08:00",
-  "message": "成功：8 个源可用，495 条流通过测活，输出 467 个频道",
-  "total": 2445,
-  "valid": 495,
-  "count": 467,
-  "elapsed": 43.2,
+  "at": "2026-12-16T16:07:38+08:00",
+  "message": "成功：8 个源可用，531 条流通过测活，输出 500 个频道",
+  "total": 2455,
+  "valid": 531,
+  "count": 500,
+  "elapsed": 37.6,
   "sources": [
     {
       "name": "YueChan-ipv4",
@@ -36,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 325
+      "channels": 338
     },
     {
       "name": "vbskycn-ipv6",
@@ -50,35 +50,46 @@
     }
   ],
   "kind_stats": {
-    "http_404": 133,
-    "hls_dead": 62,
-    "text": 30,
-    "hls": 334,
+    "hls_dead": 63,
+    "text": 31,
+    "hls": 367,
     "err_ClientConnectorDNSError": 235,
     "http_401": 1,
-    "err_TimeoutError": 599,
+    "err_TimeoutError": 588,
     "http_403": 387,
     "http_302": 20,
-    "err_ClientConnectorError": 299,
+    "http_404": 132,
+    "err_ClientConnectorError": 284,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
     "http_418": 9,
     "html": 22,
     "http_502": 23,
     "http_400": 3,
-    "unknown": 1,
     "http_523": 5,
     "empty": 2,
     "http_409": 1,
-    "video": 161,
+    "video": 164,
     "http_304": 1,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
   },
   "rejected": [
     {
+      "name": "TVB星河",
+      "url": "https://cdn3.indevs.in/stream/live/tvbxh/",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
       "name": "TVBPlus",
       "url": "https://cdn3.indevs.in/stream/tvb/tvbp/",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "天映频道",
+      "url": "https://cdn3.indevs.in/stream/live/typd/",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },
@@ -87,6 +98,30 @@
       "url": "http://173.208.234.146/live/nowxy.m3u8",
       "kind": "text",
       "note": "纯文本非播放列表"
+    },
+    {
+      "name": "Astro AOD",
+      "url": "https://cdn3.indevs.in/stream/live/aod/",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "Astro AEC",
+      "url": "https://cdn3.indevs.in/stream/live/aec/",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "Astro 爱奇艺",
+      "url": "https://cdn3.indevs.in/stream/live/iqiyi/",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "Astro 欢喜台",
+      "url": "https://cdn3.indevs.in/stream/live/hxt/",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
     },
     {
       "name": "Tennis Channel",
@@ -217,42 +252,6 @@
     {
       "name": "翡翠台",
       "url": "http://r.jdshipin.com/GeWKr",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "明珠台",
-      "url": "http://r.jdshipin.com/ZQ4kN",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "明珠台",
-      "url": "http://r.jdshipin.com/jUx8K",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "TVB Plus",
-      "url": "http://r.jdshipin.com/Nr5jq",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "TVB Plus",
-      "url": "http://r.jdshipin.com/ndGgS",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "无线新闻",
-      "url": "http://r.jdshipin.com/CkuBd",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "华丽翡翠台",
-      "url": "http://r.jdshipin.com/thuYX",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     }
