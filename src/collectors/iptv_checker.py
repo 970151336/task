@@ -79,7 +79,7 @@ TIMEOUT = float(os.environ.get("IPTV_TIMEOUT", "6"))          # 单个流超时�
 FETCH_TIMEOUT = 20                                            # 拉取源列表超时（秒）
 PROBE_BYTES = 2048                                            # 首包读取字节数（需覆盖多个 TS 包做校验）
 MAX_STREAMS = int(os.environ.get("IPTV_MAX_STREAMS", "3000")) # 最多检测多少条流，防止失控
-EPG_URL = os.environ.get("IPTV_EPG_URL", "https://epg.112114.xyz/pp.xml")
+EPG_URL = os.environ.get("IPTV_EPG_URL", "https://dl.51zmt.top/dl/e.xml")
 
 # 内容特征校验：PHP 中转地址可能返回 302 / 直吐 TS / HLS 列表 / HTML 错误页，
 # 单看 status==200 + 有字节无法区分，必须看首包到底是什么。
