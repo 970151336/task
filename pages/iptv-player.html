@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html data-page-node-id="fFLLdSFtV1sRZvsUcrUzBz" lang="zh-CN">
+<head data-page-node-id="A1FbzGpumgef3407zxieYw">
+<script data-page-node-id="xAXnFbhFD7MIfcWKIm7CDQ" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="ZqVUmPFlwybkNEnspBbyyL" charset="utf-8">
+<meta data-page-node-id="RPJzXirf9SGGM2S74lTzTP" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta data-page-node-id="fbqS2D9SvGrYKhWO44zM1W" content="no-referrer" name="referrer">
+<title data-page-node-id="9WAAt1ANXM9S2eQvzXJhHq" data-pnid-children="IPItL1tNF9WLc8ygMqoE0t">IPTV 播放器 · 500频道 · 智能播放</title>
+<style data-page-node-id="R2R4kE152PObIRuYIXQqQ6" data-pnid-children="5vjHi06ZL9qh3DpwfViEwZ">
+  :root { --bg:#0e1116; --panel:#171c24; --panel2:#1e2530; --line:#2a313c; --txt:#e8edf5; --sub:#9aa6b6; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --accent:#3b82f6; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; overflow-x:hidden; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",Arial,sans-serif; }
+  img { max-width:100%; height:auto; }
+  header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; }
+  header h1 { font-size:16px; margin:0; flex:1; }
+  header .cnt { font-size:11px; color:var(--sub); }
+  .layout { display:flex; flex-direction:column; }
+  @media(min-width:820px){ .layout{ flex-direction:row; height:calc(100vh - 49px);} .sidebar{ width:340px; border-right:1px solid var(--line); height:100%;} .main{ flex:1; height:100%; overflow:auto;} }
+  .sidebar { display:flex; flex-direction:column; background:var(--panel); }
+  .tools { padding:10px; border-bottom:1px solid var(--line); }
+  .search { width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:9px 11px; font-size:14px; outline:none; }
+  .search:focus{ border-color:var(--accent); }
+  /* 侧栏多级页面 */
+  .side-page { display:none; flex-direction:column; height:100%; min-height:0; }
+  .side-page.on { display:flex; }
+  .side-head { display:flex; align-items:center; gap:6px; padding:10px 10px 8px; border-bottom:1px solid var(--line); flex-shrink:0; }
+  .side-title { font-size:13px; font-weight:600; margin:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .side-ico { flex-shrink:0; width:28px; height:28px; padding:0; line-height:1; font-size:17px; border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .sources { padding:8px 10px; border-bottom:1px solid var(--line); flex-shrink:0; max-height:38%; overflow:auto; }
+  .src { display:flex; align-items:center; gap:8px; padding:8px 9px; margin-bottom:6px; border-radius:8px; background:var(--panel2); border:1px solid var(--line); cursor:pointer; }
+  .src:last-child { margin-bottom:0; }
+  .src.active { background:#1c3355; border-color:var(--accent); }
+  .src .tag { font-size:10px; color:var(--accent); border:1px solid var(--accent); border-radius:5px; padding:1px 5px; flex-shrink:0; }
+  .src .nm { font-size:12px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .src .url { font-size:10px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .src .del { flex-shrink:0; width:22px; height:22px; padding:0; font-size:13px; line-height:1; border-radius:6px; color:var(--sub); background:transparent; border:0; }
+  .src .del:hover { color:var(--err); }
+  .grplist { flex:1; overflow:auto; -webkit-overflow-scrolling:touch; }
+  .grp-item { display:flex; align-items:center; gap:9px; padding:11px 12px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.04); }
+  .grp-item:active { background:var(--panel2); }
+  .grp-item .gi { font-size:14px; }
+  .grp-item .gn { font-size:13px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .grp-item .gc { font-size:11px; color:var(--sub); }
+  .grp-item .ar { font-size:13px; color:var(--sub); }
+  .addform { padding:12px 10px; display:flex; flex-direction:column; gap:8px; }
+  .addform label { font-size:11px; color:var(--sub); }
+  .chlist { flex:1; overflow:auto; -webkit-overflow-scrolling:touch; }
+  .grp { font-size:11px; color:var(--sub); padding:8px 12px 4px; position:sticky; top:0; background:var(--panel); z-index:1; }
+  .ch { display:flex; align-items:center; gap:9px; padding:7px 12px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.03); }
+  .ch:hover { background:var(--panel2); }
+  .ch.active { background:#1c3355; }
+  .ch img { width:34px; height:20px; object-fit:contain; background:#000; border-radius:3px; flex-shrink:0; }
+  .ch .noimg { width:34px; height:20px; border-radius:3px; background:#2a313c; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:9px; color:var(--sub); }
+  .ch .nm { font-size:13px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .main { padding:16px; }
+  /* 用独立包裹层锁定 16:9，#stage 绝对定位铺满；避免 ZWPlayer 的 height:0+padding-top 在 WKWebView 下与 aspect-ratio 冲突塌缩 */
+  .stage-box { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:10px; overflow:hidden; }
+  .stage-box::before { content:''; display:block; padding-top:56.25%; }
+  #stage { position:absolute!important; top:0; left:0; width:100%!important; height:100%!important; padding-top:0!important; background:#000; }
+  /* 强制 ZWPlayer 内部结构与 video 铺满容器 */
+  #stage .zwp-container { position:absolute!important; top:0; left:0; width:100%!important; height:100%!important; }
+  #stage video { position:absolute!important; top:0; left:0; width:100%!important; height:100%!important; object-fit:contain!important; background:#000; }
+  /* 使用 ZWPlayer 自带控制面板（直播显示 Live 标签，点播显示总时长）；
+     覆盖为绝对定位贴在画面底部，避免参与文档流把 16:9 画面挤成小条 */
+  #stage .zwp-controlbar { position:absolute!important; left:0!important; right:0!important; top:auto!important; bottom:0!important; width:100%!important; height:44px!important; z-index:20!important; }
+  /* 直播态：ZWPlayer 传 isLive:true 时本就不创建进度条；这里再隐藏当前时间，只留 Live 标签 */
+  #stage.live .zwp__currenttime-container { display:none!important; }
+  #stage.live .zwp__time-rail { display:none!important; }
+  #stage .zwp-bigplay, #stage .zwp-overlay-layer, #stage .zwp-loading { display:none!important; }
+  #stage .errbox { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--sub); font-size:13px; text-align:center; padding:20px; }
+  .now { margin-top:12px; font-size:15px; font-weight:600; }
+  .now .meta { font-size:12px; color:var(--sub); font-weight:400; margin-left:8px; }
+  .row { display:flex; gap:8px; margin-top:10px; }
+  button { border:0; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; background:var(--panel2); color:var(--txt); border:1px solid var(--line); }
+  button.pri { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; margin-top:12px; padding:11px 13px; }
+  .card h2 { font-size:12px; margin:0 0 8px; color:var(--sub); }
+  #log { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; line-height:1.7; color:var(--sub); white-space:pre-wrap; word-break:break-all; }
+  #log .s-ok{color:var(--ok)} #log .s-err{color:var(--err)} #log .s-run{color:var(--warn)} #log .s-info{color:var(--accent)}
+  .epg { font-size:12px; color:var(--sub); line-height:1.6; }
+  .epg a { color:var(--accent); }
+  .epg-ch { font-size:11px; color:var(--accent); font-weight:400; margin-left:8px; }
+  .epg-src { font-size:11px; color:var(--sub); margin-top:8px; word-break:break-all; }
+  .epg-now { display:flex; gap:9px; align-items:baseline; padding:7px 9px; border-radius:8px; background:#1c3355; margin-bottom:6px; }
+  .epg-now .lb { font-size:10px; color:var(--accent); border:1px solid var(--accent); border-radius:4px; padding:1px 5px; flex-shrink:0; }
+  .epg-now .tm { font-size:11px; color:#9aa6b6; flex-shrink:0; font-variant-numeric:tabular-nums; }
+  .epg-now .tt { font-size:13px; color:var(--txt); flex:1; }
+  .epg-next { display:flex; gap:9px; align-items:baseline; padding:4px 9px; border-bottom:1px solid rgba(255,255,255,.04); }
+  .epg-next:last-child { border-bottom:0; }
+  .epg-next .tm { font-size:11px; color:var(--sub); flex-shrink:0; width:38px; font-variant-numeric:tabular-nums; }
+  .epg-next .tt { font-size:12px; color:var(--sub); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .epg-empty { font-size:12px; color:var(--sub); padding:4px 0; }
+  .hint { font-size:11px; color:var(--sub); margin-top:6px; line-height:1.6; }
+  @media(max-width:819px){
+    header { padding:10px 12px; }
+    .main { order:1; padding:12px; }
+    .sidebar { order:2; border-top:1px solid var(--line); }
+    .chlist { max-height:45vh; }
+    .row { flex-wrap:wrap; }
+    .row button { flex:1 1 44%; padding:10px 8px; }
+    .card { margin-top:10px; padding:10px; }
+    #stage { border-radius:8px; }
+  }
+  .menu-btn { padding:7px 11px; font-size:13px; white-space:nowrap; }
+  .drawer-mask { position:fixed; inset:0; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .25s; z-index:40; }
+  body.drawer-open .drawer-mask { opacity:1; pointer-events:auto; }
+  .sidebar { position:fixed; left:0; top:0; bottom:0; height:100%; width:33vw; min-width:260px; max-width:420px; transform:translateX(-105%); transition:transform .25s ease; z-index:50; box-shadow:8px 0 24px rgba(0,0,0,.45); }
+  body.drawer-open .sidebar { transform:translateX(0); }
+  .drawer-close { position:absolute; right:8px; top:8px; z-index:2; padding:4px 9px; font-size:16px; line-height:1; }
+  .sources h2 { padding-right:36px; }
+  .chlist { max-height:none; }
+  .chlist .ch { padding-left:12px; }
+</style>
+</head>
+<body data-page-node-id="nNQoHm2HlWOYCil0dPP4PX">
+<header data-page-node-id="uzW6H8IsgmUWse2viFqOjc">
+  <button data-page-node-id="K6cnOXyFnukqBEdKro87km" class="menu-btn" id="menuBtn"><!--pnid:deVb47gnCxv0o1IlcpSeIY-->☰ 菜单</button>
+  <h1 data-page-node-id="IbqZWfr2bNWcKUQAUKhFYe"><!--pnid:QNBPjUIPbhhSWgjZhgNSmg-->IPTV 播放器</h1>
+  <span data-page-node-id="vXjqTfhNlRcNwFLp96nxBL" class="cnt" id="cnt"><!--pnid:Yh3AW18oha4WlsIgQoYC7h-->加载中…</span>
+</header>
+
+<div data-page-node-id="ktmzpLaOu0yaaDIKzdanmK" class="layout">
+  <div data-page-node-id="fHDb0IWZJ33vNYK2trVZ1m" class="drawer-mask" id="drawerMask"></div>
+  <div data-page-node-id="ppnisMwtl8gnXf9Ti3uPET" class="sidebar">
+    <!--pnid:E8oUhde6UDRagaOqCmJ3r6--><!-- 一级页面：直播源列表 + 搜索 + 分组 -->
+    <div data-page-node-id="Zca5IdBvm0c62BYtq1aZ2h" class="side-page" id="pageHome">
+      <div data-page-node-id="MXnrxgxLKYBwGZkUPnxezV" class="side-head">
+        <h2 data-page-node-id="3XQVmfltO4F0Y0Wu8Y32d1" class="side-title"><!--pnid:UqKSHyPFhCvD8L0OxK1zjQ-->直播源列表</h2>
+        <button data-page-node-id="9RqB91jV5mspQNG063Y3O2" class="side-ico" id="addSrcBtn" title="添加 M3U 播放列表"><!--pnid:GIDxbykhnRX5qqogExLSs9-->＋</button>
+        <button data-page-node-id="jdZpoy5T2Q5KOknILCFzS6" class="side-ico" id="drawerClose" title="关闭"><!--pnid:JJ7JkShXx5CJeKMAsIVwCl-->×</button>
+      </div>
+      <div data-page-node-id="5D58ekuSD9fYbnIrYSVGRC" class="sources" id="sources"></div>
+      <div data-page-node-id="jUFXeAPkFUUQMXbaAxG2jj" class="tools">
+        <input data-page-node-id="tWi20X9JHveHr8orwonbsA" class="search" id="search" placeholder="搜索频道名 / 分组…">
+      </div>
+      <div data-page-node-id="l7LWJlsytdGxDvtLlsT4s0" class="grplist" id="grplist"></div>
+    </div>
+    <!--pnid:nrUjFatAm0ySgDCEGxdFGx--><!-- 二级页面：某个分组下的频道列表 -->
+    <div data-page-node-id="H50SNgQ2vM4f3JENfmzD8N" class="side-page" id="pageGroup">
+      <div data-page-node-id="FZfVjBMOANHyxua283Rm3k" class="side-head">
+        <button data-page-node-id="E8N5UKiw8PCk7iM4JivDYI" class="side-ico" id="backBtn" title="返回"><!--pnid:RMVAg68PF4tHjGD4iwZmER-->‹</button>
+        <h2 data-page-node-id="sUDELhf8jNvW0sg6ClHIrr" class="side-title" id="groupTitle"><!--pnid:vhdNXFAkqFfNZgVVvhe3S2-->分组</h2>
+        <button data-page-node-id="ADdL0MwIrBjzhOaoOLyFIC" class="side-ico" id="closeBtn2" title="关闭"><!--pnid:vZItZ6JqzkrgpjUlhkKLqF-->×</button>
+      </div>
+      <div data-page-node-id="dfkd4WmqeW5iO3oixA7RsY" class="chlist" id="chlist"></div>
+    </div>
+    <!--pnid:vjJSUDqUSuzBr2sOUNFKYF--><!-- 添加 M3U 播放列表 -->
+    <div data-page-node-id="3brc3AeOomKy60wXc8U5FB" class="side-page" id="pageAdd">
+      <div data-page-node-id="s4gijzQ1BI3zYmAlb4XX88" class="side-head">
+        <button data-page-node-id="YTfNNTXUKJZZ6k88QoziSp" class="side-ico" id="backBtn2" title="返回"><!--pnid:5WOpIwugsaxGsBqRpDs2KU-->‹</button>
+        <h2 data-page-node-id="61nDG5hcoTenitD7OZ2Mpe" class="side-title"><!--pnid:qGE824z5SvwzpKYEEghEd2-->添加播放列表</h2>
+        <button data-page-node-id="1rOUuIsCHqmJ1RJimbaZuC" class="side-ico" id="closeBtn3" title="关闭"><!--pnid:Drrcniv5PBiSYxgZAMP1CZ-->×</button>
+      </div>
+      <div data-page-node-id="qH5RgfUHrjpZKFRE3P0fgS" class="addform">
+        <label data-page-node-id="y00SXvusscgsZfSbID5NiF"><!--pnid:c7vhnS4lyZCHKRoJf5DQDy-->名称</label>
+        <input data-page-node-id="IF8b3bHijGHcUDZdx3AlQW" class="search" id="addName" placeholder="例如：我的直播源">
+        <label data-page-node-id="GPCAFvs18cMOWsiAb8HvsI"><!--pnid:lfJwO2HprgOpJYREWRAGMt-->M3U 地址</label>
+        <input data-page-node-id="ANfyYmXxAStk0jJR8bEeVy" class="search" id="addUrl" placeholder="https://example.com/list.m3u">
+        <button data-page-node-id="wlA7ZbfaFzvuWlAmjnc6Vi" class="pri" id="addOk"><!--pnid:k7jCAcxDZUhykEFDjtmL2p-->添加</button>
+        <div data-page-node-id="htk8V0DMSpVdsx3A0QgJOb" class="hint" id="addMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div data-page-node-id="Owbh9PMYEwYa6Xz62BtY06" class="main">
+    <div data-page-node-id="RJFVYROrMMihWyNtZTc5u1" class="stage-box">
+      <div data-page-node-id="Uuqr3Qm3RzX4BJsKOw6AXO" id="stage"></div>
+    </div>
+    <div data-page-node-id="2SwMb3n5LtbNyTgwkVUdEe" class="now"><span data-page-node-id="b8MlEa5rR2UtOZuyufPAmq" id="nowName"><!--pnid:Eth2Nux1cfDC6MzTIAtylt-->未选择频道</span><span data-page-node-id="fZ46lrBvjo7lwhzDoLoSs6" class="meta" id="nowMeta"></span></div>
+    <div data-page-node-id="i8P5fkd9UpRDppjHLx4Tlf" class="row">
+      <button data-page-node-id="Q0DuEhVg9rydJu4AUK1rfx" class="pri" id="replayBtn"><!--pnid:aJL6fnT8jeDhNXN8GL0gNp-->重新播放</button>
+      <button data-page-node-id="ueS8nFPAU915QKtbgiJRCZ" id="stopBtn"><!--pnid:EZis90Cr01avtm8LzT8UKB-->停止</button>
+      <button data-page-node-id="vb5TaTUtfCXFvNB1RxNgtW" id="prevBtn"><!--pnid:UiJhyU6zPT8Fg73bZjIFb9-->◀ 上一个</button>
+      <button data-page-node-id="C1xbth4hEPV1btA94SgePp" id="nextBtn"><!--pnid:8jgC90NRUkj8t6a6xLBjYP-->下一个 ▶</button>
+    </div>
+
+    <div data-page-node-id="BdZrlydmH139TuREb5IObh" class="card">
+      <h2 data-page-node-id="ekpSpKLJXrgLD6npGnkGBO"><!--pnid:xfxAxvIS87iznowJuWqgCY-->播放日志（智能识别 · 自动降级）</h2>
+      <div data-page-node-id="nGjUr2dcFzQamcgcDgI6MP" id="log"><!--pnid:2HuMgKbwHMLQ3z9Oo2O5k9-->点击左侧频道开始播放…</div>
+    </div>
+    <div data-page-node-id="ZP76nB3kPu8YVWCiJTbPV8" class="card">
+      <h2 data-page-node-id="1lLK3xd2ke01pwCoqtw7Gr"><!--pnid:x2elZqGn9scZzeXjVq11zv-->节目单 EPG</h2><span data-page-node-id="fFYnTc5idK9i8yIqshf1eI" class="epg-ch" id="epgCh"></span>
+      <div data-page-node-id="mcLvOoSM06yCLasVjOZu6y" class="epg" id="epgBody"><!--pnid:MUIsp1vilG18j9fsDDfBog-->选择频道后自动加载该频道的节目单…</div>
+      <div data-page-node-id="jVg4q872s69gt9S1nnVGQr" class="epg-src"><!--pnid:dgkEYYH1QKvDeq2gBuGDRg-->EPG 源：<a data-page-node-id="j46s6G7n6W87LkBDoQE9Op" href="https://dl.51zmt.top/dl/e.xml" id="epgLink" target="_blank"><!--pnid:6vsC4p6ZQE3fngteT0Xi3r-->https://dl.51zmt.top/dl/e.xml</a><!--pnid:0XAaDcB39PNEMjbQU13699-->（取自 M3U 的 x-tvg-url）</div>
+    </div>
+  </div>
+</div>
+
+<script data-page-node-id="KFhgFiAoBKsWqtGqaMTb6m" data-pnid-children="93l3Di2WugBzWvQFqxDcZN">
+/* ===== 内置频道数据（在线拉取失败时兜底） ===== */
+var BUILTIN = [{"n":"FLV测试·虎牙","g":"测试源","l":"","u":"https://live.metshop.top/huya/23734246"},{"n":"CGTN纪录","g":"APTV专享","l":"https://live.fanmingming.cn/tv/CGTN纪录.png","u":"https://0472.org/hls/cgtnd.m3u8"},{"n":"CGTN英语","g":"APTV专享","l":"https://live.fanmingming.cn/tv/CGTN.png","u":"https://0472.org/hls/cgtn.m3u8"},{"n":"乐至综合","g":"☘️四川频道","l":"","u":"http://175.155.106.72:89/live1/live1.m3u8?zsicd"},{"n":"荥经综合","g":"☘️四川频道","l":"https://live.fanmingming.cn/tv/荥经综合.png","u":"https://m3u8channel-yj.yunxya.com/nmip-media/channellive/channel101140/playlist.m3u8"},{"n":"金川乡村","g":"☘️四川频道","l":"https://live.fanmingming.cn/tv/金川乡村.png","u":"http://live.jinchuanrmt.com:90/live/jcxc.m3u8?zsicd"},{"n":"青川综合","g":"☘️四川频道","l":"https://live.fanmingming.cn/tv/青川综合.png","u":"http://qcfile.qcrmt.com/nmip-media/channellive/channel100933/playlist.m3u8"},{"n":"南国都市","g":"☘️广东频道","l":"https://gitee.com/suxuang/epglogo/raw/master/guangdong/Guangzhou6.png","u":"http://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=140110ae3d6c936a77f94c4f4d85b0d3&txTime=18d57929bd4"},{"n":"广州综合","g":"☘️广东频道","l":"https://live.fanmingming.cn/tv/广州综合.png","u":"http://tencentplay.gztv.com/live/zonghes.m3u8?txSecret=c8dbe86d6f86eb1a21999ab479fd5667&txTime=18d3c4690e8"},{"n":"苏州文化生活","g":"☘️江苏频道","l":"https://gitee.com/suxuang/epglogo/raw/master/jiangsu/Suzhou3.png","u":"https://live-auth.51kandianshi.com/szgd/csztv3.m3u8"},{"n":"苏州社会经济","g":"☘️江苏频道","l":"https://gitee.com/suxuang/epglogo/raw/master/jiangsu/Suzhou2.png","u":"https://live-auth.51kandianshi.com/szgd/csztv2.m3u8"},{"n":"昌黎综合","g":"☘️河北频道","l":"https://live.fanmingming.cn/tv/昌黎综合.png","u":"https://jwcdnqx.hebyun.com.cn/live/clzhpd/1500k/tzwj_video.m3u8"},{"n":"河北公共","g":"☘️河北频道","l":"https://live.fanmingming.cn/tv/河北公共.png","u":"http://1.94.31.214/php/hebei.php?id=hbgg"},{"n":"河北影视","g":"☘️河北频道","l":"https://live.fanmingming.cn/tv/河北影视.png","u":"http://1.94.31.214/php/hebei.php?id=hbys"},{"n":"河北经济","g":"☘️河北频道","l":"https://live.fanmingming.cn/tv/河北经济.png","u":"http://1.94.31.214/php/hebei.php?id=jjsh"},{"n":"河北都市","g":"☘️河北频道","l":"https://live.fanmingming.cn/tv/河北都市.png","u":"http://1.94.31.214/php/hebei.php?id=hbds"},{"n":"邢台生活","g":"☘️河北频道","l":"https://live.fanmingming.cn/tv/邢台生活.png","u":"https://jwcdnqx.hebyun.com.cn/live/xtcsshpd/1500k/tzwj_video.m3u8"},{"n":"邢台综合","g":"☘️河北频道","l":"https://live.fanmingming.cn/tv/邢台综合.png","u":"http://jwplay.hebyun.com.cn/live/xtsrmtzs/1500k/tzwj_video.m3u8"},{"n":"邯郸公共频道","g":"☘️河北频道","l":"https://live.fanmingming.cn/tv/邯郸公共频道.png","u":"https://jwcdnqx.hebyun.com.cn/live/hdgg/1500k/tzwj_video.m3u8"},{"n":"邯郸科技教育","g":"☘️河北频道","l":"https://live.fanmingming.cn/tv/邯郸科技教育.png","u":"https://jwcdnqx.hebyun.com.cn/live/hdkj/1500k/tzwj_video.m3u8"},{"n":"之江纪录","g":"☘️浙江频道","l":"https://gitee.com/suxuang/epglogo/raw/master/zhejiang/Zhejiang8.png","u":"https://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8"},{"n":"浙江国际","g":"☘️浙江频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/Zhejiang7.png","u":"https://ali-m-l.cztv.com/channels/lantian/channel010/1080p.m3u8"},{"n":"浙江教科","g":"☘️浙江频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/Zhejiang3.png","u":"https://ali-m-l.cztv.com/channels/lantian/channel004/1080p.m3u8"},{"n":"浙江民生","g":"☘️浙江频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/Zhejiang4.png","u":"https://ali-m-l.cztv.com/channels/lantian/channel006/1080p.m3u8"},{"n":"浙江经济","g":"☘️浙江频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/Zhejiang2.png","u":"https://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8"},{"n":"浙江钱江","g":"☘️浙江频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/Zhejiang1.png","u":"https://ali-m-l.cztv.com/channels/lantian/channel002/1080p.m3u8"},{"n":"青田电视台","g":"☘️浙江频道","l":"https://live.fanmingming.cn/tv/青田电视台.png","u":"http://l.cztvcloud.com/channels/lantian/SXqingtian1/720p.m3u8"},{"n":"福建综合","g":"☘️福建频道","l":"https://live.fanmingming.cn/tv/福建综合.png","u":"http://8.138.7.223/tv/fjtv1.php?id=fjzh"},{"n":"辽宁公共","g":"☘️辽宁频道","l":"https://live.fanmingming.cn/tv/辽宁公共.png","u":"http://dassby.qqff.top:99/live/辽宁公共/index.m3u8"},{"n":"辽宁北方","g":"☘️辽宁频道","l":"https://live.fanmingming.cn/tv/辽宁北方.png","u":"http://dassby.qqff.top:99/live/辽宁北方/index.m3u8"},{"n":"辽宁影视","g":"☘️辽宁频道","l":"https://live.fanmingming.cn/tv/辽宁影视.png","u":"http://dassby.qqff.top:99/live/辽宁影视剧/index.m3u8"},{"n":"辽宁生活","g":"☘️辽宁频道","l":"https://live.fanmingming.cn/tv/辽宁生活.png","u":"http://dassby.qqff.top:99/live/辽宁生活/index.m3u8"},{"n":"辽宁经济","g":"☘️辽宁频道","l":"https://gitee.com/suxuang/epglogo/raw/master/liaoning/Liaoning7.png","u":"http://dassby.qqff.top:99/live/辽宁经济/index.m3u8"},{"n":"辽宁都市","g":"☘️辽宁频道","l":"https://live.fanmingming.cn/tv/辽宁都市.png","u":"http://dassby.qqff.top:99/live/辽宁都市/index.m3u8"},{"n":"辽宁青少","g":"☘️辽宁频道","l":"https://live.fanmingming.cn/tv/辽宁青少.png","u":"http://dassby.qqff.top:99/live/辽宁教育青少/index.m3u8"},{"n":"长影频道","g":"☘️陕西频道","l":"https://live.fanmingming.cn/tv/长影频道.png","u":"http://tpc.x3322.net:9901/tsfile/live/1010_1.m3u8"},{"n":"哈尔滨娱乐","g":"☘️黑龙江频道","l":"https://live.fanmingming.cn/tv/哈尔滨娱乐.png","u":"http://stream.hrbtv.net/ylpd/sd/live.m3u8?zheild"},{"n":"哈尔滨影视","g":"☘️黑龙江频道","l":"https://live.fanmingming.cn/tv/哈尔滨影视.png","u":"http://stream.hrbtv.net/yspd/sd/live.m3u8?zheild"},{"n":"哈尔滨生活","g":"☘️黑龙江频道","l":"https://live.fanmingming.cn/tv/哈尔滨生活.png","u":"http://stream.hrbtv.net/shpd/sd/live.m3u8?zheild"},{"n":"哈尔滨都市咨询","g":"☘️黑龙江频道","l":"https://live.fanmingming.cn/tv/哈尔滨都市咨询.png","u":"http://stream.hrbtv.net/zxpd/sd/live.m3u8?zheild"},{"n":"Trace Sport Stars","g":"体育频道","l":"","u":"https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8"},{"n":"Trace Sports","g":"体育频道","l":"http://epg.51zmt.top:8000/tb1/gt/TRACESportStars.png","u":"https://lightning-tracesport-samsungau.amagi.tv/playlist1080p.m3u8"},{"n":"beIN SPORTS XTRA","g":"体育频道","l":"https://image.xumo.com/v1/channels/channel/99991387/168x168.png?type=color_onBlack","u":"https://d9ssxzmclhfo4.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-t7en7ol3kq3sp/f881b29a-280a-4416-be20-40db0fcc0f07/3.m3u8"},{"n":"辽宁体育","g":"体育频道","l":"https://live.fanmingming.cn/tv/辽宁体育.png","u":"http://dassby.qqff.top:99/live/辽宁体育/index.m3u8"},{"n":"七龙珠","g":"动画频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/七龙珠.png","u":"https://live.metshop.top/huya/11601966"},{"n":"中华小当家","g":"动画频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/中华小当家.png","u":"https://live.metshop.top/huya/11342413"},{"n":"名侦探柯南","g":"动画频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/名侦探柯南.png","u":"https://live.metshop.top/huya/30080236"},{"n":"哆啦A梦","g":"动画频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/哆啦A梦.png","u":"https://live.metshop.top/huya/11601963"},{"n":"喜羊羊与灰太狼","g":"动画频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/喜羊羊灰太狼.png","u":"https://live.metshop.top/huya/23865080"},{"n":"海绵宝宝","g":"动画频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/海绵宝宝.png","u":"https://live.metshop.top/douyu/3949681"},{"n":"灌篮高手","g":"动画频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/灌篮高手.png","u":"https://live.metshop.top/yy/1382735626"},{"n":"猫和老鼠","g":"动画频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/猫和老鼠.png","u":"https://live.metshop.top/huya/11352879"},{"n":"精灵宝可梦","g":"动画频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/精灵宝可梦.png","u":"https://live.metshop.top/huya/23749096"},{"n":"东南卫视","g":"卫视频道","l":"https://tb.zbds.top/logo/东南卫视.png","u":"http://live.zohi.tv/video/s10001-fztv-3/index.m3u8"},{"n":"东方卫视","g":"卫视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/东方卫视.png","u":"http://bp-resource-dfl.bestv.cn/155/3/video.m3u8"},{"n":"东方卫视4K","g":"卫视频道","l":"https://tb.zbds.top/logo/东方卫视4K.png","u":"https://bp-resource-dfl.bestv.cn/148/3/video.m3u8"},{"n":"人间卫视","g":"卫视频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/BLTV.png","u":"http://61.216.67.119:1935/bltvhd/bltv1/chunklist_w1266569526.m3u"},{"n":"内蒙古卫视","g":"卫视频道","l":"https://i.imgur.com/WeugJBE.png","u":"http://play1-qk.nmtv.cn/live/1769652018126032.m3u8"},{"n":"吉林卫视","g":"卫视频道","l":"https://www.xn--rgv465a.top/tvlogo/吉林卫视.png","u":"http://221.7.175.154:8445/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&authid=0"},{"n":"四川卫视","g":"卫视频道","l":"https://www.xn--rgv465a.top/tvlogo/四川卫视.png","u":"https://live.264788.xyz/channel/sichuanweishi4k?streamid=21be5901ee81559c827dc84e46f26452&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"宁夏卫视","g":"卫视频道","l":"https://www.xn--rgv465a.top/tvlogo/宁夏卫视.png","u":"https://live.264788.xyz/channel/ningxiaweishi?streamid=e1236348f815c36a0429357e5b5c5f10&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"广东卫视","g":"卫视频道","l":"https://www.xn--rgv465a.top/tvlogo/广东卫视.png","u":"https://txmov2.a.kwimgs.com/upic/2023/01/26/09/BMjAyMzAxMjYwOTE3NDVfNzM5MzQzNzIyXzk0NjI1OTUwNTA3XzBfMw==_b_B81ddda927d33445d544befd008e60109.mp4"},{"n":"延边卫视","g":"卫视频道","l":"https://livecdn.zbds.org/logo/延边卫视.png","u":"http://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8#"},{"n":"新疆卫视","g":"卫视频道","l":"https://www.xn--rgv465a.top/tvlogo/新疆卫视.png","u":"https://live.264788.xyz/channel/xinjiangweishi?streamid=4f481f56ae39ce5d24203471de9df635&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"江苏卫视4K","g":"卫视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/江苏卫视4K.png","u":"http://8.138.7.223/tv/jsws4k.php"},{"n":"江西卫视","g":"卫视频道","l":"https://www.xn--rgv465a.top/tvlogo/江西卫视.png","u":"https://live.264788.xyz/channel/jiangxiweishi?streamid=555198f31caa33506ac6abb70d788959&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"河北卫视","g":"卫视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/河北卫视.png","u":"http://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8"},{"n":"浙江卫视","g":"卫视频道","l":"https://tb.zbds.top/logo/浙江卫视.png","u":"http://ali-m-l.cztv.com:80/channels/lantian/channel001/1080p.m3u8"},{"n":"海峡卫视","g":"卫视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/海峡卫视.png","u":"http://8.138.7.223/tv/hxws.m3u8"},{"n":"湖南卫视","g":"卫视频道","l":"https://tb.zbds.top/logo/湖南卫视.png","u":"http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8"},{"n":"甘肃卫视","g":"卫视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/甘肃卫视.png","u":"http://218.13.170.98:9901/tsfile/live/0141_1.m3u8"},{"n":"苏州4K","g":"卫视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/苏州4K.png","u":"https://tylive.kan0512.com/norecord/csztv4k_4k.m3u8"},{"n":"西藏卫视","g":"卫视频道","l":"https://www.xn--rgv465a.top/tvlogo/西藏卫视.png","u":"https://live.264788.xyz/channel/xizangweishi?streamid=4b4e8ea919f1cfd5e43deed1d1675251&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"贵州卫视","g":"卫视频道","l":"https://www.xn--rgv465a.top/tvlogo/贵州卫视.png","u":"https://live.264788.xyz/channel/guizhouweishi?streamid=091bd59ea031989839c23459bb8cc9d4&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"陕西卫视","g":"卫视频道","l":"https://www.xn--rgv465a.top/tvlogo/陕西卫视.png","u":"https://live.264788.xyz/channel/shaanxiweishi?streamid=9dc887dba8ecb4e4143baf4f2373800c&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"Action Hollywood","g":"国际频道","l":"","u":"https://cdn-apse1-prod.tsv2.amagi.tv/linear/amg01076-lightningintern-actionhollywood-samsungau/playlist.m3u8"},{"n":"Arirang","g":"国际频道","l":"","u":"https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b3256000_sleng.m3u8"},{"n":"Bloomberg Asia","g":"国际频道","l":"http://epg.51zmt.top:8000/tb1/gt/BloombergTV.png","u":"https://epg.pw/stream/d2edf469b9079064a283f4b0811cbf6f2597ebbb3d08dcf77036a4b5a791b7cf.m3u8"},{"n":"CGTN","g":"国际频道","l":"","u":"https://english-livebkali.cgtn.com/live/encgtn_0.m3u8"},{"n":"CGTN Arabic","g":"国际频道","l":"","u":"https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LSTefTAS9zc9mpU08y3np9TH220802cd/playlist.m3u8"},{"n":"CGTN Documentary","g":"国际频道","l":"","u":"https://english-livebkali.cgtn.com/live/doccgtn_0.m3u8"},{"n":"CGTN Espanol","g":"国际频道","l":"","u":"https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd/playlist.m3u8"},{"n":"CGTN Francais","g":"国际频道","l":"","u":"https://francais-liveali.cgtn.com/hls/LSvev95OuFZtKLc6CeKEFYXj220802LSTeV6PO0Ut9r71Uq3k5goCA220802cd/playlist.m3u8"},{"n":"CGTN Russian","g":"国际频道","l":"","u":"https://russian-liveali.cgtn.com/hls/LSvexABhNipibK5KRuUkvHZ7220802LSTeze9o8tdFXMHsb1VosgoT220802cd/playlist.m3u8"},{"n":"CNA","g":"国际频道","l":"","u":"https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index_5.m3u8"},{"n":"CNN","g":"国际频道","l":"","u":"https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8"},{"n":"CW Forever","g":"国际频道","l":"https://provider-static.plex.tv/epg/cms/production/f9418a5d-f191-4b8a-bf3a-2eda3d2cd137/PLEX_CWFOREVER_UPDATEDLOGO_RDX.png","u":"https://d1sknsnbkyvie.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-sbcl5hxexbihh/38ec3205-dcc5-4c0f-a047-917eb2054891/0.m3u8"},{"n":"CW Gold","g":"国际频道","l":"https://provider-static.plex.tv/epg/cms/production/e03763f1-e83b-46f1-aaaa-8052d316bbc9/PLEX_CWGOLD_UPDATEDLOGO_RDX.png","u":"https://d1d726ny1vain2.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-femoe55fvrdvc/3bef8470-bcb1-49b1-a816-0737fa4c27cd/0.m3u8"},{"n":"Comedy TV","g":"国际频道","l":"","u":"https://ec613694ee5049d3b8f30913b619662e.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-804-UK-SONYONECOMEDYTV-LG_UK/playlist.m3u8"},{"n":"History Hit","g":"国际频道","l":"","u":"https://cdn-ue1-prod.tsv2.amagi.tv/linear/ldsAAAAAA-timeline-samsungau/playlist.m3u8"},{"n":"HollyWire","g":"国际频道","l":"","u":"https://bozztv.com/hwotta/playlist/HD3400/HD3400.m3u8"},{"n":"ION Plus","g":"国际频道","l":"","u":"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ionplus-tablo/playlist.m3u8"},{"n":"Inside Outside","g":"国际频道","l":"","u":"https://52405cd167dc41c68edcaa842b916ccd.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/LG-au_InsideOutside/playlist.m3u8"},{"n":"Kartoon Channel","g":"国际频道","l":"","u":"https://lightning-fnf-samsungaus.amagi.tv/playlist.m3u8"},{"n":"LG 1","g":"国际频道","l":"","u":"https://stream.ads.ottera.tv/playlist.m3u8?network_id=10957&avod=1&coppa=0&td=6&is_lat=%5BLMT%5D&dnt=%5BDNS%5D&us_privacy=%5BUS_PRIVACY%5D&did=%5BDEVICE_ID%5D&ip=%5BIP%5D&ua=%5BUA%5D&ifa_type=%5BIFA_TYPE%5D&app_bundle=%5BAPP_BUNDLE%5D&app_store_url=%5BAPP_STOREURL%5D&app_name=%5BAPP_NAME%5D&custom_targeting=html5&custom_4=lg_channels_uk&player_height=720&player_width=1280&content_channel=lg_channels&content_dist_name=lg_channels&device_make=%5BDEVICE_MAKE%5D&device_model=%5BDEVICE_MODEL%5D&device_os=html5&consent=%5BGDPR_CONSENT%5D&gdpr=%5BGDPR%5D&gender=not_specified&yob=0&livestream=1&custom_param_0=%5BDEVICE_MODEL%5D&custom_param_1=tv&custom_param_2=%5BDEVICE_MAKE%5D&custom_param_3=%5BDEVICE_ID%5D&custom_param_4=lg_channels&custom_param_5=html5&fck=%5BFCK%5D&viewsize=%5BVIEWSIZE%5D"},{"n":"LG 1 Film","g":"国际频道","l":"","u":"https://stream.ads.ottera.tv/playlist.m3u8?network_id=15465&avod=1&coppa=0&td=6&is_lat=%5BLMT%5D&dnt=%5BDNS%5D&us_privacy=%5BUS_PRIVACY%5D&did=%5BDEVICE_ID%5D&ip=%5BIP%5D&ua=%5BUA%5D&ifa_type=%5BIFA_TYPE%5D&app_bundle=%5BAPP_BUNDLE%5D&app_store_url=%5BAPP_STOREURL%5D&app_name=%5BAPP_NAME%5D&custom_targeting=html5&custom_4=lg_channels_uk&player_height=720&player_width=1280&content_channel=lg_channels&content_dist_name=lg_channels&device_make=%5BDEVICE_MAKE%5D&device_model=%5BDEVICE_MODEL%5D&device_os=html5&consent=%5BGDPR_CONSENT%5D&gdpr=%5BGDPR%5D&gender=not_specified&yob=0&livestream=1&custom_param_0=%5BDEVICE_MODEL%5D&custom_param_1=tv&custom_param_2=%5BDEVICE_MAKE%5D&custom_param_3=%5BDEVICE_ID%5D&custom_param_4=lg_channels&custom_param_5=html5&fck=%5BFCK%5D&viewsize=%5BVIEWSIZE%5D"},{"n":"LG 1 Spotlight","g":"国际频道","l":"","u":"https://stream.ads.ottera.tv/playlist.m3u8?network_id=13959&avod=1&coppa=0&td=6&is_lat=%5BLMT%5D&dnt=%5BDNS%5D&us_privacy=%5BUS_PRIVACY%5D&did=%5BDEVICE_ID%5D&ip=%5BIP%5D&ua=%5BUA%5D&ifa_type=%5BIFA_TYPE%5D&app_bundle=%5BAPP_BUNDLE%5D&app_store_url=%5BAPP_STOREURL%5D&app_name=%5BAPP_NAME%5D&custom_targeting=html5&custom_4=lg_channels_uk&player_height=720&player_width=1280&content_channel=lg_channels&content_dist_name=lg_channels&device_make=%5BDEVICE_MAKE%5D&device_model=%5BDEVICE_MODEL%5D&device_os=html5&consent=%5BGDPR_CONSENT%5D&gdpr=%5BGDPR%5D&gender=not_specified&yob=0&livestream=1&custom_param_0=%5BDEVICE_MODEL%5D&custom_param_1=tv&custom_param_2=%5BDEVICE_MAKE%5D&custom_param_3=%5BDEVICE_ID%5D&custom_param_4=lg_channels&custom_param_5=html5&fck=%5BFCK%5D&viewsize=%5BVIEWSIZE%5D"},{"n":"MovieSphere","g":"国际频道","l":"","u":"https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8"},{"n":"Mytime Movie","g":"国际频道","l":"","u":"https://appletree-mytimeau-samsung.amagi.tv/playlist.m3u8"},{"n":"NHK World","g":"国际频道","l":"","u":"https://masterpl.hls.nhkworld.jp/hls/w/live/smarttv.m3u8"},{"n":"New Kmovies","g":"国际频道","l":"","u":"https://ads.its-newid.net/api/manifest.m3u8?tp=lg_channels&channel_name=newkmovies&channel_id=newid_219&mpf=adfc204d-39af1962-13a2f01a&apikey=48230e6b-1cea0097-15975f93-39af1962&auth=b62c2c8b-8316a771-295eba28-f4663ddd&ads.live=%5BCONTENT_LIVE%5D&ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdpr_consent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.us_privacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D"},{"n":"RT Arabic（阿语）","g":"国际频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/tvlog/RT.png","u":"https://rt-arb.rttv.com/dvr/rtarab/playlist_4500Kb.m3u8"},{"n":"RT Balkan （塞尔维亚语）","g":"国际频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/tvlog/RT塞尔维亚.png","u":"https://rt-srb.rttv.com/dvr/rtbalkan/playlist_4500Kb.m3u8"},{"n":"RT DE（德语）","g":"国际频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/tvlog/RT德国.png","u":"https://rt-ger.rttv.com/dvr/rtdeutsch/playlist_4500Kb.m3u8"},{"n":"RT Doc-Русский（俄语纪录）","g":"国际频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/tvlog/RTDoc.png","u":"https://rt-doc.rttv.com/dvr/rtdru/rtdru1080.m3u8"},{"n":"RT Documentary","g":"国际频道","l":"","u":"https://rt-rtd.rttv.com/live/rtdoc/playlist_4500Kb.m3u8"},{"n":"RT Documentary（英语纪录）","g":"国际频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/tvlog/RTDoc.png","u":"https://rt-rtd.rttv.com/dvr/rtdoc/playlist_4500Kb.m3u8"},{"n":"RT Español（西语）","g":"国际频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/tvlog/RT.png","u":"https://rt-esp.rttv.com/dvr/rtesp/playlist_4500Kb.m3u8"},{"n":"RT Français（法语）","g":"国际频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/tvlog/RT.png","u":"https://rt-fra.rttv.com/dvr/rtfrance/playlist_4500Kb.m3u8"},{"n":"Reuters","g":"国际频道","l":"","u":"https://dbrb49pjoymg4.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-ams-aws/e7493ea5-5c1c-4d7a-a3f7-e95516048ad8/3.m3u8"},{"n":"SBS Drama","g":"国际频道","l":"","u":"https://ads.its-newid.net/api/manifest.m3u8?tp=lg_channels&channel_name=sbsk-drama&channel_id=newid_008&mpf=c064f5f4-39af1962-7c36be2c&apikey=48230e6b-1cea0097-15975f93-39af1962&auth=474ab4cb-5d47aa0a-84d0cbca-2a3730a6&ads.live=%5BCONTENT_LIVE%5D&ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdpr_consent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.us_privacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D"},{"n":"Sony One Action HITS","g":"国际频道","l":"","u":"https://89514e758f814907be6d14bbc0aa66b7.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-800-UK-SONYONEACTIONHITS-LG_UK/playlist.m3u8"},{"n":"Sony One Comedy HITS","g":"国际频道","l":"","u":"https://9f8e2ffcd87f4c469be7194e48f84874.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-802-UK-SONYONECOMEDYHITS-LG_UK/playlist.m3u8"},{"n":"Sony One Dragons' Den","g":"国际频道","l":"","u":"https://5dae1f2dfec54d8f9992b7d2ac0bc627.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-810-UK-SONYONEDRAGONSDEN-LG_UK/playlist.m3u8"},{"n":"Sony One FAVES","g":"国际频道","l":"","u":"https://8a4805800dac428ebbf1d3cde0cdcf87.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-806-UK-SONYONEFAVES-LG_UK/playlist.m3u8"},{"n":"TRT World","g":"国际频道","l":"","u":"https://tv-trtworld.medya.trt.com.tr/master_1080.m3u8"},{"n":"TV Brics","g":"国际频道","l":"","u":"https://chibrics.mediacdn.ru/cdn/brics/chinese/tracks-v1a1/mono.m3u8"},{"n":"The First","g":"国际频道","l":"","u":"https://thefirst-oando.amagi.tv/playlist.m3u8"},{"n":"Thriller TV","g":"国际频道","l":"","u":"https://52aad07d9d4f4d479d9b27e08ddf9e8b.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-808-UK-SONYONETHRILLERTV-LG_UK/playlist.m3u8"},{"n":"Universal Action","g":"国际频道","l":"https://m.media-amazon.com/images/G/01/digital/video/Linear_Clean_Slate/universal_action_us._SL170_FMpng_.png","u":"https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/fd4a4071-8a85-4989-9e8b-446ace3b7127/4.m3u8"},{"n":"Universal Crime","g":"国际频道","l":"https://m.media-amazon.com/images/G/01/digital/video/Linear_Clean_Slate/Universal_Crime_FAST_TitleArt_White._SL170_FMpng_.png","u":"https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/8c099bf8-0c15-481f-a109-1a3162361da8/4.m3u8"},{"n":"Universal Monsters","g":"国际频道","l":"","u":"https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/b0f73b6d-7181-4046-ad5f-62f4efa641c3/4.m3u8"},{"n":"Universal Movies","g":"国际频道","l":"https://m.media-amazon.com/images/G/01/LCXO_Station_Logos/UniversalMovies-72-dpi-1920-x-1080-16-9-logo-aplha-channel-freevee-PNG_Jan_2025._SL170_FMpng_.png","u":"https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/e7275bfb-fb8d-49d8-969f-854481fa7e71/4.m3u8"},{"n":"Universal Western","g":"国际频道","l":"https://m.media-amazon.com/images/G/01/digital/video/Linear_Clean_Slate/Universal_Westerns_FAST_TitleArt_White._SL170_FMpng_.png","u":"https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/a121f0f1-6195-47d3-aaeb-aebe124b0511/4.m3u8"},{"n":"WION","g":"国际频道","l":"","u":"https://d7x8z4yuq42qn.cloudfront.net/index_7.m3u8"},{"n":"Wild Earth","g":"国际频道","l":"","u":"https://wildearth-plex.amagi.tv/masterR1080p.m3u8"},{"n":"万荣综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/万荣综合.png","u":"http://60.222.246.220:19433/hls1.m3u8"},{"n":"上海教育","g":"地方频道","l":"","u":"http://tencent-live.setv.sh.cn/live/programme_setvweb.m3u8?txSecret=fd19aacaed289e44e3f6d8baa5485a41&txTime=82DF98A7"},{"n":"上虞新商都","g":"地方频道","l":"https://livecdn.zbds.org/logo/上虞新商都.png","u":"http://l.cztvcloud.com/channels/lantian/SXshangyu3/720p.m3u8"},{"n":"上虞综合","g":"地方频道","l":"","u":"http://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8"},{"n":"九台综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/九台综合.png","u":"http://stream10.jlntv.cn/jiutaitv/sd/live.m3u8"},{"n":"云南娱乐","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/云南娱乐.png","u":"https://hwapi.yntv.net/62hdvf/q9vs1b.m3u8"},{"n":"云南都市","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/云南都市.png","u":"https://hwapi.yntv.net/62hdvf/rjwt14.m3u8"},{"n":"云霄综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/云霄综合.png","u":"https://live.zzyxxw.com:2443/live/xwzh.m3u8"},{"n":"井研综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/井研综合.png","u":"http://tvfile.jyrmt.cn/nmip-media/channellive/channel104452/playlist.m3u8"},{"n":"亳州农村","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/亳州农村.png","u":"http://zbbf2.ahbztv.com/live/418.m3u8"},{"n":"任丘综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/任丘综合.png","u":"https://jwcdnqx.hebyun.com.cn/live/rqtv1/1500k/tzwj_video.m3u8"},{"n":"余姚姚江文化","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/余姚姚江文化.png","u":"https://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8"},{"n":"余姚综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/余姚综合.png","u":"https://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8"},{"n":"余杭未来E","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/余杭未来E.png","u":"http://l.cztvcloud.com/channels/lantian/SXyuhang3/720p.m3u8"},{"n":"余杭综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/余杭综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXyuhang1/720p.m3u8"},{"n":"兴隆综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/兴隆综合.png","u":"https://jwcdnqx.hebyun.com.cn/live/xlzh/1500k/tzwj_video.m3u8"},{"n":"南京教科","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/南京教科.png","u":"http://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8"},{"n":"南京科教","g":"地方频道","l":"","u":"https://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8"},{"n":"南宁娱乐","g":"地方频道","l":"","u":"http://hls.nntv.cn/nnlive/YSYL_244.m3u8"},{"n":"南宁文旅","g":"地方频道","l":"","u":"https://hls.nntv.cn/nnlive/WLSH_24.m3u8"},{"n":"南宁都市生活","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/南宁都市生活.png","u":"http://615bbf179ba53515dccad7b1da5d1ad9.livehwc3.cn/hls.nntv.cn/nnlive/WLSH_24.m3u8?sub_m3u8=true&edge_slice=true&user_session_id=2598844eaee8a4265e706fc14b3fc11d"},{"n":"古县综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/古县综合.png","u":"https://l2fpdktp.live.sxmty.com/live/hls/e4c3b363cc4549788e2d983f403e07db/d99ce1eb686e41b9afc888110bd95aa7.m3u8?zshanxd"},{"n":"句容党建","g":"地方频道","l":"https://livecdn.zbds.org/logo/句容党建.png","u":"http://jrlive.jrntv.com/live/_definst_/dangjians/playlist.m3u8?%E5%85%B3%E6%B3%A8%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7[%E6%99%B4%E5%9B%AD]"},{"n":"句容生活","g":"地方频道","l":"https://livecdn.zbds.org/logo/句容生活.png","u":"http://jrlive.jrntv.com/live/_definst_/shenghuos/playlist.m3u8?%E5%85%B3%E6%B3%A8%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7[%E6%99%B4%E5%9B%AD]"},{"n":"名山综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/名山综合.png","u":"https://m3u8channel-bx.yunxya.com/nmip-media/channellive/channel104666/playlist.m3u8"},{"n":"嘉峪关综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/嘉峪关综合.png","u":"http://play.kankanlive.com/live/1720583434627241.m3u8"},{"n":"天祝综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/天祝综合.png","u":"https://play.kankanlive.com/live/1656487214793905.m3u8"},{"n":"定襄综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/定襄综合.png","u":"http://lbyzztfe.live.sxmty.com/live/hls/645ff4c60e0a49f0a203abbd73dd8be9/0720e665f10f48e98c9639f4f492fb4a-1.m3u8?zshanxd"},{"n":"嵊泗综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/嵊泗综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8?zzhed"},{"n":"平泉综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/平泉综合.png","u":"https://jwcdnqx.hebyun.com.cn/live/pqzh/1500k/tzwj_video.m3u8"},{"n":"平湖民生休闲","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/平湖民生休闲.png","u":"http://l.cztvcloud.com/channels/lantian/SXpinghu2/720p.m3u8"},{"n":"广东民生","g":"地方频道","l":"https://livecdn.zbds.org/logo/广东民生.png","u":"http://183.11.239.36:808/hls/18/index.m3u8"},{"n":"广安公共","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/广安公共.png","u":"http://live1.gatv.com.cn:85/live/GGPD.m3u8"},{"n":"广德生活","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/广德生活.png","u":"https://live.gdtv.ah.cn/live/newsTV.m3u8"},{"n":"广西国际","g":"地方频道","l":"https://livecdn.zbds.org/logo/广西国际.png","u":"https://hlscdn.liangtv.cn/live/0234c48e0bc24fe1b41b9999a253e581/1075ee38e04f490690f6a36a16e09c79.m3u8"},{"n":"庆元综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/庆元综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXqingyuan1/720p.m3u8"},{"n":"延边2","g":"地方频道","l":"https://livecdn.zbds.org/logo/延边2.png","u":"http://stream5.jlntv.cn/wq/playlist.m3u8"},{"n":"开化国家公园","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/开化国家公园.png","u":"http://l.cztvcloud.com/channels/lantian/SXkaihua2/720p.m3u8?zzhed"},{"n":"德惠综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/德惠综合.png","u":"http://stream11.jlntv.cn/dehuitv/sd/live.m3u8"},{"n":"怀仁综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/怀仁综合.png","u":"https://1yp7hc5p.live.sxmty.com/live/hls/bff8529922344209985b6e49baa9555a/efa2543628fc4a7ea93d3d6c975f77dc-1.m3u8"},{"n":"文化旅游","g":"地方频道","l":"","u":"https://live.0593tv.cn/live/d1znvar7tabf.m3u8"},{"n":"文成综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/文成综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXwencheng1/720p.m3u8?zzhed"},{"n":"文旅纪录","g":"地方频道","l":"","u":"https://nklive.nbs.cn/hls/9b2005c4-046c-422f-ba45-e6adc4f4de07/index.m3u8"},{"n":"新昌生活","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/新昌生活.png","u":"http://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8"},{"n":"新沂生活","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/新沂生活.png","u":"http://live.xysrmt.cn/shpd/sd/live.m3u8?zjiangsd"},{"n":"普陀电视台","g":"地方频道","l":"https://livecdn.zbds.org/logo/普陀电视台.png","u":"https://l.cztvcloud.com/channels/lantian/SXputuo1/720p.m3u8"},{"n":"来宾综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/来宾综合.png","u":"http://zb.gxlbamc.com:1935/live/lbzh.stream/playlist.m3u8"},{"n":"松阳综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/松阳综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8"},{"n":"梨园","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/梨园.png","u":"https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=41543190cdf375f1c73207222bb96542&wsTime=1769313549"},{"n":"武进生活","g":"地方频道","l":"https://livecdn.zbds.org/logo/武进生活.png","u":"http://live.wjyanghu.com/live/CH2.m3u8"},{"n":"民生休闲","g":"地方频道","l":"","u":"http://ali-xwl.cztv.com/live/channel061080Plxw.m3u8"},{"n":"永昌综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/永昌综合.png","u":"https://play.kankanlive.com/live/1652755738635915.m3u8"},{"n":"汪清综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/汪清综合.png","u":"http://stream5.jlntv.cn/wq/sd/live.m3u8"},{"n":"汾西综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/汾西综合.png","u":"https://qmmqvzoz.live.sxmty.com/live/hls/f24f8a390c084386a564074c9260100c/be3fdf07606145739ab2c4b80fe0136a.m3u8?zshanxd"},{"n":"沐川综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/沐川综合.png","u":"http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8?zsicd"},{"n":"河北4K","g":"地方频道","l":"","u":"https://event.pull.hebtv.com:443/live/live101.m3u8"},{"n":"河北农民","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/河北农民.png","u":"https://jwcdnqx.hebyun.com.cn/live/clzhpd/1500k/tzwj_video.m3u8?zhebd"},{"n":"洞头综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/洞头综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXdongtou1/720p.m3u8?zzhed?"},{"n":"浙江休闲台","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/浙江休闲台.png","u":"http://ali-m-l.cztv.com/channels/lantian/channel006/720p.m3u8"},{"n":"浙江教育","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/浙江教育.png","u":"http://ali-m-l.cztv.com/channels/lantian/channel04/720p.m3u8"},{"n":"浙江数码时代","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/浙江数码时代.png","u":"http://ali-m-l.cztv.com/channels/lantian/channel12/720p.m3u8"},{"n":"浙江留学","g":"地方频道","l":"https://livecdn.zbds.org/logo/浙江留学.png","u":"http://ali-vl.cztv.com/channels/lantian/channel009/360p.m3u8"},{"n":"浙江经济生活","g":"地方频道","l":"https://livecdn.zbds.org/logo/浙江经济生活.png","u":"http://ali-m-l.cztv.com/channels/lantian/channel03/1080p.m3u8#https://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8#http://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8"},{"n":"浙江遂昌","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/浙江遂昌.png","u":"http://l.cztvcloud.com/channels/lantian/SXsuichang1/720p.m3u8"},{"n":"浙江钱江频道","g":"地方频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/浙江钱江频道.png","u":"http://ali-m-l.cztv.com/channels/lantian/channel02/1080p.m3u8"},{"n":"清河经济综艺","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/清河经济综艺.png","u":"https://jwcdnqx.hebyun.com.cn/live/qinghe1/1500k/tzwj_video.m3u8"},{"n":"湖州公共民生","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/湖州公共民生.png","u":"http://hzcm-live.media.hugd.com/1e6b554b9ab74513958c0e1ffe664d22/9acaa7634309494cb29a85eb12136607.m3u8?auth_key=2272900830-9a2389b8bf4e49d580d4ad807423d326-0-ea78a5c7a678c436263582d368f5009e"},{"n":"湖州文化娱乐","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/湖州文化娱乐.png","u":"http://hzcm-live.media.hugd.com/613c47f0ab0d4eaa98b21378d0db6ded/0051d31c9dd543a7825eea4e49675b2a.m3u8?auth_key=2277598059-0a5ebfa1c0dc4671b42a60810fc37039-0-fa625b7d1feab612062453c12e3c8887"},{"n":"玛纳斯综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/玛纳斯综合.png","u":"http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd,"},{"n":"璧山综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/璧山综合.png","u":"http://222.179.42.129:8181/hls1.m3u8"},{"n":"甘南县综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/甘南县综合.png","u":"https://stream.hrbtv.net/zxpd/sd/live.m3u8"},{"n":"白银综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/白银综合.png","u":"http://play.kankanlive.com/live/1720408089419110.m3u8"},{"n":"看东方4K","g":"地方频道","l":"","u":"http://bp-resource-dfl.bestv.cn/148/3/video.m3u8"},{"n":"祁门综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/祁门综合.png","u":"http://zbbf2.ahbztv.com/live/416.m3u8?zanhd"},{"n":"福州生活","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/福州生活.png","u":"http://live.zohi.tv:80/video/s10001-fztv-3/index.m3u8"},{"n":"福建公共","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/福建公共.png","u":"https://live.264788.xyz/channel/fujianxiangcungonggong?streamid=1cf7fc3a8f6d160c33b43c2f9507a0cc&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"福建旅游","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/福建旅游.png","u":"https://live.264788.xyz/channel/fujianlvyou?streamid=fc58882de71ce4575b66002f2475226b&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"经济生活","g":"地方频道","l":"","u":"http://ali-xwl.cztv.com/live/channel031080Plxw.m3u8"},{"n":"缙云综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/缙云综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXjinyun1/720p.m3u8?zzhed"},{"n":"苏州娱乐","g":"地方频道","l":"","u":"https://live-auth.51kandianshi.com/szgd/csztv4.m3u8"},{"n":"营山电视台","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/营山电视台.png","u":"http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8?zsicd#http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8"},{"n":"萧山生活","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/萧山生活.png","u":"http://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8?zzhed?"},{"n":"萧山综合","g":"地方频道","l":"","u":"http://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8"},{"n":"西峰综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/西峰综合.png","u":"https://play.kankanlive.com/live/1683944827526991.m3u8"},{"n":"象山综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/象山综合.png","u":"http://play-sh13.quklive.com/live/1702360350551252.m3u8?auth_key=2037107484-800189c57a5a44d3b823b60cf84f6756-0-a6f6828a62d5c167cff5e68735fa0d39"},{"n":"遂昌综合","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/遂昌综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXsuichang1/720p.m3u8?zzhed"},{"n":"钱江都市","g":"地方频道","l":"","u":"http://ali-xwl.cztv.com/live/channel021080Plxw.m3u8"},{"n":"铜梁综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/铜梁综合.png","u":"http://183.64.174.171:40123/ch1.m3u8?zzhongqd"},{"n":"镇江二套社会民生","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/镇江二套社会民生.png","u":"http://zjtv-wshls.homecdn.com/live/2aa16.m3u8"},{"n":"长子综合","g":"地方频道","l":"https://livecdn.zbds.org/logo/长子综合.png","u":"https://www.wxhcgbds.com:8081/channelTv/WXTV_1.m3u8?zshanxd"},{"n":"长白山电视台","g":"地方频道","l":"https://livecdn.zbds.org/logo/长白山电视台.png","u":"http://stream8.jlntv.cn/cbstv/sd/live.m3u8?zjild"},{"n":"长白朝语","g":"地方频道","l":"https://www.xn--rgv465a.top/tvlogo/长白朝语.png","u":"http://hplayer1.juyun.tv:80/camera/11344136.m3u8"},{"n":"龙泉综合","g":"地方频道","l":"","u":"http://l.cztvcloud.com/channels/lantian/SXlongquan1/720p.m3u8"},{"n":"使徒行者","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/23734256"},{"n":"倚天屠龙记","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/23734246"},{"n":"刑事侦缉档案","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465856"},{"n":"创世纪","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465852"},{"n":"大唐双龙传","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465850"},{"n":"大时代","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/23865161"},{"n":"妙手仁心","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465853"},{"n":"寻秦记","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/30080146"},{"n":"封神榜","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465849"},{"n":"射雕英雄传","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/23824164"},{"n":"扫黄先锋","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465855"},{"n":"无心法师","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/30080233"},{"n":"楚汉骄雄","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465854"},{"n":"法政先锋","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/23863804"},{"n":"洗冤录","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465851"},{"n":"活佛济公3","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/23903123"},{"n":"笑看风云","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465858"},{"n":"西游记2","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465859"},{"n":"谈判专家","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/yy/1382735560"},{"n":"野蛮亲家","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/23863796"},{"n":"金枝欲孽","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465847"},{"n":"鉴证实录","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/23903183"},{"n":"陀枪师姐","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/29465857"},{"n":"鹿鼎记","g":"埋堆堆频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png","u":"https://live.metshop.top/huya/23650774"},{"n":"CCTV-世界地理","g":"央视频道","l":"https://live.fanmingming.cn/tv/世界地理.png","u":"http://dassby.qqff.top:99/live/世界地理/index.m3u8"},{"n":"CCTV-央视台球","g":"央视频道","l":"https://live.fanmingming.cn/tv/央视台球.png","u":"http://dassby.qqff.top:99/live/央视台球/index.m3u8"},{"n":"CCTV-央视高网","g":"央视频道","l":"https://live.fanmingming.cn/tv/央视高网.png","u":"http://dassby.qqff.top:99/live/高尔夫网球/index.m3u8"},{"n":"CCTV-女性时尚","g":"央视频道","l":"https://live.fanmingming.cn/tv/女性时尚.png","u":"http://dassby.qqff.top:99/live/女性时尚/index.m3u8"},{"n":"CCTV-怀旧剧场","g":"央视频道","l":"https://live.fanmingming.cn/tv/怀旧剧场.png","u":"http://dassby.qqff.top:99/live/怀旧剧场/index.m3u8"},{"n":"CCTV-第一剧场","g":"央视频道","l":"https://live.fanmingming.cn/tv/第一剧场.png","u":"http://dassby.qqff.top:99/live/第一剧场/index.m3u8"},{"n":"CCTV-风云剧场","g":"央视频道","l":"https://live.fanmingming.cn/tv/风云剧场.png","u":"http://dassby.qqff.top:99/live/风云剧场/index.m3u8"},{"n":"CCTV-风云足球","g":"央视频道","l":"https://live.fanmingming.cn/tv/风云足球.png","u":"http://dassby.qqff.top:99/live/风云足球/index.m3u8"},{"n":"CCTV-风云音乐","g":"央视频道","l":"https://live.fanmingming.cn/tv/风云音乐.png","u":"http://dassby.qqff.top:99/live/风云音乐/index.m3u8"},{"n":"CCTV12","g":"央视频道","l":"https://tb.zbds.top/logo/CCTV12.png","u":"http://124.165.251.82:85/tsfile/live/0012_1.m3u8?key=txiptv&playlive=1&authid=0"},{"n":"CCTV13","g":"央视频道","l":"https://tb.zbds.top/logo/CCTV13.png","u":"http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8"},{"n":"CCTV16","g":"央视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/CCTV16.png","u":"http://gmxw.7766.org:808/hls/169/index.m3u8"},{"n":"CCTV17","g":"央视频道","l":"https://www.xn--rgv465a.top/tvlogo/CCTV-17.png","u":"https://live.264788.xyz/channel/cctv17?streamid=348c8c0c04a6d2b900e5a3bcb4af8ce1&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"CCTV3","g":"央视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/CCTV3.png","u":"http://gmxw.7766.org:808/hls/91/index.m3u8"},{"n":"CCTV5","g":"央视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/CCTV5.png","u":"http://gmxw.7766.org:808/hls/93/index.m3u8"},{"n":"CCTV怀旧剧场","g":"央视频道","l":"https://www.xn--rgv465a.top/tvlogo/怀旧剧场.png","u":"https://live.264788.xyz/channel/huaijiujuchang?streamid=7e5d1abdddde08f588234f3f640f75ff&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"CCTV文化精品","g":"央视频道","l":"https://www.xn--rgv465a.top/tvlogo/文化精品.png","u":"https://live.264788.xyz/channel/yangshiwenhuajingpin?streamid=bc185d1ef1e528922e83efd845006277&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"CCTV第一剧场","g":"央视频道","l":"https://www.xn--rgv465a.top/tvlogo/第一剧场.png","u":"https://live.264788.xyz/channel/diyijuchang?streamid=e9b0fb1ca135a4aeae12944494883794&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"CGTN法语","g":"央视频道","l":"https://live.fanmingming.cn/tv/CGTN法语.png","u":"http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8"},{"n":"CGTN西语","g":"央视频道","l":"https://live.fanmingming.cn/tv/CGTN西语.png","u":"https://0472.org/hls/cgtnx.m3u8"},{"n":"CGTN记录","g":"央视频道","l":"https://live.fanmingming.cn/tv/CGTN纪录.png","u":"https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8"},{"n":"CGTN阿语","g":"央视频道","l":"https://live.fanmingming.cn/tv/CGTN阿语.png","u":"https://0472.org/hls/cgtna.m3u8"},{"n":"兵器科技","g":"央视频道","l":"https://www.xn--rgv465a.top/tvlogo/兵器科技.png","u":"https://live.264788.xyz/channel/bingqikeji?streamid=6fc55a0966bdad1e1cdf39a4d37dd776&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"支持作者","g":"央视频道","l":"","u":"https://vd2.bdstatic.com/mda-sctj0f6r4u1bpebc/1080p/cae_h264/1774706523506678171/mda-sctj0f6r4u1bpebc.mp4"},{"n":"少儿频道","g":"少儿频道","l":"","u":"http://ali-xwl.cztv.com/live/channel081080Plxw.m3u8"},{"n":"河北少儿","g":"少儿频道","l":"https://live.fanmingming.cn/tv/河北少儿.png","u":"http://1.94.31.214/php/hebei.php?id=sekj"},{"n":"浙江少儿","g":"少儿频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/Zhejiang6.png","u":"https://ali-m-l.cztv.com/channels/lantian/channel008/1080p.m3u8"},{"n":"福州少儿","g":"少儿频道","l":"https://www.xn--rgv465a.top/tvlogo/福州少儿.png","u":"http://live.zohi.tv/video/s10001-fztv-4/index.m3u8"},{"n":"韩国EBS少儿","g":"少儿频道","l":"https://live.fanmingming.cn/tv/韩国EBS少儿.png","u":"http://ebsonairios.ebs.co.kr/ebsutablet500k/tablet500k/playlist.m3u8"},{"n":"上虞文化影院","g":"影视频道","l":"https://livecdn.zbds.org/logo/上虞文化影院.png","u":"http://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8"},{"n":"刀刀影院","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/747764"},{"n":"刘德华电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11342424"},{"n":"功夫电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11352941"},{"n":"古天乐电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/29982675"},{"n":"句容影院","g":"影视频道","l":"https://livecdn.zbds.org/logo/句容影院.png","u":"http://jrlive.jrntv.com/live/_definst_/yingshis/chunklist_w1994429382.m3u8?zjiangsd"},{"n":"周星驰电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11342412"},{"n":"强森电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/21059581"},{"n":"怪兽电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/21059577"},{"n":"成龙电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11342386"},{"n":"战争电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/21059574"},{"n":"教科影院","g":"影视频道","l":"","u":"http://ali-xwl.cztv.com/live/channel041080Plxw.m3u8"},{"n":"末日电影合集","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/yy/1354889019"},{"n":"李连杰电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11342390"},{"n":"林正英电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11342421"},{"n":"枪战电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/21059579"},{"n":"武侠电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11342427"},{"n":"沈腾电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11601968"},{"n":"狄仁杰电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/30080229"},{"n":"玄幻电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11342414"},{"n":"王晶电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11602058"},{"n":"甄子丹电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11352935"},{"n":"电影丧尸片","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_丧尸片.png","u":"http://live.metshop.top/huya/21059578?cdn=alicdn"},{"n":"电影八点档","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_八点档.png","u":"http://live.metshop.top/huya/880261?cdn=alicdn"},{"n":"电影刘德华","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_刘德华.png","u":"http://live.metshop.top/huya/11342424?cdn=alicdn"},{"n":"电影功夫片","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_功夫片.png","u":"http://live.metshop.top/huya/11352941?cdn=alicdn"},{"n":"电影动作电影","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_动作电影.png","u":"http://live.metshop.top/huya/11602077?cdn=alicdn"},{"n":"电影周星星","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_周星星.png","u":"http://live.metshop.top/huya/11336587?cdn=alicdn"},{"n":"电影喜剧专场","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_喜剧专场.png","u":"http://live.metshop.top/huya/11602044?cdn=alicdn"},{"n":"电影嫣然影厅","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_嫣然影厅.png","u":"http://live.metshop.top/huya/11601977?cdn=alicdn"},{"n":"电影战争片","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_战争片.png","u":"http://live.metshop.top/huya/21059574?cdn=alicdn"},{"n":"电影搞笑喜剧","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_搞笑喜剧.png","u":"http://live.metshop.top/huya/11342423?cdn=alicdn"},{"n":"电影梁家辉","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_梁家辉.png","u":"http://live.metshop.top/huya/11342429?cdn=alicdn"},{"n":"电影犯罪片","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_犯罪片.png","u":"http://live.metshop.top/huya/11352974?cdn=alicdn"},{"n":"电影蜘蛛侠","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_蜘蛛侠.png","u":"http://live.metshop.top/huya/21059599?cdn=alicdn"},{"n":"电影谍战","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_谍战.png","u":"http://live.metshop.top/huya/21059585?cdn=alicdn"},{"n":"电影谍战片","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_谍战片.png","u":"http://live.metshop.top/huya/21059587?cdn=alicdn"},{"n":"电影贺岁","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_贺岁.png","u":"http://live.metshop.top/huya/11601971?cdn=alicdn"},{"n":"电影高分动作","g":"影视频道","l":"https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/电影_高分动作.png","u":"http://live.metshop.top/huya/11352884?cdn=alicdn"},{"n":"罪犯电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11352962"},{"n":"谍战电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/21059585"},{"n":"贺岁电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11601986"},{"n":"邵氏影院","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/4246519"},{"n":"韩国电影1","g":"影视频道","l":"https://live.fanmingming.cn/tv/韩国电影1.png","u":"https://stream.ads.ottera.tv/playlist.m3u8?network_id=595"},{"n":"韩国电影2","g":"影视频道","l":"https://live.fanmingming.cn/tv/韩国电影2.png","u":"https://stream.ads.ottera.tv/playlist.m3u8?network_id=743"},{"n":"风云剧场","g":"影视频道","l":"https://www.xn--rgv465a.top/tvlogo/风云剧场.png","u":"https://live.264788.xyz/channel/fengyunjuchang?streamid=31e7b5b7032d25dd215a4069cdee1a48&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"},{"n":"黄渤电影","g":"影视频道","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11352876"},{"n":"四川科教","g":"数字频道","l":"https://gitee.com/suxuang/epglogo/raw/master/sichuan/Sichuan7.png","u":"http://182.150.115.21:8030/pcgacg/pcgacg_0.m3u8"},{"n":"重温经典","g":"数字频道","l":"https://live.fanmingming.cn/tv/重温经典.png","u":"http://8.138.7.223/tv/cwjd.php"},{"n":"冰冰影剧","g":"斗鱼影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/74374"},{"n":"华语影视","g":"斗鱼影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/3928"},{"n":"古装武侠","g":"斗鱼影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/2793084"},{"n":"斗鱼港剧","g":"斗鱼影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/5061550"},{"n":"橙记港剧","g":"斗鱼影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/4549169"},{"n":"热门港剧","g":"斗鱼影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/5522351"},{"n":"经典剧集","g":"斗鱼影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/6863367"},{"n":"贝爷求生","g":"斗鱼影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/斗鱼.png","u":"http://www.goodiptv.club/douyu/9661369"},{"n":"ABC News","g":"新闻频道","l":"","u":"https://d4ybyqrhce41r.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-xumo-linear-nbcu-hlsv3/master.m3u8?ads.channelId=99991626"},{"n":"BBC News","g":"新闻频道","l":"","u":"https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8"},{"n":"CBC News","g":"新闻频道","l":"https://i.imgur.com/1EqQGKS.png","u":"https://dbrb49pjoymg4.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-ams-aws/master.m3u8?ads.xumo_channelId=99991276"},{"n":"GB News","g":"新闻频道","l":"","u":"https://rakutenaa-lightning-gbnews-rakuten-ccoa9.amagi.tv/playlist/rakutenAA-lightning-gbnews-rakuten/playlist.m3u8"},{"n":"Global News","g":"新闻频道","l":"","u":"https://live.corusdigitaldev.com/groupb/live/3062d0e3-ed4c-4f47-8482-95648250f4b8/live.isml/.m3u8"},{"n":"NBC News Now","g":"新闻频道","l":"","u":"https://livehub-voidnet.onrender.com/cluster/streamcore/us/NBC_REDIS.m3u8"},{"n":"Newsmax","g":"新闻频道","l":"","u":"http://nmxlive.akamaized.net/hls/live/529965/Live_1/index.m3u8"},{"n":"One American News","g":"新闻频道","l":"","u":"https://oneamericanews-roku-us.amagi.tv/playlistR1080p.m3u8"},{"n":"RT News","g":"新闻频道","l":"","u":"https://rt-glb.rttv.com/dvr/rtnews/playlist_4500Kb.m3u8"},{"n":"Sky News","g":"新闻频道","l":"","u":"https://d39chvnxm26pgp.cloudfront.net/v1/master/72588bff830dec7b26d7cbbf5f3c24928aec5c03/cc-sthen6ms4vxgv-stage/WNSFO/ABR.m3u8"},{"n":"TVBS新闻台","g":"新闻频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/TVBS1.png","u":"http://61.221.215.25:8800/hls/9/index.m3u8"},{"n":"七台河新闻综合","g":"新闻频道","l":"https://live.fanmingming.cn/tv/七台河新闻综合.png","u":"http://live.qthnews.org.cn:1935/live/live1/800k/tzwj_video.m3u8"},{"n":"上虞新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/上虞新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8?zzhed"},{"n":"东莞新闻综合","g":"新闻频道","l":"https://live.fanmingming.cn/tv/东莞新闻综合.png","u":"https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8"},{"n":"中国蓝新闻","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/中国蓝新闻.png","u":"http://ali-m-l.cztv.com/channels/lantian/channel009/1080p.m3u8"},{"n":"云和新闻综合","g":"新闻频道","l":"https://live.fanmingming.cn/tv/云和新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8"},{"n":"余姚新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/余姚新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8"},{"n":"兰溪新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/兰溪新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXlanxi1/720p.m3u8"},{"n":"兵团五师双河新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/兵团五师双河新闻综合.png","u":"http://liveout.btzx.com.cn/62ds9e/4nxdih.m3u8?fbl="},{"n":"南京新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/南京新闻综合.png","u":"http://nklive.nbs.cn/hls/d511bc9d-a694-4453-b3a2-4fc842cc97a1/index.m3u8"},{"n":"南宁新闻","g":"新闻频道","l":"","u":"https://hls.nntv.cn/nnlive/XWZH_24.m3u8"},{"n":"台视新闻","g":"新闻频道","l":"https://live.fanmingming.cn/tv/台视新闻.png","u":"http://38.64.72.148/hls/modn/list/4013/chunklist1.m3u8"},{"n":"哈尔滨新闻综合","g":"新闻频道","l":"https://live.fanmingming.cn/tv/哈尔滨新闻综合.png","u":"http://stream.hrbtv.net/xwzh/sd/live.m3u8?zheild"},{"n":"哈尔滨资讯","g":"新闻频道","l":"https://livecdn.zbds.org/logo/哈尔滨资讯.png","u":"http://stream.hrbtv.net/zxpd/sd/live.m3u8"},{"n":"嘉兴新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/嘉兴新闻综合.png","u":"http://live.zohi.tv/video/s10001-fztv-1/index.m3u8"},{"n":"固镇新闻","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/固镇新闻.png","u":"http://www.guzhenm.com:7001/hls/hd-live.m3u8"},{"n":"太谷新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/太谷新闻综合.png","u":"https://p2.vzan.com/slowlive/596867413819827251/live.m3u8?zbid=1725814272&amp;amp;tpid=1516989100&amp;amp;type=0"},{"n":"嵊州新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/嵊州新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8?zzhed#http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8"},{"n":"平湖新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/平湖新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXpinghu1/720p.m3u8?zzhed"},{"n":"平遥新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/平遥新闻综合.png","u":"https://tntgjhjb.live.sxmty.com/live/hls/3a4585ac11ec4e1bb07b419101b370c3/baf63e2b313440c2a25d7859f9b73b05-1.m3u8?zshanxd"},{"n":"广州新闻","g":"新闻频道","l":"https://live.fanmingming.cn/tv/广州新闻.png","u":"http://tencentplay.gztv.com/live/xinwen.m3u8?txSecret=d2c2db0b598c02ec1b5623728434d367&txTime=18d57929bd3"},{"n":"庆元新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/庆元新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXqingyuan1/720p.m3u8?fbl="},{"n":"开化新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/开化新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXkaihua1/720p.m3u8?zzhed"},{"n":"张掖新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/张掖新闻综合.png","u":"https://play.kankanlive.com/live/1720583434627241.m3u8"},{"n":"新昌新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/新昌新闻综合.png","u":"https://l.cztvcloud.com/channels/lantian/SXxinchang1/720p.m3u8"},{"n":"新沂新闻","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/新沂新闻.png","u":"http://live.xysrmt.cn/xwzh/sd/live.m3u8?zjiangsd\""},{"n":"新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/新闻综合.png","u":"https://m3u8channel.yunxya.com/nmip-media/channellive/channel100028/playlist.m3u8"},{"n":"松潘新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/松潘新闻综合.png","u":"http://live.spccmc.com:90/live/spxwzh.m3u8"},{"n":"武义新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/武义新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXwuyi1/720p.m3u8"},{"n":"武进新闻","g":"新闻频道","l":"https://livecdn.zbds.org/logo/武进新闻.png","u":"https://live.wjyanghu.com/live/CH1.m3u8"},{"n":"民视新闻台","g":"新闻频道","l":"https://live.fanmingming.cn/tv/民视新闻台.png","u":"http://38.64.72.148:80/hls/modn/list/4012/chunklist1.m3u8"},{"n":"永嘉新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/永嘉新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXyongjia1/720p.m3u8"},{"n":"江夏新闻综合","g":"新闻频道","l":"https://live.fanmingming.cn/tv/江夏新闻综合.png","u":"http://59.175.226.142:280/gb28181/xwzh.m3u8?zhubd"},{"n":"江津新闻","g":"新闻频道","l":"https://tb.zbds.top/logo/江津新闻.png","u":"http://222.179.155.21:1935/ch1.m3u8?zzhongqd"},{"n":"汶川新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/汶川新闻综合.png","u":"http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8?zsicd#rtmp://tv.mcrm.org.cn:1935/channellive/tv01"},{"n":"浙江公共新闻","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/浙江公共新闻.png","u":"http://ali-m-l.cztv.com/channels/lantian/channel007/1080p.m3u8"},{"n":"浙江新闻","g":"新闻频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/Zhejiang5.png","u":"https://ali-m-l.cztv.com/channels/lantian/channel007/1080p.m3u8"},{"n":"海宁新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/海宁新闻综合.png","u":"https://p2hs.vzan.com/slowlive/317913155078575177/live.m3u8"},{"n":"湖州新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/湖州新闻综合.png","u":"http://hzcm-live.media.hugd.com/3f5fa7d64c7c46a38c6bd8ad35e836cc/65128273761b4731ae53729ea6dcf932.m3u8?auth_key=2277598215-9d21c15111244bea8d298c361d31a72e-0-d031198f58d44b0e91ba2e3f3b188865"},{"n":"滦平新闻","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/滦平新闻.png","u":"http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8"},{"n":"滨海新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/滨海新闻综合.png","u":"http://traffic.jbh.tjbh.com/live/bhtv10/playlist.m3u8"},{"n":"珲春新闻","g":"新闻频道","l":"https://tb.zbds.top/logo/珲春新闻.png","u":"http://stream8.jlntv.cn/hctv/sd/live.m3u8?zjild"},{"n":"缙云新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/缙云新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXjinyun1/720p.m3u8"},{"n":"舒兰新闻","g":"新闻频道","l":"https://tb.zbds.top/logo/舒兰新闻.png","u":"http://stream8.jlntv.cn/shulan/sd/live.m3u8?zjild"},{"n":"舒兰新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/舒兰新闻综合.png","u":"http://stream8.jlntv.cn/shulan/sd/live.m3u8?_upt=332db6421699196585"},{"n":"苍南新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/苍南新闻综合.png","u":"https://l.cztvcloud.com/channels/lantian/SXcangnan1/720p.m3u8"},{"n":"苏州新闻综合","g":"新闻频道","l":"https://gitee.com/suxuang/epglogo/raw/master/jiangsu/Suzhou1.png","u":"https://live-auth.51kandianshi.com/szgd/csztv1.m3u8"},{"n":"苏州生活资讯","g":"新闻频道","l":"https://gitee.com/suxuang/epglogo/raw/master/jiangsu/Suzhou5.png","u":"https://live-auth.51kandianshi.com/szgd/csztv5.m3u8"},{"n":"荆门新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/荆门新闻综合.png","u":"http://stream.jmtv.com.cn/xwzh/sd/live.m3u8"},{"n":"萧山新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/萧山新闻综合.png","u":"https://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8"},{"n":"衢江新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/衢江新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXqujiang1/720p.m3u8?zzhed"},{"n":"诸暨新闻综合","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/诸暨新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXzhuji3/720p.m3u8?zzhed"},{"n":"象山新闻综合","g":"新闻频道","l":"https://live.fanmingming.cn/tv/象山新闻综合.png","u":"http://l.cztvcloud.com/channels/lantian/SXxiangshan1/720p.m3u8"},{"n":"辉南新闻","g":"新闻频道","l":"https://tb.zbds.top/logo/辉南新闻.png","u":"http://stream5.jlntv.cn/hn/sd/live.m3u8?zjild"},{"n":"辉南新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/辉南新闻综合.png","u":"http://stream5.jlntv.cn/hn/sd/live.m3u8"},{"n":"邯郸新闻","g":"新闻频道","l":"https://www.xn--rgv465a.top/tvlogo/邯郸新闻.png","u":"https://jwcdnqx.hebyun.com.cn/live/hdxwzh/1500k/tzwj_video.m3u8"},{"n":"金川新闻综合","g":"新闻频道","l":"https://live.fanmingming.cn/tv/金川新闻综合.png","u":"http://live.jinchuanrmt.com:90/live/zhxw.m3u8?zsicd"},{"n":"镇江新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/镇江新闻综合.png","u":"http://cm-wshls.homecdn.com/live/2aa50.m3u8"},{"n":"雅安新闻综合","g":"新闻频道","l":"https://live.fanmingming.cn/tv/雅安新闻综合.png","u":"https://play.yunxya.com/channellive/xinwen.m3u8"},{"n":"龙游新闻综合","g":"新闻频道","l":"https://livecdn.zbds.org/logo/龙游新闻综合.png","u":"https://l.cztvcloud.com/channels/lantian/SXlongyou1/720p.m3u8"},{"n":"1987年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://txmov2.a.kwimgs.com/bs3/video-hls/5195746663405928031_hlsb.m3u8"},{"n":"1988年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://txmov2.a.kwimgs.com/bs3/video-hls/5216575810935394655_hlsb.m3u8"},{"n":"1989年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://txmov2.a.kwimgs.com/bs3/video-hls/5194620763762726260_hlsb.m3u8"},{"n":"1993年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/22/BMjAyMzAxMTMyMjEwMDNfNDAzMDAxOTlfOTM1MTIzMzYwODJfMF8z_b_B647d10e431b4cc5e48e6c77347d69021.mp4"},{"n":"1994年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/22/BMjAyMzAxMTMyMjEwMDNfNDAzMDAxOTlfOTM1MTIzMzYxMjNfMF8z_b_B3dde97f36273f04403d4dc5eec611a35.mp4"},{"n":"1995年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQwNzVfMF8z_b_B811c0dec6b9a3d3074a18522c185010a.mp4"},{"n":"1996年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/22/BMjAyMzAxMTMyMjEwMDNfNDAzMDAxOTlfOTM1MTIzMzYxNTJfMF8z_b_Bd841eae10ab1c9955ef55fbedfae6c45.mp4"},{"n":"2000年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/21/BMjAyMzAxMTMyMTE4MzRfNDAzMDAxOTlfOTM1MDY4ODIxMTNfMF8z_b_Bdddf4e7ef0ff6cfd477857bb40e78419.mp4"},{"n":"2001年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQyMDFfMF8z_b_B70592cb7c4054e9cabb675e849bbf4bd.mp4"},{"n":"2002年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/21/BMjAyMzAxMTMyMTE4MzRfNDAzMDAxOTlfOTM1MDY4ODIxNDdfMF8z_b_Ba6271d10b7e6cfae83759033a091f257.mp4"},{"n":"2003年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/14/23/BMjAyMzAxMTQyMzQxNDdfNDAzMDAxOTlfOTM2MTU0MTk1NDFfMF8z_b_B182749d2cd2ea9323639254af385f24b.mp4"},{"n":"2004年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/21/BMjAyMzAxMTMyMTE4MzRfNDAzMDAxOTlfOTM1MDY4ODIxOTVfMF8z_b_B86c4430b82ff5a7f4e8132f6ee558536.mp4"},{"n":"2005年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQyMzhfMF8z_b_B35ad7cc86aec8fc9e5ddfb31fc7bed63.mp4"},{"n":"2006年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQyNzlfMF8z_b_Bbc3703fc331dc994c50859c19aad28ff.mp4"},{"n":"2007年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQzMjNfMF8z_b_B00b069c7899976459ceeaa99353dfefe.mp4"},{"n":"2009年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQzOTBfMF8z_b_B29a36a85e0277f6c2a1f033ef7c10708.mp4"},{"n":"2010年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQ0MjlfMF8z_b_B8818807a00eed329a69fb494f405bd43.mp4"},{"n":"2013年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQ1NjNfMF8z_b_B4fea55408dca4471a68a963ae096be59.mp4"},{"n":"2014年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/06/16/BMjAyMzAxMDYxNjMxMTNfNDAzMDAxOTlfOTI4OTY2ODAzNjlfMF8z_b_Bdee65c77f9e7b2120a185c919dad81d2.mp4"},{"n":"2018年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://alimov2.a.kwimgs.com/upic/2023/01/06/16/BMjAyMzAxMDYxNjMxMTRfNDAzMDAxOTlfOTI4OTY2ODE2MTBfMF8z_b_B11a778e34390a21de42d407e94f45b91.mp4"},{"n":"2024年春晚","g":"春晚频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/春晚.png","u":"https://p2.bdstatic.com/rtmp.liveshow.lss-user.baidubce.com/live/stream_bduid_6488563992_8982723413/merged_1707497046297_88536_25144_41936.m3u8"},{"n":"三立戏剧","g":"港澳台频道","l":"","u":"http://61.221.215.25:8800/hls/41/index.m3u8"},{"n":"港台电视31","g":"港澳台频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/RTHK31.png","u":"https://cdn5.163189.xyz/live/rthk31/stream.m3u8"},{"n":"港台电视32","g":"港澳台频道","l":"https://gitee.com/suxuang/TVlogo/raw/main/img/RTHK32.png","u":"https://cdn5.163189.xyz/live/rthk32/stream.m3u8"},{"n":"环球电视","g":"港澳台频道","l":"https://live.fanmingming.cn/tv/环球电视台.png","u":"http://utv1.hqtvzb.com:9999/hls/world.m3u8"},{"n":"纬来精采","g":"港澳台频道","l":"https://gitee.com/suxuang/epglogo/raw/master/gangaotai/Weilai7.png","u":"http://61.221.215.25:8800/hls/48/index.m3u8"},{"n":"美亚C+","g":"港澳台频道","l":"https://gitee.com/suxuang/logo/raw/master/logo/美亚C.png","u":"http://ottproxy2.ist.ooo/livehls/MOB-U1-NO/03.m3u8"},{"n":"耀才财经","g":"港澳台频道","l":"https://live.fanmingming.cn/tv/耀才财经.png","u":"https://v3.mediacast.hk/webcast/bshdlive-pc/chunklist_w99771165.m3u8"},{"n":"倩女幽魂道道道","g":"点播电影","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电影.png","u":"http://jsmov2.a.yximgs.com/bs3/video-hls/5216294367991385255_hlsb.m3u8"},{"n":"龙门飞甲","g":"点播电影","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电影.png","u":"http://jsmov2.a.yximgs.com/bs3/video-hls/5203346449046555193_hlsb.m3u8"},{"n":"东阳影视生活","g":"电影频道","l":"https://www.xn--rgv465a.top/tvlogo/东阳影视生活.png","u":"http://l.cztvcloud.com/channels/lantian/SXdongyang1/720p.m3u8"},{"n":"三国演义","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/三国演义.png","u":"https://live.metshop.top/huya/11602081"},{"n":"与凤行","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/26355866"},{"n":"乌龙闯情关","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/乌龙闯情关.png","u":"https://live.metshop.top/huya/26355767"},{"n":"亮剑","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/亮剑.png","u":"https://live.metshop.top/huya/30080238"},{"n":"仙剑奇侠传","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/仙剑奇侠传.png","u":"https://live.metshop.top/yy/1382749903"},{"n":"伪装者","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/伪装者.png","u":"https://live.metshop.top/yy/1354936244"},{"n":"唐诡之西行","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/26355763"},{"n":"士兵突击","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/士兵突击.png","u":"https://live.metshop.top/huya/11342430"},{"n":"大秦赋","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/23903130"},{"n":"天龙八部","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/天龙八部.png","u":"https://live.metshop.top/huya/20985816"},{"n":"如懿传","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/29465868"},{"n":"少年包青天第一部","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/少年包青天1.png","u":"https://live.metshop.top/huya/11352958"},{"n":"少年包青天第三部","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/少年包青天3.png","u":"https://live.metshop.top/yy/1382736814"},{"n":"少年包青天第二部","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/少年包青天2.png","u":"https://live.metshop.top/huya/11342425"},{"n":"庆余年","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/庆余年.png","u":"https://live.metshop.top/huya/11352960"},{"n":"康熙微服私访记","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/11342418"},{"n":"康熙王朝","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/康熙王朝.png","u":"https://live.metshop.top/huya/11352940"},{"n":"延禧攻略","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/延禧攻略.png","u":"https://live.metshop.top/huya/26355864"},{"n":"我是特种兵之利刃出鞘","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/利刃出鞘.png","u":"https://live.metshop.top/yy/37999586"},{"n":"新三国","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/新三国.png","u":"https://live.metshop.top/huya/11352944"},{"n":"新三国（斗鱼）","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/新三国.png","u":"https://live.metshop.top/douyu/5908256"},{"n":"新水浒传","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/新水浒.png","u":"https://live.metshop.top/huya/11342384"},{"n":"新白娘子传奇","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/新白娘子传奇.png","u":"https://live.metshop.top/yy/1354490667"},{"n":"柳舟计","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/23860039"},{"n":"梦中的那片海","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/26355765"},{"n":"欢乐颂","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/yy/1382735624"},{"n":"永夜星河","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/23734169"},{"n":"流水迢迢","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/23865036"},{"n":"爱情公寓","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/爱情公寓.png","u":"https://live.metshop.top/huya/11336726"},{"n":"爱情公寓（斗鱼）","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/爱情公寓.png","u":"https://live.metshop.top/douyu/4105989"},{"n":"父母爱情","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/yy/1354926650"},{"n":"特种兵之火凤凰","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/特种兵之火凤凰.png","u":"https://live.metshop.top/huya/29982636"},{"n":"狂飙","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/狂飙.png","u":"https://live.metshop.top/yy/1355142167"},{"n":"玫瑰的故事","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/23865142"},{"n":"知否知否","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/yy/21881901"},{"n":"神探狄仁杰第一部","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/神探狄仁杰1.png","u":"https://live.metshop.top/yy/1354930934"},{"n":"神探狄仁杰第三部","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/神探狄仁杰3.png","u":"https://live.metshop.top/douyu/6027991"},{"n":"神探狄仁杰第二部","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/神探狄仁杰2.png","u":"https://live.metshop.top/douyu/12655359"},{"n":"神雕侠侣","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/神雕侠侣.png","u":"https://live.metshop.top/huya/11352964"},{"n":"笑傲江湖","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/笑傲江湖.png","u":"https://live.metshop.top/huya/26355790"},{"n":"芈月传","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/11352975"},{"n":"西游记","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/电视剧.png","u":"https://live.metshop.top/huya/26355861"},{"n":"西游记后传","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/西游记后传.png","u":"https://live.metshop.top/yy/1353392400"},{"n":"西游记续集","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/西游记续集.png","u":"https://live.metshop.top/douyu/3113309"},{"n":"铁齿铜牙纪晓岚","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/铁齿铜牙纪晓岚.png","u":"https://live.metshop.top/huya/11342396"},{"n":"陈情令","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/陈情令.png","u":"https://live.metshop.top/huya/29465862"},{"n":"隋唐英雄传","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/隋唐英雄传.png","u":"https://live.metshop.top/yy/1352475619"},{"n":"雪豹","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/雪豹.png","u":"https://live.metshop.top/huya/29580970"},{"n":"鬼吹灯之云南虫谷","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/云南虫谷.png","u":"https://live.metshop.top/huya/11352898"},{"n":"鬼吹灯之怒晴湘西","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/怒晴湘西.png","u":"https://live.metshop.top/huya/11602075"},{"n":"鬼吹灯之精绝古城","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/精绝古城.png","u":"https://live.metshop.top/huya/11352871"},{"n":"鬼吹灯之龙岭迷窟","g":"电视剧频道","l":"https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/龙岭迷窟.png","u":"https://live.metshop.top/huya/29465863"},{"n":"东丰","g":"纪录频道","l":"https://tb.zbds.top/logo/东丰.png","u":"http://stream5.jlntv.cn/df/sd/live.m3u8?zjild"},{"n":"九台","g":"纪录频道","l":"https://tb.zbds.top/logo/九台.png","u":"http://stream10.jlntv.cn/jiutaitv/sd/live.m3u8?zjild"},{"n":"兵团五师双河影","g":"纪录频道","l":"https://tb.zbds.top/logo/兵团五师双河影.png","u":"https://liveout.btzx.com.cn/62ds9e/6o77s4.m3u8?zxinjd"},{"n":"双辽","g":"纪录频道","l":"https://tb.zbds.top/logo/双辽.png","u":"http://stream5.jlntv.cn/sl/sd/live.m3u8?zjild"},{"n":"敦化一套","g":"纪录频道","l":"https://tb.zbds.top/logo/敦化一套.png","u":"http://stream8.jlntv.cn/dhtv/playlist.m3u8?zjild"},{"n":"柳河","g":"纪录频道","l":"https://tb.zbds.top/logo/柳河.png","u":"http://stream5.jlntv.cn/lh/sd/live.m3u8?zjild"},{"n":"桦甸","g":"纪录频道","l":"https://tb.zbds.top/logo/桦甸.png","u":"http://stream10.jlntv.cn/huadian/sd/live.m3u8?zjild"},{"n":"汪清","g":"纪录频道","l":"https://tb.zbds.top/logo/汪清.png","u":"http://stream5.jlntv.cn/wq/sd/live.m3u8?zjild"},{"n":"玛纳斯","g":"纪录频道","l":"https://tb.zbds.top/logo/玛纳斯.png","u":"http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd"},{"n":"白山公共","g":"纪录频道","l":"https://tb.zbds.top/logo/白山公共.png","u":"http://stream8.jlntv.cn/baishan2/playlist.m3u8?zjild"},{"n":"磐石","g":"纪录频道","l":"https://tb.zbds.top/logo/磐石.png","u":"http://stream5.jlntv.cn/ps/sd/live.m3u8?zjild"},{"n":"通化县","g":"纪录频道","l":"https://tb.zbds.top/logo/通化县.png","u":"http://stream5.jlntv.cn/thx/sd/live.m3u8?zjild"},{"n":"靖宇","g":"纪录频道","l":"https://tb.zbds.top/logo/靖宇.png","u":"http://stream8.jlntv.cn/jytv/sd/live.m3u8?zjild"},{"n":"龙井","g":"纪录频道","l":"https://tb.zbds.top/logo/龙井.png","u":"http://stream8.jlntv.cn/ljtv/sd/live.m3u8?zjild"},{"n":"宇宙科幻合集","g":"虎牙影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11342428"},{"n":"金庸武侠","g":"虎牙影视","l":"https://gitee.com/suxuang/logo/raw/master/mylogo/虎牙直播.png","u":"https://live.metshop.top/huya/11342435"},{"n":"AMC音乐","g":"音乐频道","l":"https://tb.zbds.top/logo/AMC音乐.png","u":"https://AMChls.wns.live/hls/stream.m3u8"},{"n":"音乐欣赏","g":"音乐频道","l":"https://tb.zbds.top/logo/音乐欣赏.png","u":"http://61.221.215.25:8800/hls/49/index.m3u8"},{"n":"风云音乐","g":"音乐频道","l":"https://www.xn--rgv465a.top/tvlogo/风云音乐.png","u":"https://live.264788.xyz/channel/fengyunyinyue?streamid=1b41fb9153cba3ee19bd5d1b323da27e&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk"}];
+var M3U_URL = 'https://raw.githubusercontent.com/970151336/task/main/data/iptv.m3u';
+
+var CHANNELS = BUILTIN;
+var state = { idx:-1, session:0, zwp:null, reconnect:0, rcTimer:null, lastT:-1, stallTicks:0 };
+/* 渲染直播源列表：内置默认源 + 用户添加的 M3U 播放列表 */
+function renderSources(){
+  var box=$('sources'); if(!box)return;
+  var html='';
+  PLAYLISTS.forEach(function(p){
+    var active=(p.id===activePl);
+    var cnt=p.channels&&p.channels.length?p.channels.length+' 频道':'未加载';
+    html+='<div class="src'+(active?' active':'')+'" data-id="'+esc(p.id)+'">'
+      +'<span class="tag">'+(p.builtin?'默认':'M3U')+'</span>'
+      +'<span style="flex:1;min-width:0"><span class="nm">'+esc(p.name)+'</span><br><span class="url">'+esc(p.url)+' · '+cnt+'</span></span>'
+      +(p.builtin?'':'<button class="del" data-del="'+esc(p.id)+'" title="移除">×</button>')
+      +'</div>';
+  });
+  box.innerHTML=html;
+  Array.prototype.forEach.call(box.querySelectorAll('.src'),function(el){
+    el.onclick=function(e){
+      var del=e.target&&e.target.getAttribute&&e.target.getAttribute('data-del');
+      if(del){
+        e.stopPropagation();
+        PLAYLISTS=PLAYLISTS.filter(function(p){return p.id!==del;});
+        savePlaylists(); renderSources();
+        if(activePl===del){ activePl='builtin'; applyPlaylist(PLAYLISTS[0]); }
+        log('已移除播放列表','s-info');
+        return;
+      }
+      var id=el.getAttribute('data-id');
+      var pl=null; PLAYLISTS.forEach(function(p){ if(p.id===id)pl=p; });
+      if(pl) switchPlaylist(pl);
+    };
+  });
+}
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"']/g,function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function log(msg, cls){
+  var t=new Date(); var ts=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+':'+('0'+t.getSeconds()).slice(-2);
+  $('log').innerHTML += '<span class="'+(cls||'')+'">['+ts+'] '+msg+'</span>\n';
+}
+function isCur(s){ return s===state.session; }
+
+/* ===== 解析 M3U（在线拉取时用） ===== */
+function parseM3U(text){
+  var out=[], cur=null, lines=text.split(/\r?\n/);
+  /* M3U 头部的 x-tvg-url 声明节目单地址 */
+  var hm=text.match(/x-tvg-url="([^"]*)"/i);
+  if(hm&&hm[1])setEpgUrl(hm[1]);
+  lines.forEach(function(ln){
+    ln=ln.trim();
+    if(ln.indexOf('#EXTINF')===0){
+      var gm=ln.match(/group-title="([^"]*)"/);
+      var lm=ln.match(/tvg-logo="([^"]*)"/);
+      var im=ln.match(/tvg-id="([^"]*)"/);
+      var nm=ln.match(/tvg-name="([^"]*)"/);
+      var name=ln.split(',').pop().trim();
+      cur={ n:name, g:gm?gm[1]:'未分组', l:lm?lm[1]:'', u:'', id:im?im[1]:'', tn:nm?nm[1]:'' };
+    } else if(cur && ln && ln.charAt(0)!=='#'){
+      cur.u=ln; out.push(cur); cur=null;
+    }
+  });
+  return out;
+}
+/* 载入内置默认播放列表（M3U_URL）；失败时回落到本地 BUILTIN 数据 */
+function refreshFromNet(done){
+  var pl=PLAYLISTS.filter(function(p){return p.builtin;})[0];
+  if(!pl){ if(done)done(false); return; }
+  fetch(pl.url + '?_t=' + Date.now()).then(function(r){ return r.text(); }).then(function(t){
+    var list=parseM3U(t);
+    if(list.length>50){
+      pl.channels=list; CHANNELS=list; activePl=pl.id;
+      $('cnt').textContent=CHANNELS.length+' 频道';
+      renderSources(); renderGroups();
+      log('已载入默认播放列表（'+list.length+' 频道）','s-info');
+      if(!epg.loaded&&!epg.loading)loadEpg();
+      if(done)done(true);
+    } else { if(done)done(false); }
+  }).catch(function(){ log('默认列表加载失败，使用本地内置频道数据','s-run'); if(done)done(false); });
+}
+
+/* ===== EPG：读取 M3U 声明的 x-tvg-url，按当前频道自动显示节目单 ===== */
+var EPG_URL = 'https://dl.51zmt.top/dl/e.xml';
+var epg={ url:EPG_URL, loaded:false, loading:false, name2id:{}, progs:{}, err:'' };
+/* 归一化频道名：去空格/横杠/标点/全角，统一小写，兼容 CCTV-17 / CCTV17 等写法 */
+function normName(s){
+  return String(s||'').toLowerCase()
+    .replace(/[\s\-_·・:：,，.。()（）\[\]【】]/g,'')
+    .replace(/高清|hd|超清|频道|台$/g,'');
+}
+function setEpgUrl(u){
+  if(!u)return;
+  var old=epg.url;
+  epg.url=u;
+  if($('epgLink')){ $('epgLink').href=u; $('epgLink').textContent=u; }
+  if(old!==u){ epg.loaded=false; epg.err=''; }
+}
+/* XMLTV 时间 "20261216004200 +0800" → 毫秒时间戳 */
+function xmltvTime(s){
+  var m=String(s||'').match(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+\-])(\d{2})(\d{2})/);
+  if(!m)return 0;
+  var off=(parseInt(m[8],10)*60+parseInt(m[9],10))*(m[7]==='+'?1:-1);
+  return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])-off*60000;
+}
+function hhmm(ts){
+  var d=new Date(ts);
+  return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+}
+/* 正则容错解析：代理可能截断 XML，DOMParser 会整体失败，用正则逐条抽取 */
+function parseEpg(text){
+  var n2i={}, pr={}, nc=0, np=0;
+  var cre=/<channel\s+id="([^"]+)"[^>]*>\s*(?:<display-name[^>]*>([\s\S]*?)<\/display-name>)?/g, cm;
+  while((cm=cre.exec(text))!==null){
+    var id=cm[1], dn=(cm[2]||'').replace(/<[^>]*>/g,'').trim();
+    if(!dn)continue;
+    n2i[normName(dn)]=id; nc++;
+    /* 同一 channel 可能有多个 display-name，取第一个即可 */
+  }
+  var pre=/<programme\s+start="([^"]+)"\s+stop="([^"]+)"\s+channel="([^"]+)"[^>]*>\s*(?:<title[^>]*>([\s\S]*?)<\/title>)?/g, pm;
+  while((pm=pre.exec(text))!==null){
+    var st=xmltvTime(pm[1]), en=xmltvTime(pm[2]), cid=pm[3];
+    var title=(pm[4]||'').replace(/<[^>]*>/g,'').trim();
+    if(!st||!title)continue;
+    if(!pr[cid])pr[cid]=[];
+    pr[cid].push({ s:st, e:en, t:title }); np++;
+  }
+  Object.keys(pr).forEach(function(k){ pr[k].sort(function(a,b){return a.s-b.s;}); });
+  return { n2i:n2i, progs:pr, channels:nc, programmes:np };
+}
+/* 多级降级：先直连，再走若干 CORS 代理；任一成功即解析 */
+function epgCandidates(){
+  var u=epg.url;
+  return [
+    u+'?_t='+Date.now(),
+    'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+    'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),
+    'https://api.allorigins.win/get?url='+encodeURIComponent(u)
+  ];
+}
+function loadEpg(done){
+  if(epg.loaded){ if(done)done(true); return; }
+  if(epg.loading)return;
+  epg.loading=true; epg.err='';
+  var list=epgCandidates(), i=0;
+  function next(){
+    if(i>=list.length){ epg.loading=false; epg.err='EPG 源未开放跨域且代理不可用'; log('EPG 加载失败：'+epg.err,'s-run'); renderEpg(); if(done)done(false); return; }
+    var cur=list[i++];
+    var to=setTimeout(function(){ /* 交给 catch 无法中断 fetch，仅标记 */ },1); clearTimeout(to);
+    fetch(cur).then(function(r){ return r.text(); }).then(function(t){
+      /* allorigins/get 返回 JSON 包装 */
+      if(t.charAt(0)==='{'){ try{ var j=JSON.parse(t); if(j&&typeof j.contents==='string')t=j.contents; }catch(e){} }
+      if(t.indexOf('<programme')===-1)throw new Error('非 XMLTV 内容');
+      var d=parseEpg(t);
+      if(!d.programmes)throw new Error('无节目数据');
+      epg.name2id=d.n2i; epg.progs=d.progs; epg.loaded=true; epg.loading=false;
+      log('EPG 已加载：'+d.channels+' 个频道 / '+d.programmes+' 条节目','s-info');
+      renderEpg(); if(done)done(true);
+    }).catch(function(){ next(); });
+  }
+  next();
+}
+/* 用 tvg-id / tvg-name / 频道名去匹配 EPG 的 display-name */
+function epgFindChannel(c){
+  var keys=[c.id,c.tn,c.n];
+  for(var i=0;i<keys.length;i++){
+    var k=normName(keys[i]);
+    if(k&&epg.name2id[k])return epg.name2id[k];
+  }
+  /* 宽松匹配：名称互相包含，避免"xx卫视"与"xx卫视高清"错配 */
+  var ids=Object.keys(epg.name2id);
+  for(var j=0;j<keys.length;j++){
+    var kk=normName(keys[j]); if(kk.length<3)continue;
+    for(var m=0;m<ids.length;m++){
+      var e=ids[m]; if(e.length<3)continue;
+      if(e.indexOf(kk)!==-1||kk.indexOf(e)!==-1)return epg.name2id[e];
+    }
+  }
+  return null;
+}
+function renderEpg(){
+  var box=$('epgBody'), ch=$('epgCh');
+  if(!box)return;
+  var c=(state.idx>=0)?CHANNELS[state.idx]:null;
+  if(ch)ch.textContent=c?('· '+c.n):'';
+  if(!c){ box.innerHTML='<div class="epg-empty">选择频道后自动加载该频道的节目单…</div>'; return; }
+  if(!epg.loaded){ box.innerHTML='<div class="epg-empty">'+(epg.loading?'正在加载节目单…':'节目单暂不可用（'+(epg.err||'未加载')+'）')+'</div>'; return; }
+  var cid=epgFindChannel(c), list=cid?epg.progs[cid]:null;
+  if(!list||!list.length){ box.innerHTML='<div class="epg-empty">节目单中没有「'+esc(c.n)+'」的节目数据（该 EPG 仅覆盖央视/卫视等 100 个频道）</div>'; return; }
+  var now=Date.now(), cur=null, next=[];
+  for(var i=0;i<list.length;i++){
+    var p=list[i];
+    if(p.s<=now&&now<p.e)cur=p;
+    else if(p.s>now&&next.length<6)next.push(p);
+  }
+  var h='';
+  if(cur){
+    var pct=Math.max(0,Math.min(100,(now-cur.s)/Math.max(1,cur.e-cur.s)*100));
+    h+='<div class="epg-now"><span class="lb">正在播</span><span class="tm">'+hhmm(cur.s)+'-'+hhmm(cur.e)+'</span><span class="tt">'+esc(cur.t)+'</span></div>';
+    h+='<div style="height:3px;background:var(--panel2);border-radius:2px;margin:0 9px 8px;overflow:hidden"><div style="height:100%;width:'+pct.toFixed(1)+'%;background:var(--accent)"></div></div>';
+  } else h+='<div class="epg-empty">当前时段无节目信息</div>';
+  next.forEach(function(p){ h+='<div class="epg-next"><span class="tm">'+hhmm(p.s)+'</span><span class="tt">'+esc(p.t)+'</span></div>'; });
+  box.innerHTML=h;
+}
+
+/* ===== 列表渲染：分组列表（一级） → 组内频道（二级） ===== */
+var activeGroup='';
+/* 一级：分组列表（搜索时同时匹配分组名与频道名） */
+function renderGroups(){
+  var box=$('grplist'); if(!box)return;
+  var kw=($('search').value||'').trim().toLowerCase();
+  var groups={}, order=[];
+  CHANNELS.forEach(function(c){
+    var hit=!kw || c.g.toLowerCase().indexOf(kw)!==-1 || c.n.toLowerCase().indexOf(kw)!==-1;
+    if(!hit)return;
+    if(!groups[c.g]){ groups[c.g]=[]; order.push(c.g); }
+    groups[c.g].push(c);
+  });
+  if(!order.length){ box.innerHTML='<div class="grp" style="padding:14px 12px;font-size:12px;color:var(--sub)">没有匹配的分组或频道</div>'; return; }
+  var html='';
+  order.forEach(function(g){
+    html+='<div class="grp-item" data-g="'+esc(g)+'"><span class="gi">📺</span><span class="gn">'+esc(g)+'</span><span class="gc">'+groups[g].length+'</span><span class="ar">›</span></div>';
+  });
+  box.innerHTML=html;
+  Array.prototype.forEach.call(box.querySelectorAll('.grp-item'),function(el){
+    el.onclick=function(){ activeGroup=el.getAttribute('data-g'); $('groupTitle').textContent=activeGroup; renderList(); showPage('pageGroup'); };
+  });
+}
+/* 二级：某个分组下的频道列表 */
+function renderList(){
+  var box=$('chlist'); if(!box)return;
+  var kw=($('search').value||'').trim().toLowerCase();
+  var list=CHANNELS.filter(function(c){ return c.g===activeGroup && (!kw || c.n.toLowerCase().indexOf(kw)!==-1 || c.g.toLowerCase().indexOf(kw)!==-1); });
+  if(!list.length){ box.innerHTML='<div class="grp" style="padding:14px 12px;font-size:12px;color:var(--sub)">该分组下没有匹配频道</div>'; return; }
+  var html='';
+  list.forEach(function(c){
+    var realIdx=CHANNELS.indexOf(c);
+    var img=c.l ? '<img src="'+esc(c.l)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '<div class="noimg">TV</div>';
+    html+='<div class="ch'+(realIdx===state.idx?' active':'')+'" data-i="'+realIdx+'">'+img+'<span class="nm">'+esc(c.n)+'</span></div>';
+  });
+  box.innerHTML=html;
+  Array.prototype.forEach.call(box.querySelectorAll('.ch'),function(el){
+    el.onclick=function(){ play(parseInt(el.getAttribute('data-i'),10)); if(window.innerWidth<820)setDrawer(false); };
+  });
+}
+
+/* ===== 播放依赖：ZWPlayer（内置 HLS/DASH/FLV/TS 全格式引擎） ===== */
+var ZWP='https://cdn.zwplayer.com/v3/zwplayer/zwplayer.js';
+var loaded={};
+function loadScript(url,key){ if(key&&loaded[key])return Promise.resolve(); return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=url; s.onload=function(){if(key)loaded[key]=1;res();}; s.onerror=function(){s.remove();rej(new Error('load fail'));}; document.head.appendChild(s); }); }
+function loadZwp(){ if(loaded['zwp']&&window.ZWPlayer)return Promise.resolve(); return loadScript(ZWP,'zwp').then(function(){ if(typeof window.ZWPlayer!=='function')throw new Error('ZWPlayer 未就绪'); }); }
+
+function detectType(raw){
+  var u=raw.split('?')[0].split('#')[0].toLowerCase();
+  if(/\.php($|\/)/.test(u)||/\/php\//.test(u)||/\.asp$|\.aspx$|\.jsp$/.test(u))return 'relay';
+  /* 中转路径（/huya/ 等）格式不固定：可能是 FLV 也可能是 m3u8，交给 detectByContent 按真实内容判断 */
+  if(u.indexOf('.m3u8')!==-1)return 'hls';
+  if(u.indexOf('.flv')!==-1)return 'flv';
+  if(/\.(mp4|mov|m4v|webm|ogg|ogv)($|\?)/.test(u))return 'mp4';
+  return 'unknown';
+}
+function detectByContent(url,s){
+  return new Promise(function(resolve){
+    var fin=false; function finish(t){if(fin)return;fin=true;clearTimeout(timer);resolve(t);}
+    var timer=setTimeout(function(){finish('unknown');},8000);
+    fetch(url,{headers:{Range:'bytes=0-2047'}}).then(function(r){
+      var ct=(r.headers.get('content-type')||'').toLowerCase();
+      if(/mpegurl|m3u8|x-mpegurl/.test(ct))return finish('hls');
+      if(/flv/.test(ct))return finish('flv');
+      if(/mp4|mpeg4/.test(ct))return finish('mp4');
+      if(/mp2t/.test(ct))return finish('ts');
+      if(!r.body||!r.body.getReader)return finish('unknown');
+      return r.body.getReader().read().then(function(res){
+        var u=res.value;
+        if(u&&u.length){ var h='';for(var i=0;i<Math.min(u.length,128);i++)h+=String.fromCharCode(u[i]);
+          if(h.indexOf('#EXTM3U')!==-1)return finish('hls');
+          if(u[0]===0x46&&u[1]===0x4C&&u[2]===0x56)return finish('flv');
+          if(u[4]===0x66&&u[5]===0x74&&u[6]===0x79&&u[7]===0x70)return finish('mp4');
+          if(u[0]===0x47)return finish('ts');
+        }
+        finish('unknown');
+      });
+    }).catch(function(){finish('unknown');});
+  });
+}
+function withCB(url){ return url+(url.indexOf('?')!==-1?'&':'?')+'_t='+Date.now(); }
+
+function newSession(){ state.session++; if(state.zwp){try{state.zwp.destroy();}catch(e){}} state.zwp=null; stopStallWatch(); state.reconnect=0; state.lastT=-1; state.stallTicks=0; $('stage').innerHTML=''; return state.session; }
+function showErr(msg){ $('stage').innerHTML='<div class="errbox">⚠ '+esc(msg)+'</div>'; }
+
+
+function fetchReal(s,url){ return new Promise(function(resolve){
+  var timer=setTimeout(function(){resolve(null);},9000);
+  fetch(url).then(function(r){return r.text().then(function(t){clearTimeout(timer); if(!isCur(s))return resolve(null); resolve(t.trim().slice(0,7)==='#EXTM3U'?(r.url||url):null);});}).catch(function(){clearTimeout(timer);resolve(null);});
+}); }
+
+/* HLS 原生播放：video 元素直接加载 m3u8 不走 XHR，可绕过无 CORS 的源（如 Amagi）。
+   浏览器自动跟随 302，因此中转流也能直接播。仅 Safari/WKWebView/iOS 等支持原生 HLS。*/
+function nativeHlsSupported(){
+  try{ return !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl'); }
+  catch(e){ return false; }
+}
+function playNativeHls(url,s){
+  try{ if(state.zwp&&typeof state.zwp.destroy==='function')state.zwp.destroy(); }catch(e){}
+  state.zwp=null;
+  $('stage').innerHTML='';
+  var v=document.createElement('video');
+  v.className='native-video';
+  v.controls=true; v.autoplay=true; v.muted=true; v.playsInline=true;
+  v.setAttribute('webkit-playsinline',''); v.setAttribute('x5-playsinline','');
+  $('stage').appendChild(v);
+  var fin=false; var timer=setTimeout(function(){done(false);},9000);
+  function done(ok){ if(fin||!isCur(s))return; fin=true; clearTimeout(timer);
+    if(ok)log('【原生HLS】✅ 兜底播放成功（绕过 CORS；点控制栏🔇可取消静音）','s-ok');
+    else { log('【原生HLS】兜底也未就绪，该源当前无法播放','s-err'); showErr('播放失败：播放器与原生模式均无法播放该源'); }
+  }
+  v.addEventListener('loadeddata',function(){done(true);});
+  v.addEventListener('playing',function(){done(true);});
+  v.addEventListener('error',function(){done(false);});
+  v.src=url; v.load();
+  var p=v.play(); if(p&&p.catch)p.catch(function(){});
+}
+
+/* ===== FLV/TS 直播修复 =====
+   ZWPlayer 内置 mpegts.js 播放 FLV 时硬编码 enableWorker:true 却未设 enableWorkerForMSE，
+   导致 transmuxer 跑在 Worker、MSE 引擎跑在主线程，二者不一致时 FLV 无法解码
+   （表现为画面停住、几秒后断流）。
+   方案：预加载 mpeg.min.js 并复用 ZWPlayer 的 script id（mpeg_js）+ loadstate 标记，
+   ZWPlayer 随后检测到已加载便直接复用；加载完成即把两个 worker 开关同时关闭并开启 liveSync。
+   实测：FLV 直播可持续播放，不再几秒即断。*/
+var MPEGTS_URL='https://cdn.zwplayer.com/v3/zwplayer/plugins/mpeg.min.js?v=20260915';
+var mpegPatched=false;
+function patchMpegts(){
+  if(mpegPatched)return true;
+  if(!window.mpegts||!window.mpegts.createPlayer)return false;
+  var orig=window.mpegts.createPlayer;
+  window.mpegts.createPlayer=function(cfg,opts){
+    opts=opts||{};
+    opts.enableWorker=false;
+    opts.enableWorkerForMSE=false;
+    opts.liveSync=true;
+    if(typeof opts.liveSyncMaxLatency==='undefined')opts.liveSyncMaxLatency=3;
+    if(cfg&&typeof cfg.isLive==='undefined')cfg.isLive=true;
+    return orig.call(window.mpegts,cfg,opts);
+  };
+  mpegPatched=true;
+  return true;
+}
+/* 预加载 mpegts 并打补丁；完成后 ZWPlayer 会直接复用（不会重复下载） */
+function preloadMpegts(cb){
+  if(patchMpegts()){ if(cb)cb(); return; }
+  try{
+    var s=document.getElementById('mpeg_js');
+    if(!s){
+      s=document.createElement('script');
+      s.id='mpeg_js'; s.type='text/javascript'; s.async=false;
+      s.src=MPEGTS_URL;
+      document.head.appendChild(s);
+    }
+    s.addEventListener('load',function(){ patchMpegts(); s.setAttribute('loadstate','true'); if(cb)cb(); });
+    s.addEventListener('error',function(){ if(cb)cb(); });
+    /* 兜底：即使 load 事件未触发也继续 */
+    setTimeout(function(){ patchMpegts(); s.setAttribute('loadstate','true'); if(cb)cb(); },3000);
+  }catch(e){ if(cb)cb(); }
+}
+
+/* 用 ZWPlayer 创建播放器（主控，有声音）。type 用于给无后缀的直播流强制指定引擎。
+   策略：始终先用 ZWPlayer 播放；若失败（error 或超时无画面），再自动降级为
+   浏览器原生 HLS（<video src>，绕过 CORS，但通常静音）。*/
+function playZwp(url,s,type){
+  loadZwp().then(function(){
+    if(!isCur(s))return;
+    try{ if(state.zwp&&typeof state.zwp.destroy==='function')state.zwp.destroy(); }catch(e){}
+    $('stage').innerHTML='';
+    var settled=false, fallbackTimer=null;
+    function markOK(){
+      if(settled||!isCur(s))return; settled=true; clearTimeout(fallbackTimer);
+      state.reconnect=0;   /* 已成功起播，重置重连计数 */
+      log('【ZWPlayer】▶ 正在播放（'+(type||'自动识别')+'，有声音）','s-ok');
+    }
+    function markFail(reason){
+      if(settled||!isCur(s))return; settled=true; clearTimeout(fallbackTimer); stopStallWatch();
+      log('【ZWPlayer】✗ '+reason,'s-err');
+      try{ if(state.zwp&&typeof state.zwp.destroy==='function')state.zwp.destroy(); }catch(e){}
+      state.zwp=null;
+      /* 降级条件：FLV/TS 原生 video 无法播放，无需浪费一次降级；其余一律尝试浏览器原生 */
+      var hardNonHls=(type==='flv'||type==='ts');
+      if(!hardNonHls && nativeHlsSupported()){
+        log('自动降级 → 浏览器原生 HLS（绕过 CORS，静音）…','s-run');
+        playNativeHls(url,s);
+      } else if(hardNonHls && type==='flv' && !mpegtsLiveSupported()){
+        showErr('该源是 FLV 格式，当前浏览器（iOS/Safari 内核）不支持 FLV 直播播放，请改播 HLS 源');
+      } else { showErr('播放失败：'+reason); }
+    }
+    /* 直播（hls/flv/ts/relay）：isLive=true → ZWPlayer 不创建进度条、控制栏显示 Live 标签；
+       点播（mp4 等）：isLive=false → 显示进度条与总时长。 */
+    var isLivePoint=(type==='mp4')?false:true;
+    var cfg={ playerElm:'stage', url:url, isLive:isLivePoint, autoplay:true, fluid:true,
+      ratio:'16:9', controlbar:true, disableMutedConfirm:true,
+      onmediaevent:function(e){
+        if(!isCur(s)||settled)return;
+        var t=e&&e.type;
+        if(t==='playing'||t==='loadeddata'||t==='canplay'||t==='timeupdate')markOK();
+        else if(t&&/error/i.test(t))markFail('媒体播放出错（'+t+'）');
+      } };
+    if(type==='flv')cfg.streamtype='httpflv';
+    else if(type==='hls')cfg.streamtype='hls';
+    else if(type==='ts')cfg.streamtype='mpegts';
+    try{
+      /* FLV/TS 走 mpegts.js：必须先打好补丁（关闭 Worker）再创建播放器，否则无法解码 */
+      function boot(){
+        if(!isCur(s))return;
+        try{
+          state.zwp=new window.ZWPlayer(cfg);
+          try{ $('stage').classList.toggle('live', isLivePoint!==false); }catch(e){}
+          log('【ZWPlayer】已创建（'+(type||'自动识别')+'），等待播放…','s-run');
+          /* 直接监听内部 video，覆盖 onmediaevent 未透传的情况 */
+          var v=state.zwp&&(state.zwp.videoEl||state.zwp.video);
+          if(v&&v.addEventListener){
+            v.addEventListener('playing',markOK);
+            v.addEventListener('loadeddata',markOK);
+            v.addEventListener('error',function(){ markFail('视频加载失败'); });
+          }
+          fallbackTimer=setTimeout(function(){ if(!settled)markFail('等待 10 秒仍未开始播放'); },10000);
+          /* 直播流断流监测：FLV 等源推完一段即关闭连接（无 Content-Length/chunked），
+             表现为画面停住不再推进，需重建播放器重新拉流才能续播 */
+          startStallWatch(v,s,url,type);
+        }catch(err){ markFail('初始化失败：'+err.message); }
+      }
+      if(type==='flv'||type==='ts'){ preloadMpegts(boot); } else { boot(); }
+    }catch(err){ markFail('初始化失败：'+err.message); }
+  }).catch(function(err){ if(!isCur(s))return; log('【ZWPlayer】✗ 脚本加载失败：'+err.message,'s-err'); showErr('播放器脚本加载失败，请检查网络'); });
+}
+
+/* 浏览器是否支持 MSE 直播流（FLV/TS 依赖 mpegts.js 的 MSE 直播能力）。
+   iOS/Safari 内核的 MSE 不支持直播流，FLV 直播无法播放。*/
+function mpegtsLiveSupported(){
+  try{
+    if(typeof MediaSource==='undefined'||!MediaSource.isTypeSupported)return false;
+    /* iOS Safari 的 MediaSource 不支持直播（duration 为 Infinity 的 live 流） */
+    var ua=navigator.userAgent||'';
+    if(/iPhone|iPad|iPod/i.test(ua))return false;
+    return MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
+  }catch(e){ return false; }
+}
+
+/* 断流监测与自动重连。
+   直播 FLV/部分 HLS 源由服务器按「推完一段即关闭连接」的方式下发（响应无 Content-Length、
+   也非 chunked，靠连接关闭定界），单次连接只能拿到几秒数据，表现为播几秒后画面停住。
+   每次重连都是新签名地址、可拿到新数据，因此这里在检测到画面停止推进后自动重连续播。*/
+function startStallWatch(v,s,url,type){
+  stopStallWatch();
+  state.lastT=-1; state.stallTicks=0;
+  /* 续连动作：换流拿到新签名地址与新数据（同一 URL 会命中缓存拿到已耗尽的旧数据） */
+  function reconnect(reason){
+    if(!isCur(s)){ stopStallWatch(); return; }
+    state.reconnect++;
+    if(state.reconnect>200){ stopStallWatch(); log('【重连】多次尝试仍无法继续播放该源','s-err'); showErr('直播流持续中断，无法继续播放'); return; }
+    log('【重连】'+reason+'，第 '+state.reconnect+' 次自动续连…','s-run');
+    var fresh=withCB(url);
+    var p=state.zwp;
+    state.lastT=-1; state.stallTicks=0;
+    var switched=false;
+    try{
+      if(p&&typeof p.__switchStream==='function'){ p.__switchStream(fresh); switched=true; }
+    }catch(e){ switched=false; }
+    if(switched){
+      /* 换流后重新触发播放，否则画面停在上一段末尾 */
+      setTimeout(function(){
+        try{
+          var vv=document.querySelector('#stage video');
+          if(vv){ var pr=vv.play(); if(pr&&pr.catch)pr.catch(function(){}); }
+        }catch(e){}
+      },400);
+    } else {
+      try{ if(p&&typeof p.destroy==='function')p.destroy(); }catch(e){}
+      state.zwp=null; $('stage').innerHTML='';
+      playZwp(fresh,s,type);
+    }
+  }
+  state.rcTimer=setInterval(function(){
+    if(!isCur(s)){ stopStallWatch(); return; }
+    var cur=null;
+    try{ cur=document.querySelector('#stage video'); }catch(e){}
+    if(!cur) return;
+    /* 直播流被服务器切断时 video 会触发 ended：直接续连最准确 */
+    if(cur.ended){ reconnect('直播流已结束（服务器推送完毕）'); return; }
+    var t=cur.currentTime||0;
+    if(t>state.lastT+0.05){ state.lastT=t; state.stallTicks=0; return; }
+    /* 画面从未推进过：交给 fallbackTimer 判定首播失败 */
+    if(state.lastT<0) return;
+    state.stallTicks++;
+    if(state.stallTicks<4) return;   /* 约 4 秒无推进即判定断流 */
+    state.stallTicks=0;
+    reconnect('画面停止推进（服务器已断开）');
+  },1000);
+}
+function stopStallWatch(){ if(state.rcTimer){ clearInterval(state.rcTimer); state.rcTimer=null; } }
+
+function relayFail(s){ if(!isCur(s))return; log('所有自动方式失败。中转无CORS头、签名带私有密钥，纯前端无法自动续签。','s-err'); log('建议：地址栏打开中转地址，复制跳转后的完整 m3u8（含 ?t=&k=）再粘贴播放。',''); }
+
+function playRelay(raw,s){
+  log('中转流 → ZWPlayer 直连（自动跟随 302）…','s-run');
+  playZwp(withCB(raw),s,null);
+}
+
+/* 统一播放入口：交给 ZWPlayer 全格式引擎 */
+function playByType(raw,s,type){
+  if(type==='unknown'){
+    log('无后缀流，嗅探格式以确定引擎…','s-run');
+    detectByContent(raw,s).then(function(rt){
+      if(!isCur(s))return;
+      log('嗅探结果：'+(rt==='unknown'?'未定，交由 ZWPlayer 自动识别':rt.toUpperCase()),'s-info');
+      playZwp(raw,s,rt==='unknown'?null:rt);
+    });
+    return;
+  }
+  playZwp(raw,s,type);
+}
+
+function play(idx){
+  if(idx<0||idx>=CHANNELS.length)return;
+  state.idx=idx;
+  var c=CHANNELS[idx];
+  $('nowName').textContent=c.n; $('nowMeta').textContent='['+c.g+']';
+  document.title=c.n+' · IPTV';
+  $('log').innerHTML='';
+  var s=newSession();
+  log('频道：<span class="s-info">'+c.n+'</span> ['+c.g+']');
+  var raw=c.u;
+  var insecure='http'+String.fromCharCode(58,47,47), secure='https'+String.fromCharCode(58,47,47);
+  if(location.protocol==='https:' && raw.slice(0,insecure.length)===insecure){ raw=secure+raw.slice(insecure.length); log('HTTPS 页面已自动升级流地址为 HTTPS','s-run'); }
+  log('地址：<span class="s-info">'+raw+'</span>');
+  renderList();
+  /* 切台时按当前频道刷新底部节目单（EPG 只加载一次并缓存） */
+  if(!epg.loaded&&!epg.loading)loadEpg(); else renderEpg();
+  var type=detectType(raw);
+  if(type==='relay'){ log('中转流：ZWPlayer 直连（自动跟随 302）','s-run'); playRelay(raw,s); }
+  else { log('类型：'+type.toUpperCase(),'s-info'); playByType(raw,s,type); }
+}
+
+$('search').oninput=function(){ renderGroups(); if($('pageGroup').classList.contains('on'))renderList(); };
+$('replayBtn').onclick=function(){ if(state.idx>=0)play(state.idx); };
+$('stopBtn').onclick=function(){ newSession(); $('nowName').textContent='未选择频道'; $('nowMeta').textContent=''; log('已停止',''); };
+$('prevBtn').onclick=function(){ play((state.idx-1+CHANNELS.length)%CHANNELS.length); };
+$('nextBtn').onclick=function(){ play((state.idx+1)%CHANNELS.length); };
+
+/* ===== 左侧抽屉：多级页面（直播源列表 → 分组 → 频道） ===== */
+function showPage(name){
+  ['pageHome','pageGroup','pageAdd'].forEach(function(id){ $(id).classList.toggle('on', id===name); });
+  if(name==='pageHome'){ activeGroup=''; }
+  renderGroups();
+}
+$('backBtn').onclick=function(){ showPage('pageHome'); };
+$('backBtn2').onclick=function(){ showPage('pageHome'); };
+$('closeBtn2').onclick=function(){ setDrawer(false); };
+$('closeBtn3').onclick=function(){ setDrawer(false); };
+$('addSrcBtn').onclick=function(){ $('addName').value=''; $('addUrl').value=''; $('addMsg').textContent=''; showPage('pageAdd'); };
+
+/* 添加 M3U 播放列表 */
+$('addOk').onclick=function(){
+  var name=($('addName').value||'').trim();
+  var url=($('addUrl').value||'').trim();
+  if(!url){ $('addMsg').textContent='请填写 M3U 地址'; return; }
+  if(!/^https?:\/\//i.test(url)){ $('addMsg').textContent='地址需以 http:// 或 https:// 开头'; return; }
+  if(PLAYLISTS.some(function(p){ return p.url===url; })){ $('addMsg').textContent='该播放列表已存在'; return; }
+  var pl={ id:'p'+Date.now(), name:name||('列表'+(PLAYLISTS.length)), url:url, builtin:false, channels:null };
+  PLAYLISTS.push(pl);
+  savePlaylists();
+  log('正在拉取播放列表：'+pl.name,'s-run');
+  loadPlaylist(pl,function(ok){
+    if(ok){ renderSources(); showPage('pageHome'); log('已添加并载入：'+pl.name+'（'+pl.channels.length+' 频道）','s-ok'); }
+    else { $('addMsg').textContent='加载失败，请检查地址是否可访问'; }
+  });
+};
+
+/* 播放列表管理：内置默认 M3U + 用户添加（localStorage 持久化） */
+function loadPlaylists(){
+  var list=[{ id:'builtin', name:'IPTV 默认源', url:M3U_URL, builtin:true, channels:null }];
+  try{
+    var raw=localStorage.getItem('iptv_playlists');
+    if(raw){ var arr=JSON.parse(raw); if(Array.isArray(arr)) arr.forEach(function(o){ if(o&&o.url) list.push({id:o.id||('p'+Math.random()),name:o.name||'自定义列表',url:o.url,builtin:false,channels:null}); }); }
+  }catch(e){}
+  return list;
+}
+function savePlaylists(){
+  try{ localStorage.setItem('iptv_playlists', JSON.stringify(PLAYLISTS.filter(function(p){return !p.builtin;}).map(function(p){return {id:p.id,name:p.name,url:p.url};}))); }catch(e){}
+}
+var PLAYLISTS=loadPlaylists();
+var activePl='builtin';
+
+/* 载入某个播放列表的频道 */
+function loadPlaylist(pl,done){
+  fetch(pl.url+'?_t='+Date.now()).then(function(r){ return r.text(); }).then(function(t){
+    var list=parseM3U(t);
+    if(list.length<10){ done(false); return; }
+    pl.channels=list; done(true);
+  }).catch(function(){ done(false); });
+}
+/* 切换到某个播放列表 */
+function switchPlaylist(pl,done){
+  if(pl.channels&&pl.channels.length){ applyPlaylist(pl,done); return; }
+  log('正在拉取播放列表：'+pl.name,'s-run');
+  loadPlaylist(pl,function(ok){
+    if(!ok){ log('播放列表加载失败：'+pl.name,'s-err'); if(done)done(false); return; }
+    applyPlaylist(pl,done);
+  });
+}
+function applyPlaylist(pl,done){
+  activePl=pl.id; CHANNELS=pl.channels||BUILTIN;
+  $('cnt').textContent=CHANNELS.length+' 频道';
+  renderSources(); renderGroups(); showPage('pageHome');
+  if(done)done(true);
+}
+
+/* 左侧弹出菜单 */
+function setDrawer(open){ document.body.classList.toggle('drawer-open',!!open); }
+$('menuBtn').onclick=function(){ setDrawer(!document.body.classList.contains('drawer-open')); };
+$('drawerClose').onclick=function(){ setDrawer(false); };
+$('drawerMask').onclick=function(){ setDrawer(false); };
+
+/* 初始化 */
+$('cnt').textContent=CHANNELS.length+' 频道';
+renderSources(); renderGroups(); showPage('pageHome');
+refreshFromNet();
+renderEpg();
+/* 每分钟刷新"正在播"进度与时段 */
+setInterval(function(){ if(epg.loaded && state.idx>=0)renderEpg(); },60000);
+document.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft')$('prevBtn').click(); if(e.key==='ArrowRight')$('nextBtn').click(); });
+</script>
+</body>
+</html>
