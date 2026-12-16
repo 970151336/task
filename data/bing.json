@@ -1,5 +1,20 @@
 [
     {
+        "date": "2026-12-15",
+        "startDate": "20261215",
+        "endDate": "20261216",
+        "title": "白雪与山辉",
+        "copyright": "日出时的云杉林与群山，波克卢卡，斯洛文尼亚 (© 24K-Production/Alamy)",
+        "copyrightLink": "https://www.bing.com/search?q=%E6%B3%A2%E5%85%8B%E5%8D%A2%E5%8D%A1&form=hpcapt&mkt=zh-cn",
+        "url": "https://www.bing.com/th?id=OHR.Pokljuka_ZH-CN4637610167_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
+        "urlBase": "https://www.bing.com/th?id=OHR.Pokljuka_ZH-CN4637610167",
+        "download": {
+            "1080p": "https://www.bing.com/th?id=OHR.Pokljuka_ZH-CN4637610167_1920x1080.jpg",
+            "4k": "https://www.bing.com/th?id=OHR.Pokljuka_ZH-CN4637610167_UHD.jpg"
+        },
+        "collected_at": "2026-12-16T15:45:44+08:00"
+    },
+    {
         "date": "2026-12-14",
         "startDate": "20261214",
         "endDate": "20261215",
