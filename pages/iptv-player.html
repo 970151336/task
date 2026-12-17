@@ -622,7 +622,7 @@ function detectByContent(url,s){
 }
 function withCB(url){ return url+(url.indexOf('?')!==-1?'&':'?')+'_t='+Date.now(); }
 
-function newSession(){ state.session++; if(state.zwp){try{state.zwp.destroy();}catch(e){}} state.zwp=null; stopStallWatch(); state.reconnect=0; state.lastT=-1; state.stallTicks=0; state.flvFallback=false; state.relaySource=''; state.resolvedAt=0; state.huyaSource=''; $('stage').innerHTML=''; return state.session; }
+function newSession(){ state.session++; if(state.zwp){try{state.zwp.destroy();}catch(e){}} state.zwp=null; stopStallWatch(); state.reconnect=0; state.lastT=-1; state.stallTicks=0; state.flvFallback=false; state.relaySource=''; state.resolvedAt=0; state.huyaSource=''; if(typeof huyaFlvSetRatio==='function')huyaFlvSetRatio(6000); $('stage').innerHTML=''; return state.session; }
 function showErr(msg){ $('stage').innerHTML='<div class="errbox">⚠ '+esc(msg)+'</div>'; }
 
 
@@ -805,8 +805,8 @@ function mpegtsLiveSupported(){
   try{
     if(typeof MediaSource==='undefined'||!MediaSource.isTypeSupported)return false;
     /* iOS Safari 的 MediaSource 不支持直播（duration 为 Infinity 的 live 流） */
-    var ua=navigator.userAgent||'';
-    if(/iPhone|iPad|iPod/i.test(ua))return false;
+    //var ua=navigator.userAgent||'';
+    //if(/iPhone|iPad|iPod/i.test(ua))return false;
     return MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
   }catch(e){ return false; }
 }
@@ -892,17 +892,38 @@ function playRelay(raw,s){
 }
 
 /* ===== 虎牙 FLV 连续拉流加载器（mpegts.js customLoader） =====
-   实测虎牙 FLV 节点（hs.flv.huya.com）：单次请求只下发约 6~8 秒缓冲（约 2.5MB）就主动断开，
-   相邻两次返回有约 4~5 秒重叠；但 FLV Tag 里的时间戳是连续的绝对时间（音视频同一时钟）。
+   实测虎牙 FLV 节点（hs.flv.huya.com）：单次请求只下发约 6~8 秒滚动窗口就主动断开，
+   相邻两次返回有 4~5 秒重叠（窗口 = 请求时刻往前约 7 秒）；但 FLV Tag 里的时间戳是连续的绝对时间。
    官方播放器之所以不断流，是因为它持续取下一段、去掉重叠部分后追加进同一个 MSE 缓冲。
    这里做同样的事：
      1. 用 mpegts.js 的 customLoader 接管取流；
      2. 循环拉取分段（去掉 HTTP 缓存，必要时重新向虎牙接口取新签名地址）；
      3. 解析每一段 FLV Tag，音频/视频各自按时间戳丢弃已发送过的重叠 Tag；
      4. 拼成一条“永不结束”的 FLV 流交给解封装器，首段带 FLV 头，后续分段去掉重复的 FLV 头与编码配置；
-     5. 依据 video.currentTime 计算已播位置，缓冲剩约 2.2 秒时再去取下一段，不空转、不堆积内存。
+     5. 依据 video.currentTime 计算已播位置，缓冲不足约 3 秒时再去取下一段，不空转、不堆积内存。
+   带宽：每次都要整段下载约 7 秒的滚动窗口，新内容只有约 3~3.5 秒，所以实际流量约为码率的 2 倍。
+   接口默认（ratio=0）是 1080p60、约 2.5Mbps → 持续需要 7~9Mbps，网络稍差就会缓冲见底转圈；
+   虎牙接口支持在 FLV 地址后加 &ratio=<iBitRate> 选码率（实测 11342412）：
+     6000 → 1080p60 约 1.4Mbps（同分辨率同帧率，码率近乎减半）
+     4000 → 1080p30 约 1.1Mbps
+     2000 → 720p30 约 0.5Mbps
+     500  → 450p24 约 0.45Mbps
+   因此默认取 ratio=6000（约 3Mbps 即可流畅），拉流偏慢/缓冲不足时自动再降一档。
    播放器实例、MSE SourceBuffer、video 元素全程不重建，因此不会出现停顿重连。 */
 var huyaChainNotice=false;
+/* 清晰度阶梯（从高到低）：6000(1080p60低码率) → 2000(720p30) → 4000(1080p30) → 500(450p24) → 0(1080p60高码率) */
+var HUYA_FLV_LADDER=[6000,2000,4000,500,0];
+var HUYA_FLV_LABEL={6000:'1080p60 省流（≈1.4Mbps）',4000:'1080p30（≈1.1Mbps）',2000:'720p30（≈0.5Mbps）',500:'450p24（≈0.45Mbps）',0:'1080p60 高码率（≈2.5Mbps）'};
+var huyaFlvRatio=6000;      /* 当前清晰度（iBitRate）；由 resolveHuyaFlv 追加到地址上 */
+var huyaFlvLadderPos=0;     /* 当前在 HUYA_FLV_LADDER 中的位置 */
+function huyaFlvSetRatio(r){ huyaFlvRatio=r; for(var i=0;i<HUYA_FLV_LADDER.length;i++){ if(HUYA_FLV_LADDER[i]===r){ huyaFlvLadderPos=i; break; } } }
+function huyaFlvDowngrade(){
+  if(huyaFlvLadderPos>=HUYA_FLV_LADDER.length-1)return false;
+  huyaFlvLadderPos++;
+  huyaFlvRatio=HUYA_FLV_LADDER[huyaFlvLadderPos];
+  try{ log('【虎牙】网络较慢，自动切换清晰度：'+HUYA_FLV_LABEL[huyaFlvRatio],'s-run'); }catch(e){}
+  return true;
+}
 function makeHuyaLoader(seedUrl){
   var HDR=new Uint8Array([0x46,0x4c,0x56,0x01,0x05,0x00,0x00,0x00,0x09,0x00,0x00,0x00,0x00]);
   function HuyaChainLoader(seekHandler,config){
@@ -923,6 +944,9 @@ function makeHuyaLoader(seedUrl){
     this._lastTs={8:-1,9:-1,18:-1};
     this._scriptSent=false;
     this._fails=0;
+    this._ratioUsed=huyaFlvRatio;   /* 当前地址对应的清晰度，变化时需要重新解析地址 */
+    this._slow=0;                   /* 连续“拉流偏慢”计数，达到阈值降一档清晰度 */
+    this._vhooked=false; this._onWait=null;
   }
   HuyaChainLoader.prototype.isWorking=function(){ return this._status===1||this._status===2; };
   HuyaChainLoader.prototype.destroy=function(){
@@ -933,6 +957,10 @@ function makeHuyaLoader(seedUrl){
     this._aborted=true;
     if(this._timer){ clearTimeout(this._timer); this._timer=null; }
     if(this._ctrl){ try{ this._ctrl.abort(); }catch(e){} this._ctrl=null; }
+    if(this._vhooked){
+      this._vhooked=false;
+      try{ var vv=document.querySelector('#stage video'); if(vv&&this._onWait)vv.removeEventListener('waiting',this._onWait); }catch(e){}
+    }
     this._status=0;
   };
   /* 把一段完整 FLV 数据转成可追加的连续字节流；没有新内容返回 null */
@@ -981,12 +1009,12 @@ function makeHuyaLoader(seedUrl){
       return new Promise(function(res){ self._timer=setTimeout(res,ms); });
     }
     function getVideo(){ try{ return document.querySelector('#stage video'); }catch(e){ return null; } }
-    /* 重新向虎牙接口要一个带新签名的 FLV 地址（旧签名可能被限流或过期） */
+    /* 重新向虎牙接口要一个带新签名的 FLV 地址（旧签名可能被限流或过期），并按当前清晰度追加 ratio */
     function refreshUrl(){
       var raw=state.huyaSource||'';
       if(!raw)return Promise.resolve(null);
       return resolveHuyaFlv(raw).then(function(list){
-        if(list&&list.length){ self._url=list[0]; self._urlAt=Date.now(); return list[0]; }
+        if(list&&list.length){ self._url=list[0]; self._urlAt=Date.now(); self._ratioUsed=huyaFlvRatio; return list[0]; }
         return null;
       });
     }
@@ -1011,7 +1039,9 @@ function makeHuyaLoader(seedUrl){
     function pump(){
       if(self._aborted)return;
       /* 取流节奏直接看 MSE 实际缓冲量（buffered.end - currentTime），不依赖 FLV 时间戳与 video 时间轴的换算；
-         缓冲不足约 2.3 秒或播放器开始饿死(readyState<3)时立刻取下一段，保证不会等到播完才去拉。 */
+         缓冲不足约 3 秒或播放器开始饿死(readyState<3)时立刻取下一段，保证不会等到播完才去拉。
+         低水位取 3 秒而不是 2.3 秒：每次要下载整段 7 秒窗口，周期越长重复下载越少（省带宽），
+         同时多留 0.7 秒缓冲给拉流耗时。 */
       var wait=0;
       if(self._firstTs!==null){
         var v=getVideo();
@@ -1024,15 +1054,18 @@ function makeHuyaLoader(seedUrl){
         } else {
           var rem=-1;
           try{ if(v.buffered&&v.buffered.length)rem=(v.buffered.end(v.buffered.length-1)-(v.currentTime||0))*1000; }catch(e){}
-          if(v.readyState<3||rem<2300)wait=0; else wait=200;
+          if(v.readyState<3||rem<3000)wait=0; else wait=200;
         }
       }
       if(wait>0){ sleep(wait).then(pump); return; }
-      var p=(Date.now()-self._urlAt>120000)?refreshUrl().catch(function(){}):Promise.resolve();
+      var needRefresh=(Date.now()-self._urlAt>120000)||(self._ratioUsed!==huyaFlvRatio);
+      var p=needRefresh?refreshUrl().catch(function(){}):Promise.resolve();
       p.then(function(){
         if(self._aborted)return;
+        var tReq=Date.now();
         fetchOnce().then(function(buf){
           if(self._aborted||!buf)return;
+          var took=Date.now()-tReq;
           var out=self._feed(buf);
           if(out){
             self._fails=0; self._status=2;
@@ -1043,6 +1076,27 @@ function makeHuyaLoader(seedUrl){
               huyaChainNotice=true;
               try{ log('【虎牙】已启用连续拉流：分段去重拼接，播放不再每几秒停顿重连','s-ok'); }catch(e){}
             }
+            if(out.byteLength>8192){
+              /* 首次喂到数据后监听 video 的 waiting（起播初期的忽略），播放中卡顿也计入“偏慢” */
+              if(!self._vhooked){
+                var v0=getVideo();
+                if(v0&&v0.addEventListener){
+                  self._vhooked=true;
+                  self._onWait=function(){ try{ var vv=getVideo(); if(vv&&(vv.currentTime||0)>1)self._slow+=2; }catch(e){} };
+                  v0.addEventListener('waiting',self._onWait);
+                }
+              }
+              /* 网络自适应：拉一个窗口耗时过长说明带宽吃紧，或者刚喂完缓冲仍很低，连续两次就降一档清晰度。
+                 拉流耗时 >1.6 秒（相当于可用带宽 < ~6Mbps）时提前降档，避免真的卡住转圈。 */
+              var lowRem=false;
+              try{ var vv=getVideo(); if(vv&&vv.buffered&&vv.buffered.length)lowRem=((vv.buffered.end(vv.buffered.length-1)-(vv.currentTime||0))*1000)<900; }catch(e){}
+              if(took>1600||lowRem)self._slow++; else if(self._slow>0)self._slow--;
+              if(self._slow>=2){
+                self._slow=0;
+                /* 降档后 huyaFlvRatio 变化，下一轮 pump 会重新解析地址并换流 */
+                huyaFlvDowngrade();
+              }
+            }
             /* 新内容太少说明拿到了旧缓存，稍等再取 */
             sleep(out.byteLength>8192?0:250).then(pump);
           } else {
@@ -1052,6 +1106,9 @@ function makeHuyaLoader(seedUrl){
         }).catch(function(){
           if(self._aborted)return;
           self._fails++;
+          if(self._fails>=3&&self._fails%3===0){ /* 连续拉流失败也视为网络偏慢，尝试降档 */
+            if(huyaFlvDowngrade())self._ratioUsed=-1;
+          }
           /* 拉取失败：换新签名地址后重试，退避 300ms~2s，不中断播放器 */
           var d=Math.min(2000,300*Math.min(self._fails,7));
           refreshUrl().catch(function(){}).then(function(){ return sleep(d); }).then(function(){
@@ -1086,7 +1143,7 @@ function resolveHuyaFlv(raw){
     }
     var timer=setTimeout(function(){ finish(null); },6000);
     window[cb]=function(j){
-      var list=[];
+      var list=[], have={}, anyRate=false;
       try{
         var flv=(((j||{}).data||{}).stream||{}).flv||{};
         var arr=flv.multiLine||flv;
@@ -1098,7 +1155,24 @@ function resolveHuyaFlv(raw){
             if(/^https:\/\//i.test(u))list.push(u);
           }
         }
+        var ra=flv.rateArray||[];
+        for(var k=0;k<ra.length;k++){
+          if(ra[k]&&typeof ra[k].iBitRate==='number'){ have[ra[k].iBitRate]=1; anyRate=true; }
+        }
       }catch(e){}
+      /* 清晰度：在接口给出的码率列表里选；当前期望值不在列表里（个别房间只有默认码率）时按阶梯取可用的 */
+      if(list.length){
+        var ratio=huyaFlvRatio;
+        if(anyRate&&!have[ratio]){
+          ratio=null;
+          for(var q=0;q<HUYA_FLV_LADDER.length;q++){
+            if(have[HUYA_FLV_LADDER[q]]){ ratio=HUYA_FLV_LADDER[q]; break; }
+          }
+        }
+        if(ratio!==null&&ratio!==undefined){
+          for(var m=0;m<list.length;m++){ if(!/[?&]ratio=/i.test(list[m]))list[m]+='&ratio='+ratio; }
+        }
+      }
       /* 优先 hs.flv.huya.com（HTTPS+CORS 实测可用），其余保持原顺序 */
       list.sort(function(a,b){ return (/hs\.flv\.huya\.com/i.test(b)?1:0)-(/hs\.flv\.huya\.com/i.test(a)?1:0); });
       finish(list);
