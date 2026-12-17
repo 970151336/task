@@ -1433,7 +1433,8 @@ function applyPlaylist(pl,done){
   if(pl.single){
     /* 单流源：不显示分组，选中后直接播放该流 */
     activeGroup=''; $('search').value=''; $('chlist').innerHTML=''; $('mp2').classList.remove('on');
-    $('grplist').innerHTML='<div class="grp" style="padding:14px">单流源 · 点击即播放</div>';
+    // $('grplist').innerHTML='<div class="grp" style="padding:14px">单流源 · 点击即播放</div>';
+    $('grplist').innerHTML='';
     play(0);
   } else {
     renderGroups();
