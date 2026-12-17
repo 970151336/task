@@ -216,9 +216,9 @@ var BUILTIN = [{"n":"FLV测试·虎牙","g":"测试源","l":"","u":"https://live
 var M3U_URL = 'https://gh-proxy.com/raw.githubusercontent.com/970151336/task/main/data/iptv.m3u';
 
 var CHANNELS = BUILTIN;
-var state = { idx:-1, session:0, zwp:null, reconnect:0, rcTimer:null, lastT:-1, stallTicks:0 };
-/* 判断地址是否单个 HLS 直播流（.m3u8），而不是 M3U 频道列表 */
-function isStreamUrl(u){ return /\.m3u8(\?|#|$)/i.test(String(u||'').trim()); }
+var state = { idx:-1, session:0, zwp:null, reconnect:0, rcTimer:null, lastT:-1, stallTicks:0, flvFallback:false, relaySource:'', resolvedAt:0, huyaSource:'' };
+/* 判断地址是否单个直播流（.m3u8 / .flv 或虎牙/斗鱼等房间号中转），而不是 M3U 频道列表 */
+function isStreamUrl(u){ var s=String(u||'').trim(); return /\.(m3u8|flv)(\?|#|$)/i.test(s) || isRelayStreamPath(s); }
 /* 单流源的虚拟频道（当前播放索引指向它） */
 function singleChannel(pl){ return { n:pl.name||'单流源', g:'', l:'', u:pl.url, id:'', tn:'' }; }
 /* 关闭已展开左滑删除的行（except 指定的行除外） */
@@ -547,42 +547,82 @@ var loaded={};
 function loadScript(url,key){ if(key&&loaded[key])return Promise.resolve(); return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=url; s.onload=function(){if(key)loaded[key]=1;res();}; s.onerror=function(){s.remove();rej(new Error('load fail'));}; document.head.appendChild(s); }); }
 function loadZwp(){ if(loaded['zwp']&&window.ZWPlayer)return Promise.resolve(); return loadScript(ZWP,'zwp').then(function(){ if(typeof window.ZWPlayer!=='function')throw new Error('ZWPlayer 未就绪'); }); }
 
+/* 已知中转直播路径（虎牙/斗鱼/YY 等按房间号返回 302 流地址），按单流源处理 */
+function isRelayStreamPath(u){
+  try{ var p=new URL(u, location.href).pathname; return /^\/(huya|douyu|yy|bilibili|douyin)\/\d+(\.\w+)?\/?$/i.test(p); }
+  catch(e){ return false; }
+}
 function detectType(raw){
   var u=raw.split('?')[0].split('#')[0].toLowerCase();
   if(/\.php($|\/)/.test(u)||/\/php\//.test(u)||/\.asp$|\.aspx$|\.jsp$/.test(u))return 'relay';
+  if(isRelayStreamPath(raw))return 'unknown';
   /* 中转路径（/huya/ 等）格式不固定：可能是 FLV 也可能是 m3u8，交给 detectByContent 按真实内容判断 */
   if(u.indexOf('.m3u8')!==-1)return 'hls';
   if(u.indexOf('.flv')!==-1)return 'flv';
   if(/\.(mp4|mov|m4v|webm|ogg|ogv)($|\?)/.test(u))return 'mp4';
   return 'unknown';
 }
+/* 解析中转接口的 302 Location 并升级为 HTTPS：
+   HTTPS 页面上 https→http 的跳转会被浏览器混合内容策略拦截，而中转返回的 http 目标通常也支持 https。
+   借公共头信息接口拿到 Location（仅一次小请求，真正的流仍直连 CDN）。 */
+function resolveHttpsRedirect(url){
+  return new Promise(function(resolve){
+    if(location.protocol!=='https:')return resolve(null);
+    var timer=setTimeout(function(){ resolve(null); },5000);
+    fetch('https://api.hackertarget.com/httpheaders/?q='+encodeURIComponent(url))
+      .then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.text(); })
+      .then(function(t){
+        clearTimeout(timer);
+        var m=t.match(/^\s*location:\s*(\S+)/im);
+        if(!m)return resolve(null);
+        var loc=m[1].trim();
+        if(loc.indexOf('//')===0)loc='https:'+loc;
+        if(/^http:\/\//i.test(loc))loc=loc.replace(/^http:\/\//i,'https://');
+        resolve(/^https:\/\//i.test(loc)&&loc!==url?loc:null);
+      })
+      .catch(function(){ clearTimeout(timer); resolve(null); });
+  });
+}
 function detectByContent(url,s){
   return new Promise(function(resolve){
-    var fin=false; function finish(t){if(fin)return;fin=true;clearTimeout(timer);resolve(t);}
-    var timer=setTimeout(function(){finish('unknown');},8000);
-    fetch(url,{headers:{Range:'bytes=0-2047'}}).then(function(r){
-      var ct=(r.headers.get('content-type')||'').toLowerCase();
-      if(/mpegurl|m3u8|x-mpegurl/.test(ct))return finish('hls');
-      if(/flv/.test(ct))return finish('flv');
-      if(/mp4|mpeg4/.test(ct))return finish('mp4');
-      if(/mp2t/.test(ct))return finish('ts');
-      if(!r.body||!r.body.getReader)return finish('unknown');
-      return r.body.getReader().read().then(function(res){
-        var u=res.value;
-        if(u&&u.length){ var h='';for(var i=0;i<Math.min(u.length,128);i++)h+=String.fromCharCode(u[i]);
-          if(h.indexOf('#EXTM3U')!==-1)return finish('hls');
-          if(u[0]===0x46&&u[1]===0x4C&&u[2]===0x56)return finish('flv');
-          if(u[4]===0x66&&u[5]===0x74&&u[6]===0x79&&u[7]===0x70)return finish('mp4');
-          if(u[0]===0x47)return finish('ts');
+    var fin=false, tries=0, timer;
+    function finish(t){if(fin)return;fin=true;clearTimeout(timer);resolve(t);}
+    timer=setTimeout(function(){finish('unknown');},8000);
+    function attempt(){
+      if(fin)return;
+      tries++;
+      fetch(url,{cache:'no-store'}).then(function(r){
+        if(fin)return;
+        var ct=(r.headers.get('content-type')||'').toLowerCase();
+        if(/mpegurl|m3u8|x-mpegurl/.test(ct))return finish('hls');
+        if(/flv/.test(ct))return finish('flv');
+        if(/mp4|mpeg4/.test(ct))return finish('mp4');
+        if(/mp2t/.test(ct))return finish('ts');
+        if(!r.ok||!r.body||!r.body.getReader){
+          if(tries<3)return setTimeout(attempt,350);
+          return finish('unknown');
         }
-        finish('unknown');
-      });
-    }).catch(function(){finish('unknown');});
+        var reader=r.body.getReader();
+        return reader.read().then(function(res){
+          try{ reader.cancel(); }catch(e){}
+          if(fin)return;
+          var u=res.value;
+          if(u&&u.length){ var h='';for(var i=0;i<Math.min(u.length,128);i++)h+=String.fromCharCode(u[i]);
+            if(h.indexOf('#EXTM3U')!==-1)return finish('hls');
+            if(u[0]===0x46&&u[1]===0x4C&&u[2]===0x56)return finish('flv');
+            if(u[4]===0x66&&u[5]===0x74&&u[6]===0x79&&u[7]===0x70)return finish('mp4');
+            if(u[0]===0x47)return finish('ts');
+          }
+          finish('unknown');
+        }).catch(function(){ if(tries<3)return setTimeout(attempt,350); finish('unknown'); });
+      }).catch(function(){ if(tries<3)return setTimeout(attempt,350); else finish('unknown'); });
+    }
+    attempt();
   });
 }
 function withCB(url){ return url+(url.indexOf('?')!==-1?'&':'?')+'_t='+Date.now(); }
 
-function newSession(){ state.session++; if(state.zwp){try{state.zwp.destroy();}catch(e){}} state.zwp=null; stopStallWatch(); state.reconnect=0; state.lastT=-1; state.stallTicks=0; $('stage').innerHTML=''; return state.session; }
+function newSession(){ state.session++; if(state.zwp){try{state.zwp.destroy();}catch(e){}} state.zwp=null; stopStallWatch(); state.reconnect=0; state.lastT=-1; state.stallTicks=0; state.flvFallback=false; state.relaySource=''; state.resolvedAt=0; state.huyaSource=''; $('stage').innerHTML=''; return state.session; }
 function showErr(msg){ $('stage').innerHTML='<div class="errbox">⚠ '+esc(msg)+'</div>'; }
 
 
@@ -680,6 +720,13 @@ function playZwp(url,s,type){
       log('【ZWPlayer】✗ '+reason,'s-err');
       try{ if(state.zwp&&typeof state.zwp.destroy==='function')state.zwp.destroy(); }catch(e){}
       state.zwp=null;
+      /* 自动识别失败时，桌面端先改按 FLV 重试一次（无后缀中转/直播流多为 HTTP-FLV） */
+      if(!type && !state.flvFallback && mpegtsLiveSupported()){
+        state.flvFallback=true;
+        log('自动识别失败，改按 FLV 重试…','s-run');
+        playZwp(url,s,'flv');
+        return;
+      }
       /* 降级条件：FLV/TS 原生 video 无法播放，无需浪费一次降级；其余一律尝试浏览器原生 */
       var hardNonHls=(type==='flv'||type==='ts');
       if(!hardNonHls && nativeHlsSupported()){
@@ -757,12 +804,7 @@ function startStallWatch(v,s,url,type){
   stopStallWatch();
   state.lastT=-1; state.stallTicks=0;
   /* 续连动作：换流拿到新签名地址与新数据（同一 URL 会命中缓存拿到已耗尽的旧数据） */
-  function reconnect(reason){
-    if(!isCur(s)){ stopStallWatch(); return; }
-    state.reconnect++;
-    if(state.reconnect>200){ stopStallWatch(); log('【重连】多次尝试仍无法继续播放该源','s-err'); showErr('直播流持续中断，无法继续播放'); return; }
-    log('【重连】'+reason+'，第 '+state.reconnect+' 次自动续连…','s-run');
-    var fresh=withCB(url);
+  function doReconnect(fresh){
     var p=state.zwp;
     state.lastT=-1; state.stallTicks=0;
     var switched=false;
@@ -782,6 +824,31 @@ function startStallWatch(v,s,url,type){
       state.zwp=null; $('stage').innerHTML='';
       playZwp(fresh,s,type);
     }
+  }
+  function reconnect(reason){
+    if(!isCur(s)){ stopStallWatch(); return; }
+    state.reconnect++;
+    if(state.reconnect>200){ stopStallWatch(); log('【重连】多次尝试仍无法继续播放该源','s-err'); showErr('直播流持续中断，无法继续播放'); return; }
+    log('【重连】'+reason+'，第 '+state.reconnect+' 次自动续连…','s-run');
+    /* 虎牙房间号：签名地址一次性有效，每次续连都向虎牙接口重新取新地址 */
+    if(state.huyaSource){
+      resolveHuyaFlv(state.huyaSource).then(function(list){
+        if(!isCur(s))return;
+        if(list&&list.length) doReconnect(list[0]);
+        else doReconnect(withCB(url));
+      });
+      return;
+    }
+    /* 已解析过跳转的 HTTPS 中转流：签名约 2 分钟后失效，过期则重新解析一次 */
+    if(state.relaySource && Date.now()-state.resolvedAt>110000){
+      resolveHttpsRedirect(state.relaySource).then(function(sec){
+        if(!isCur(s))return;
+        if(sec){ state.resolvedAt=Date.now(); log('已刷新中转跳转签名','s-run'); doReconnect(sec); }
+        else doReconnect(withCB(url));
+      });
+      return;
+    }
+    doReconnect(withCB(url));
   }
   state.rcTimer=setInterval(function(){
     if(!isCur(s)){ stopStallWatch(); return; }
@@ -809,15 +876,94 @@ function playRelay(raw,s){
   playZwp(withCB(raw),s,null);
 }
 
+/* 虎牙房间号中转：通过虎牙 JSONP 接口解析出 HTTPS FLV 地址。
+   原因：中转接口 302 到 http 的 FLV 地址，HTTPS 页面会被混合内容拦截；且虎牙签名地址一次性有效，
+   每次续连需重新取新地址。接口返回的 FLV（优先 hs.flv.huya.com）支持 HTTPS + CORS。 */
+function huyaRoomId(u){
+  try{ var m=new URL(u,location.href).pathname.match(/\/huya\/(\d+)(?:\/|$)/i); return m?m[1]:null; }
+  catch(e){ return null; }
+}
+function resolveHuyaFlv(raw){
+  return new Promise(function(resolve){
+    var id=huyaRoomId(raw); if(!id)return resolve(null);
+    var cb='__huya_cb_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+    var s=document.createElement('script'), done=false;
+    function finish(list){
+      if(done)return; done=true; clearTimeout(timer);
+      try{ delete window[cb]; }catch(e){ try{ window[cb]=undefined; }catch(_){} }
+      if(s.parentNode)s.parentNode.removeChild(s);
+      resolve(list||null);
+    }
+    var timer=setTimeout(function(){ finish(null); },6000);
+    window[cb]=function(j){
+      var list=[];
+      try{
+        var flv=(((j||{}).data||{}).stream||{}).flv||{};
+        var arr=flv.multiLine||flv;
+        if(arr&&arr.length){
+          for(var i=0;i<arr.length;i++){
+            var u=arr[i]&&arr[i].url;
+            if(!u)continue;
+            u=String(u).replace(/^http:\/\//i,'https://');
+            if(/^https:\/\//i.test(u))list.push(u);
+          }
+        }
+      }catch(e){}
+      /* 优先 hs.flv.huya.com（HTTPS+CORS 实测可用），其余保持原顺序 */
+      list.sort(function(a,b){ return (/hs\.flv\.huya\.com/i.test(b)?1:0)-(/hs\.flv\.huya\.com/i.test(a)?1:0); });
+      finish(list);
+    };
+    s.onerror=function(){ finish(null); };
+    s.src='https://mp.huya.com/cache.php?m=Live&do=profileRoom&roomid='+encodeURIComponent(id)+'&callback='+cb;
+    document.head.appendChild(s);
+  });
+}
 /* 统一播放入口：交给 ZWPlayer 全格式引擎 */
 function playByType(raw,s,type){
   if(type==='unknown'){
-    log('无后缀流，嗅探格式以确定引擎…','s-run');
-    detectByContent(raw,s).then(function(rt){
-      if(!isCur(s))return;
-      log('嗅探结果：'+(rt==='unknown'?'未定，交由 ZWPlayer 自动识别':rt.toUpperCase()),'s-info');
-      playZwp(raw,s,rt==='unknown'?null:rt);
-    });
+    function runGeneric(){
+      function run(u){
+        log('无后缀流，嗅探格式以确定引擎…','s-run');
+        detectByContent(u,s).then(function(rt){
+          if(!isCur(s))return;
+          log('嗅探结果：'+(rt==='unknown'?'未定，交由 ZWPlayer 自动识别':rt.toUpperCase()),'s-info');
+          playZwp(u,s,rt==='unknown'?null:rt);
+        });
+      }
+      /* HTTPS 页面：中转接口若 302 到 http 会被混合内容拦截，先解析并升级为 HTTPS 再播 */
+      if(location.protocol==='https:'){
+        resolveHttpsRedirect(raw).then(function(secure){
+          if(!isCur(s))return;
+          if(secure){
+            state.relaySource=raw; state.resolvedAt=Date.now();
+            log('中转地址跳转到 HTTP 会被 HTTPS 页面拦截，已解析并升级为 HTTPS','s-run');
+            run(secure);
+          } else {
+            log('未解析到可用的 HTTPS 跳转地址，按原地址尝试…','s-run');
+            run(raw);
+          }
+        });
+        return;
+      }
+      run(raw);
+    }
+    /* 虎牙房间号中转优先走虎牙接口解析 HTTPS FLV（绕过 HTTP 跳转与混合内容限制） */
+    if(huyaRoomId(raw)){
+      log('检测到虎牙房间号中转，正在解析 HTTPS FLV 地址…','s-run');
+      resolveHuyaFlv(raw).then(function(list){
+        if(!isCur(s))return;
+        if(list&&list.length){
+          state.huyaSource=raw;
+          log('已解析为 HTTPS FLV 源（绕过 HTTP 跳转与混合内容限制）','s-info');
+          playZwp(list[0],s,'flv');
+        } else {
+          log('虎牙接口未返回可用 FLV 地址，转为通用嗅探…','s-run');
+          runGeneric();
+        }
+      });
+      return;
+    }
+    runGeneric();
     return;
   }
   playZwp(raw,s,type);
@@ -959,7 +1105,7 @@ function applyPlaylist(pl,done){
   if(pl.single){
     /* 单流源：不显示分组，选中后直接播放该流 */
     activeGroup=''; $('search').value=''; $('chlist').innerHTML=''; $('mp2').classList.remove('on');
-    $('grplist').innerHTML='<div class="grp" style="padding:14px">M3U8 单流源 · 点击即播放</div>';
+    $('grplist').innerHTML='<div class="grp" style="padding:14px">单流源 · 点击即播放</div>';
     play(0);
   } else {
     renderGroups();
