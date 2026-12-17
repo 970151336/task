@@ -678,27 +678,42 @@ function patchMpegts(){
     opts.liveSync=true;
     if(typeof opts.liveSyncMaxLatency==='undefined')opts.liveSyncMaxLatency=3;
     if(cfg&&typeof cfg.isLive==='undefined')cfg.isLive=true;
+    /* 虎牙 FLV 节点每次请求只下发约 6~8 秒数据就断开，且相邻两次数据有重叠。
+       改用连续拉流加载器：不断取新分段、按时间戳去重拼成一条不结束的 FLV 流喂给同一个 MSE，
+       不再每隔几秒重建播放器（原来会“停一秒、又加载”）。 */
+    if(cfg&&typeof cfg.url==='string'&&/flv\.huya\.com\//i.test(cfg.url)&&/\.flv(\?|$)/i.test(cfg.url)&&!opts.customLoader){
+      opts.customLoader=makeHuyaLoader(cfg.url);
+      opts.liveSync=false;   /* 连续流保持 1x 原速，不做倍速追帧 */
+    }
     return orig.call(window.mpegts,cfg,opts);
   };
   mpegPatched=true;
   return true;
 }
-/* 预加载 mpegts 并打补丁；完成后 ZWPlayer 会直接复用（不会重复下载） */
+/* 预加载 mpegts 并打补丁；完成后 ZWPlayer 会直接复用（不会重复下载）。
+   注意：load 事件与 3 秒兜底只能触发一次回调，否则会重复创建播放器（叠出两个 video）。 */
 function preloadMpegts(cb){
   if(patchMpegts()){ if(cb)cb(); return; }
+  var fired=false, s=null;
+  function done(){
+    if(fired)return; fired=true;
+    patchMpegts();
+    if(s)s.setAttribute('loadstate','true');
+    if(cb)cb();
+  }
   try{
-    var s=document.getElementById('mpeg_js');
+    s=document.getElementById('mpeg_js');
     if(!s){
       s=document.createElement('script');
       s.id='mpeg_js'; s.type='text/javascript'; s.async=false;
       s.src=MPEGTS_URL;
       document.head.appendChild(s);
     }
-    s.addEventListener('load',function(){ patchMpegts(); s.setAttribute('loadstate','true'); if(cb)cb(); });
-    s.addEventListener('error',function(){ if(cb)cb(); });
+    s.addEventListener('load',done);
+    s.addEventListener('error',done);
     /* 兜底：即使 load 事件未触发也继续 */
-    setTimeout(function(){ patchMpegts(); s.setAttribute('loadstate','true'); if(cb)cb(); },3000);
-  }catch(e){ if(cb)cb(); }
+    setTimeout(done,3000);
+  }catch(e){ done(); }
 }
 
 /* 用 ZWPlayer 创建播放器（主控，有声音）。type 用于给无后缀的直播流强制指定引擎。
@@ -874,6 +889,181 @@ function relayFail(s){ if(!isCur(s))return; log('所有自动方式失败。中�
 function playRelay(raw,s){
   log('中转流 → ZWPlayer 直连（自动跟随 302）…','s-run');
   playZwp(withCB(raw),s,null);
+}
+
+/* ===== 虎牙 FLV 连续拉流加载器（mpegts.js customLoader） =====
+   实测虎牙 FLV 节点（hs.flv.huya.com）：单次请求只下发约 6~8 秒缓冲（约 2.5MB）就主动断开，
+   相邻两次返回有约 4~5 秒重叠；但 FLV Tag 里的时间戳是连续的绝对时间（音视频同一时钟）。
+   官方播放器之所以不断流，是因为它持续取下一段、去掉重叠部分后追加进同一个 MSE 缓冲。
+   这里做同样的事：
+     1. 用 mpegts.js 的 customLoader 接管取流；
+     2. 循环拉取分段（去掉 HTTP 缓存，必要时重新向虎牙接口取新签名地址）；
+     3. 解析每一段 FLV Tag，音频/视频各自按时间戳丢弃已发送过的重叠 Tag；
+     4. 拼成一条“永不结束”的 FLV 流交给解封装器，首段带 FLV 头，后续分段去掉重复的 FLV 头与编码配置；
+     5. 依据 video.currentTime 计算已播位置，缓冲剩约 2.2 秒时再去取下一段，不空转、不堆积内存。
+   播放器实例、MSE SourceBuffer、video 元素全程不重建，因此不会出现停顿重连。 */
+var huyaChainNotice=false;
+function makeHuyaLoader(seedUrl){
+  var HDR=new Uint8Array([0x46,0x4c,0x56,0x01,0x05,0x00,0x00,0x00,0x09,0x00,0x00,0x00,0x00]);
+  function HuyaChainLoader(seekHandler,config){
+    this.TAG='HuyaChainLoader';
+    this._seekHandler=seekHandler; this._config=config||{};
+    this._status=0;          /* 0 idle 1 connecting 2 buffering 3 error 4 complete */
+    this._needStash=true;
+    this._type='huya-chain-loader';
+    this.onContentLengthKnown=null;
+    this.onURLRedirect=null;
+    this.onDataArrival=null;
+    this.onError=null;
+    this.onComplete=null;
+    this._aborted=false; this._ctrl=null; this._timer=null;
+    this._url=seedUrl; this._urlAt=Date.now();
+    this._firstTs=null; this._liveEdge=0; this._sent=0;
+    this._lastFeedAt=0;   /* 上次成功喂数据的时间，用于等 MSE 更新缓冲后再判断 */
+    this._lastTs={8:-1,9:-1,18:-1};
+    this._scriptSent=false;
+    this._fails=0;
+  }
+  HuyaChainLoader.prototype.isWorking=function(){ return this._status===1||this._status===2; };
+  HuyaChainLoader.prototype.destroy=function(){
+    this.abort();
+    this.onDataArrival=null; this.onError=null; this.onComplete=null;
+  };
+  HuyaChainLoader.prototype.abort=function(){
+    this._aborted=true;
+    if(this._timer){ clearTimeout(this._timer); this._timer=null; }
+    if(this._ctrl){ try{ this._ctrl.abort(); }catch(e){} this._ctrl=null; }
+    this._status=0;
+  };
+  /* 把一段完整 FLV 数据转成可追加的连续字节流；没有新内容返回 null */
+  HuyaChainLoader.prototype._feed=function(buf){
+    var self=this;
+    if(!buf||buf.length<13)return null;
+    if(buf[0]!==0x46||buf[1]!==0x4c||buf[2]!==0x56)return null;   /* 非 FLV（错误页等） */
+    var parts=[], total=0, o=13, len=buf.length, gotAny=false;
+    while(o+11<=len){
+      var t=buf[o], sz=(buf[o+1]<<16)|(buf[o+2]<<8)|buf[o+3];
+      var ts=(buf[o+4]<<16)|(buf[o+5]<<8)|buf[o+6]|(buf[o+7]<<24);
+      if(ts<0)ts+=4294967296;
+      var end=o+11+sz+4;
+      if(end>len)break;   /* 末尾不完整 Tag（正常不会有） */
+      if(t===18){
+        if(self._scriptSent){ o=end; continue; }   /* onMetaData 只发一次 */
+        self._scriptSent=true;
+      }
+      if(t===8||t===9||t===18){
+        if(ts<=self._lastTs[t]){ o=end; continue; }   /* 与上一段重叠，丢弃 */
+        self._lastTs[t]=ts;
+        if(self._firstTs===null)self._firstTs=ts;
+        if(ts>self._liveEdge)self._liveEdge=ts;
+        var tag=new Uint8Array(11+sz+4);
+        tag.set(buf.subarray(o,o+11+sz),0);
+        var pv=11+sz, p=11+sz;
+        tag[p]=pv&0xff; tag[p+1]=(pv>>8)&0xff; tag[p+2]=(pv>>16)&0xff; tag[p+3]=(pv>>24)&0xff;
+        parts.push(tag); total+=tag.length; gotAny=true;
+      }
+      o=end;
+    }
+    if(!gotAny)return null;
+    var off=0, out;
+    if(!self._sent){
+      out=new Uint8Array(total+HDR.length);
+      out.set(HDR,0); off=HDR.length;
+    } else out=new Uint8Array(total);
+    for(var i=0;i<parts.length;i++){ out.set(parts[i],off); off+=parts[i].length; }
+    return out.buffer;   /* mpegts 加载器回调要求 ArrayBuffer */
+  };
+  HuyaChainLoader.prototype.open=function(dataSource,range){
+    var self=this;
+    this._aborted=false; this._status=2;
+    if(dataSource&&dataSource.url)this._url=dataSource.url;
+    function sleep(ms){
+      return new Promise(function(res){ self._timer=setTimeout(res,ms); });
+    }
+    function getVideo(){ try{ return document.querySelector('#stage video'); }catch(e){ return null; } }
+    /* 重新向虎牙接口要一个带新签名的 FLV 地址（旧签名可能被限流或过期） */
+    function refreshUrl(){
+      var raw=state.huyaSource||'';
+      if(!raw)return Promise.resolve(null);
+      return resolveHuyaFlv(raw).then(function(list){
+        if(list&&list.length){ self._url=list[0]; self._urlAt=Date.now(); return list[0]; }
+        return null;
+      });
+    }
+    function fetchOnce(){
+      return new Promise(function(resolve,reject){
+        if(self._aborted)return resolve(null);
+        var ctrl=null;
+        try{ ctrl=new AbortController(); }catch(e){}
+        self._ctrl=ctrl;
+        var to=setTimeout(function(){
+          try{ if(ctrl)ctrl.abort(); }catch(e){}
+          reject(new Error('拉流超时'));
+        },9000);
+        /* 注意：不能加 Cache-Control/Pragma 等自定义请求头，会触发 CORS 预检，虎牙 CDN 的 OPTIONS 会直接断开连接 */
+        fetch(self._url,{ method:'GET', mode:'cors', cache:'no-store',
+          signal:ctrl?ctrl.signal:undefined })
+          .then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.arrayBuffer(); })
+          .then(function(ab){ clearTimeout(to); resolve(new Uint8Array(ab)); })
+          .catch(function(err){ clearTimeout(to); reject(err); });
+      });
+    }
+    function pump(){
+      if(self._aborted)return;
+      /* 取流节奏直接看 MSE 实际缓冲量（buffered.end - currentTime），不依赖 FLV 时间戳与 video 时间轴的换算；
+         缓冲不足约 2.3 秒或播放器开始饿死(readyState<3)时立刻取下一段，保证不会等到播完才去拉。 */
+      var wait=0;
+      if(self._firstTs!==null){
+        var v=getVideo();
+        if(!v){
+          wait=200;
+        } else if(v.paused||v.ended){
+          wait=250;   /* 暂停时不取流 */
+        } else if(self._lastFeedAt&&Date.now()-self._lastFeedAt<600){
+          wait=200;   /* 刚喂过数据，等 MSE 把缓冲更新上来再判断 */
+        } else {
+          var rem=-1;
+          try{ if(v.buffered&&v.buffered.length)rem=(v.buffered.end(v.buffered.length-1)-(v.currentTime||0))*1000; }catch(e){}
+          if(v.readyState<3||rem<2300)wait=0; else wait=200;
+        }
+      }
+      if(wait>0){ sleep(wait).then(pump); return; }
+      var p=(Date.now()-self._urlAt>120000)?refreshUrl().catch(function(){}):Promise.resolve();
+      p.then(function(){
+        if(self._aborted)return;
+        fetchOnce().then(function(buf){
+          if(self._aborted||!buf)return;
+          var out=self._feed(buf);
+          if(out){
+            self._fails=0; self._status=2;
+            if(self.onDataArrival)self.onDataArrival(out,self._sent,self._sent+out.byteLength);
+            self._sent+=out.byteLength;
+            self._lastFeedAt=Date.now();
+            if(!huyaChainNotice){
+              huyaChainNotice=true;
+              try{ log('【虎牙】已启用连续拉流：分段去重拼接，播放不再每几秒停顿重连','s-ok'); }catch(e){}
+            }
+            /* 新内容太少说明拿到了旧缓存，稍等再取 */
+            sleep(out.byteLength>8192?0:250).then(pump);
+          } else {
+            self._fails++;
+            sleep(200).then(pump);
+          }
+        }).catch(function(){
+          if(self._aborted)return;
+          self._fails++;
+          /* 拉取失败：换新签名地址后重试，退避 300ms~2s，不中断播放器 */
+          var d=Math.min(2000,300*Math.min(self._fails,7));
+          refreshUrl().catch(function(){}).then(function(){ return sleep(d); }).then(function(){
+            if(self._fails>=10){ self._fails=0; self._status=3; if(self.onError)self.onError('Exception',{code:-1,msg:'虎牙拉流连续失败'}); }
+            else pump();
+          });
+        });
+      });
+    }
+    pump();
+  };
+  return HuyaChainLoader;
 }
 
 /* 虎牙房间号中转：通过虎牙 JSONP 接口解析出 HTTPS FLV 地址。
