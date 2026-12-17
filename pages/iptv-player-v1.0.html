@@ -804,8 +804,8 @@ function mpegtsLiveSupported(){
   try{
     if(typeof MediaSource==='undefined'||!MediaSource.isTypeSupported)return false;
     /* iOS Safari 的 MediaSource 不支持直播（duration 为 Infinity 的 live 流） */
-    //var ua=navigator.userAgent||'';
-    //if(/iPhone|iPad|iPod/i.test(ua))return false;
+    var ua=navigator.userAgent||'';
+    if(/iPhone|iPad|iPod/i.test(ua))return false;
     return MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
   }catch(e){ return false; }
 }
