@@ -87,6 +87,9 @@
   /* 使用 ZWPlayer 自带控制面板（直播显示 Live 标签，点播显示总时长）；
      覆盖为绝对定位贴在画面底部，避免参与文档流把 16:9 画面挤成小条 */
   #stage .zwp-controlbar { position:absolute!important; left:0!important; right:0!important; top:auto!important; bottom:0!important; width:100%!important; height:44px!important; z-index:20!important; }
+  /* 点播态 ZWPlayer 会在控制栏顶部加进度条（padding-top:22px），需要 64px 高才能容纳进度条+按钮；
+     原来统一压成 44px 会把按钮挤出控制栏、看起来整条下移并被遮挡。 */
+  #stage .zwp-controlbar.zwp-vodplayer { height:64px!important; padding-top:22px!important; }
   /* 直播态：ZWPlayer 传 isLive:true 时本就不创建进度条；这里再隐藏当前时间，只留 Live 标签 */
   #stage.live .zwp__currenttime-container { display:none!important; }
   #stage.live .zwp__time-rail { display:none!important; }
@@ -94,6 +97,25 @@
   #stage .zwp-foldingToggleBtn { display:none!important; }
   #stage .zwp-chan-off { display:flex!important; }
   #stage .zwp-folding-group { display:flex!important; flex-wrap:nowrap!important; }
+  /* 右下角固定四个按钮（音量 / 画中画 / 网页全屏 / 全屏）：窄屏和手机上也始终显示在控制栏右侧。
+     ZWPlayer 的响应式规则会在窄容器折叠控制栏、在 .zwp-mobile 下隐藏音量、以及用
+     :has(.zwp-folding-group) 隐藏按钮，这里用更高的选择器优先级 + !important 压过它们。 */
+  #stage .zwp-controlbar > .zwp-volume-docker,
+  #stage .zwp-controlbar > .zwp-picInPicButton,
+  #stage .zwp-controlbar > .zwp-fullscrWinButton,
+  #stage .zwp-controlbar > .zwp-button.zwp-keep-btn,
+  #stage .zwp-controlbar > .zwp-button:has(>.zwp-fullscrBtn) {
+    display:flex!important; visibility:visible!important; opacity:1!important;
+    flex:0 0 auto!important; align-items:center!important; justify-content:center!important;
+    width:40px!important; min-width:40px!important; max-width:40px!important;
+  }
+  /* 窄屏/手机：时间区允许收缩，给固定的四个按钮腾位置 */
+  #stage .zwp-controlbar > .zwp__time-info { min-width:0!important; flex:1 1 auto!important; overflow:hidden!important; }
+  @media(max-width:819px){
+    /* 小屏幕隐藏可选的清晰度/外挂字幕入口，避免挤占固定的四个按钮 */
+    #stage .zwp-controlbar > .zwp-qualityButton,
+    #stage .zwp-controlbar > .zwp-subtitleButton { display:none!important; }
+  }
   #stage .zwp-bigplay, #stage .zwp-overlay-layer, #stage .zwp-loading { display:none!important; }
   #stage .errbox { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--sub); font-size:13px; text-align:center; padding:20px; }
   .now { margin-top:12px; font-size:15px; font-weight:600; }
@@ -235,7 +257,7 @@ var BUILTIN = [{"n":"FLV测试·虎牙","g":"测试源","l":"","u":"https://live
 var M3U_URL = 'https://gh-proxy.com/raw.githubusercontent.com/970151336/task/main/data/iptv.m3u';
 
 var CHANNELS = BUILTIN;
-var state = { idx:-1, session:0, zwp:null, reconnect:0, rcTimer:null, lastT:-1, stallTicks:0, flvFallback:false, relaySource:'', resolvedAt:0, huyaSource:'' };
+var state = { idx:-1, session:0, zwp:null, reconnect:0, rcTimer:null, lastT:-1, stallTicks:0, flvFallback:false, relaySource:'', resolvedAt:0, huyaSource:'', vodRetryFor:'' };
 /* 判断地址是否单个直播流（.m3u8 / .flv 或虎牙/斗鱼等房间号中转），而不是 M3U 频道列表 */
 function isStreamUrl(u){ var s=String(u||'').trim(); return /\.(m3u8|flv)(\?|#|$)/i.test(s) || isRelayStreamPath(s); }
 /* 单流源的虚拟频道（当前播放索引指向它） */
@@ -641,7 +663,7 @@ function detectByContent(url,s){
 }
 function withCB(url){ return url+(url.indexOf('?')!==-1?'&':'?')+'_t='+Date.now(); }
 
-function newSession(){ state.session++; if(state.zwp){try{state.zwp.destroy();}catch(e){}} state.zwp=null; stopStallWatch(); state.reconnect=0; state.lastT=-1; state.stallTicks=0; state.flvFallback=false; state.relaySource=''; state.resolvedAt=0; state.huyaSource=''; if(typeof huyaFlvReset==='function')huyaFlvReset(); $('stage').innerHTML=''; return state.session; }
+function newSession(){ state.session++; if(state.zwp){try{state.zwp.destroy();}catch(e){}} state.zwp=null; stopStallWatch(); state.reconnect=0; state.lastT=-1; state.stallTicks=0; state.flvFallback=false; state.relaySource=''; state.resolvedAt=0; state.huyaSource=''; state.vodRetryFor=''; if(typeof huyaFlvReset==='function')huyaFlvReset(); $('stage').innerHTML=''; return state.session; }
 function showErr(msg){ $('stage').innerHTML='<div class="errbox">⚠ '+esc(msg)+'</div>'; }
 
 
@@ -752,10 +774,43 @@ function preloadMpegts(cb){
   }catch(e){ done(); }
 }
 
+/* 判断 HLS(m3u8) 是否是点播：点播播放列表带 #EXT-X-ENDLIST（或 PLAYLIST-TYPE:VOD）；
+   直播播放列表没有结束标记。只发一次小请求（2.5 秒超时），无 CORS/失败按直播处理，
+   稍后播放器拿到有限时长时还会再自动切到点播界面。 */
+function probeHlsVod(url,depth){
+  depth=depth||0;
+  return new Promise(function(resolve){
+    if(typeof fetch!=='function')return resolve(false);
+    var done=false, timer=setTimeout(function(){ fin(false); },2500);
+    function fin(v){ if(done)return; done=true; clearTimeout(timer); resolve(!!v); }
+    fetch(url,{cache:'no-store',credentials:'omit'}).then(function(r){
+      if(!r.ok)return fin(false);
+      return r.text().then(function(t){
+        if(!/^\s*#EXTM3U/i.test(t))return fin(false);
+        if(/#EXT-X-ENDLIST/i.test(t)||/#EXT-X-PLAYLIST-TYPE:\s*VOD/i.test(t))return fin(true);
+        /* master playlist：取第一个子播放列表再判断一次 */
+        if(depth<1 && /#EXT-X-STREAM-INF/i.test(t)){
+          var lines=t.split(/\r?\n/), nxt=null;
+          for(var i=0;i<lines.length;i++){
+            if(/^#EXT-X-STREAM-INF/i.test(lines[i])){
+              for(var j=i+1;j<lines.length;j++){ if(lines[j]&&lines[j].charAt(0)!=='#'){ nxt=lines[j].trim(); break; } }
+              break;
+            }
+          }
+          if(nxt){
+            try{ probeHlsVod(new URL(nxt, r.url||url).href, depth+1).then(fin); return; }catch(e){}
+          }
+        }
+        fin(false);
+      });
+    }).catch(function(){ fin(false); });
+  });
+}
+
 /* 用 ZWPlayer 创建播放器（主控，有声音）。type 用于给无后缀的直播流强制指定引擎。
    策略：始终先用 ZWPlayer 播放；若失败（error 或超时无画面），再自动降级为
    浏览器原生 HLS（<video src>，绕过 CORS，但通常静音）。*/
-function playZwp(url,s,type){
+function playZwp(url,s,type,forceVod){
   loadZwp().then(function(){
     if(!isCur(s))return;
     try{ if(state.zwp&&typeof state.zwp.destroy==='function')state.zwp.destroy(); }catch(e){}
@@ -791,55 +846,96 @@ function playZwp(url,s,type){
         showErr('该源是 FLV 格式，当前浏览器不支持 FLV 直播播放（iPhone 需 iOS 17.1 及以上），请改播 HLS 源');
       } else { showErr('播放失败：'+reason); }
     }
-    /* 直播（hls/flv/ts/relay）：isLive=true → ZWPlayer 不创建进度条、控制栏显示 Live 标签；
-       点播（mp4 等）：isLive=false → 显示进度条与总时长。 */
-    var isLivePoint=(type==='mp4')?false:true;
-    var cfg={ playerElm:'stage', url:url, isLive:isLivePoint, autoplay:true, fluid:true,
-      ratio:'16:9', controlbar:true, disableMutedConfirm:true,
-      onmediaevent:function(e){
-        if(!isCur(s)||settled)return;
-        var t=e&&e.type;
-        if(t==='playing'||t==='loadeddata'||t==='canplay'||t==='timeupdate')markOK();
-        else if(t&&/error/i.test(t))markFail('媒体播放出错（'+t+'）');
-      } };
-    if(type==='flv')cfg.streamtype='httpflv';
-    else if(type==='hls')cfg.streamtype='hls';
-    else if(type==='ts')cfg.streamtype='mpegts';
-    try{
-      /* FLV/TS 走 mpegts.js：必须先打好补丁（关闭 Worker）再创建播放器，否则无法解码 */
-      function boot(){
-        /* 浏览器缺少 MSE 直播能力（iOS 17.1 以下等老设备），FLV/TS 无法播放 */
-        if((type==='flv'||type==='ts') && !mpegtsLiveSupported()){
-          log('【ZWPlayer】✗ 当前环境不支持 FLV/TS 直播解码（缺少 MediaSource / ManagedMediaSource）','s-err');
-          showErr(type==='flv'
-            ? '当前浏览器无法播放 FLV 直播流：缺少 MediaSource / ManagedMediaSource。\niPhone 请升级到 iOS 17.1 及以上，或改用电脑浏览器打开本页，或改选 HLS 源的频道。'
-            : '当前浏览器无法播放 TS 直播流，请在电脑浏览器打开本页播放。');
-          return;
+    /* 标记右下角固定的四个按钮（音量 / 画中画 / 网页全屏 / 全屏）：加自定义类，
+       配合页面 CSS 保证它们在窄屏/手机上也始终显示在控制栏右侧。 */
+    function markKeepBtns(){
+      try{
+        var cb=document.querySelector('#stage .zwp-controlbar'); if(!cb)return;
+        Array.prototype.forEach.call(cb.querySelectorAll(':scope > .zwp-button'),function(el){
+          if(el.classList.contains('zwp-volume-docker')||el.classList.contains('zwp-picInPicButton')||el.classList.contains('zwp-fullscrWinButton')||el.querySelector('.zwp-fullscrBtn'))el.classList.add('zwp-keep-btn');
+        });
+      }catch(e){}
+    }
+    /* 点播（isLivePoint=false）：ZWPlayer 显示进度条与总时长；直播（true）：显示 Live 标签。 */
+    function startPlayer(isLivePoint){
+      var cfg={ playerElm:'stage', url:url, isLive:isLivePoint, autoplay:true, fluid:true,
+        ratio:'16:9', controlbar:true, disableMutedConfirm:true,
+        onmediaevent:function(e){
+          if(!isCur(s)||settled)return;
+          var t=e&&e.type;
+          if(t==='playing'||t==='loadeddata'||t==='canplay'||t==='timeupdate')markOK();
+          else if(t&&/error/i.test(t))markFail('媒体播放出错（'+t+'）');
+        } };
+      if(type==='flv')cfg.streamtype='httpflv';
+      else if(type==='hls')cfg.streamtype='hls';
+      else if(type==='ts')cfg.streamtype='mpegts';
+      try{
+        /* FLV/TS 走 mpegts.js：必须先打好补丁（关闭 Worker）再创建播放器，否则无法解码 */
+        function boot(){
+          /* 浏览器缺少 MSE 直播能力（iOS 17.1 以下等老设备），FLV/TS 无法播放 */
+          if((type==='flv'||type==='ts') && !mpegtsLiveSupported()){
+            log('【ZWPlayer】✗ 当前环境不支持 FLV/TS 直播解码（缺少 MediaSource / ManagedMediaSource）','s-err');
+            showErr(type==='flv'
+              ? '当前浏览器无法播放 FLV 直播流：缺少 MediaSource / ManagedMediaSource。\niPhone 请升级到 iOS 17.1 及以上，或改用电脑浏览器打开本页，或改选 HLS 源的频道。'
+              : '当前浏览器无法播放 TS 直播流，请在电脑浏览器打开本页播放。');
+            return;
+          }
+          if(!isCur(s))return;
+          try{
+            inst=new window.ZWPlayer(cfg);
+            state.zwp=inst;
+            try{ $('stage').classList.toggle('live', isLivePoint!==false); }catch(e){}
+            markKeepBtns();
+            log('【ZWPlayer】已创建（'+(type||'自动识别')+(isLivePoint?'':'，点播')+'），等待播放…','s-run');
+            /* 直接监听内部 video，覆盖 onmediaevent 未透传的情况 */
+            var v=state.zwp&&(state.zwp.videoEl||state.zwp.video);
+            if(v&&usingManagedMediaSource()){
+              try{ v.disableRemotePlayback=true; v.setAttribute('x-webkit-airplay','deny'); }catch(e){}
+            }
+            if(v&&v.addEventListener){
+              v.addEventListener('playing',markOK);
+              v.addEventListener('loadeddata',markOK);
+              v.addEventListener('error',function(){ markFail('视频加载失败'); });
+            }
+            /* 兜底识别点播：HLS 探测失败（如无 CORS）但播放器拿到有限时长时，切换到点播界面重载一次 */
+            if(isLivePoint && (type==='hls'||!type) && v&&v.addEventListener){
+              var chkVod=function(){
+                try{
+                  if(!isCur(s)||state.zwp!==inst)return;
+                  var d=v.duration, ct=v.currentTime||0;
+                  /* 直播 HLS（无 ENDLIST 的滑动窗口）也可能报出有限时长（通常只有几十秒），
+                     只有时长足够长且剩余可播时间远大于窗口时才认定为点播，避免把直播误判为点播。 */
+                  if(isFinite(d)&&d>120&&(d-ct)>90&&d<86400&&state.vodRetryFor!==url){
+                    state.vodRetryFor=url;
+                    log('检测到完整时长（'+Math.round(d)+' 秒），识别为点播视频，切换点播界面…','s-info');
+                    setTimeout(function(){ if(isCur(s))playZwp(url,s,type,true); },0);
+                  }
+                }catch(e){}
+              };
+              v.addEventListener('loadedmetadata',chkVod);
+              v.addEventListener('durationchange',chkVod);
+            }
+            fallbackTimer=setTimeout(function(){ if(!settled)markFail('等待 10 秒仍未开始播放'); },10000);
+            /* 直播流断流监测：FLV 等源推完一段即关闭连接（无 Content-Length/chunked），
+               表现为画面停住不再推进，需重建播放器重新拉流才能续播。点播播完/拖动不自动重连。 */
+            if(isLivePoint)startStallWatch(v,s,url,type);
+          }catch(err){ markFail('初始化失败：'+err.message); }
         }
+        if(type==='flv'||type==='ts'){ preloadMpegts(boot); } else { boot(); }
+      }catch(err){ markFail('初始化失败：'+err.message); }
+    }
+    /* 点播判定：mp4 一律点播；HLS(m3u8) 探测播放列表是否有结束标记；其余按直播 */
+    if(forceVod===true || type==='mp4'){
+      startPlayer(false);
+    } else if(type==='hls' || /\.m3u8(\?|#|$)/i.test(url)){
+      probeHlsVod(url).then(function(vod){
         if(!isCur(s))return;
-        try{
-          inst=new window.ZWPlayer(cfg);
-          state.zwp=inst;
-          try{ $('stage').classList.toggle('live', isLivePoint!==false); }catch(e){}
-          log('【ZWPlayer】已创建（'+(type||'自动识别')+'），等待播放…','s-run');
-          /* 直接监听内部 video，覆盖 onmediaevent 未透传的情况 */
-          var v=state.zwp&&(state.zwp.videoEl||state.zwp.video);
-          if(v&&usingManagedMediaSource()){
-            try{ v.disableRemotePlayback=true; v.setAttribute('x-webkit-airplay','deny'); }catch(e){}
-          }
-          if(v&&v.addEventListener){
-            v.addEventListener('playing',markOK);
-            v.addEventListener('loadeddata',markOK);
-            v.addEventListener('error',function(){ markFail('视频加载失败'); });
-          }
-          fallbackTimer=setTimeout(function(){ if(!settled)markFail('等待 10 秒仍未开始播放'); },10000);
-          /* 直播流断流监测：FLV 等源推完一段即关闭连接（无 Content-Length/chunked），
-             表现为画面停住不再推进，需重建播放器重新拉流才能续播 */
-          startStallWatch(v,s,url,type);
-        }catch(err){ markFail('初始化失败：'+err.message); }
-      }
-      if(type==='flv'||type==='ts'){ preloadMpegts(boot); } else { boot(); }
-    }catch(err){ markFail('初始化失败：'+err.message); }
+        if(vod)log('HLS 播放列表带结束标记，识别为点播视频','s-info');
+        startPlayer(!vod);
+      });
+    } else {
+      startPlayer(true);
+    }
   }).catch(function(err){ if(!isCur(s))return; log('【ZWPlayer】✗ 脚本加载失败：'+err.message,'s-err'); showErr('播放器脚本加载失败，请检查网络'); });
 }
 
