@@ -1,12 +1,12 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-17T07:29:44+08:00",
-  "message": "成功：8 个源可用，514 条流通过测活，输出 484 个频道",
-  "total": 2447,
-  "valid": 514,
-  "count": 484,
-  "elapsed": 36.9,
+  "at": "2026-12-18T05:25:17+08:00",
+  "message": "成功：8 个源可用，491 条流通过测活，输出 459 个频道",
+  "total": 2440,
+  "valid": 491,
+  "count": 459,
+  "elapsed": 41.2,
   "sources": [
     {
       "name": "YueChan-ipv4",
@@ -36,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 332
+      "channels": 301
     },
     {
       "name": "vbskycn-ipv6",
@@ -50,27 +50,27 @@
     }
   ],
   "kind_stats": {
-    "hls_dead": 68,
+    "hls_dead": 83,
     "text": 29,
-    "hls": 352,
+    "hls": 331,
     "err_ClientConnectorDNSError": 235,
     "http_401": 1,
-    "err_TimeoutError": 592,
+    "err_TimeoutError": 590,
     "http_403": 386,
     "http_302": 20,
-    "http_404": 132,
+    "http_404": 134,
     "err_ClientConnectorError": 284,
+    "empty": 3,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
     "http_418": 9,
     "html": 23,
-    "http_502": 24,
+    "http_502": 23,
     "http_400": 3,
     "unknown": 2,
-    "http_523": 4,
-    "empty": 2,
+    "http_523": 5,
     "http_409": 1,
-    "video": 162,
+    "video": 160,
     "http_304": 1,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
@@ -127,6 +127,24 @@
     {
       "name": "Tennis Channel",
       "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8?ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdprconsent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.usprivacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.coppa=0&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "文成综合",
+      "url": "http://l.cztvcloud.com/channels/lantian/SXwencheng1/720p.m3u8",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "萧山综合",
+      "url": "http://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "龙泉综合",
+      "url": "http://l.cztvcloud.com/channels/lantian/SXlongquan1/720p.m3u8",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },
@@ -235,24 +253,6 @@
     {
       "name": "翡翠台",
       "url": "http://r.jdshipin.com/qrfbg",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "翡翠台",
-      "url": "http://r.jdshipin.com/62WM7",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "翡翠台",
-      "url": "http://r.jdshipin.com/n90gt",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "翡翠台",
-      "url": "http://r.jdshipin.com/GeWKr",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     }
