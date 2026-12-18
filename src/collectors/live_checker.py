@@ -50,8 +50,8 @@ except ImportError:
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TZ = timezone(timedelta(hours=8))
 
-OUTPUT_TV = os.environ.get("LIVE_TV", "data/livetv.m3u8")
-OUTPUT_RADIO = os.environ.get("LIVE_RADIO", "data/liveradio.m3u8")
+OUTPUT_TV = os.environ.get("LIVE_TV", "data/livetv.m3u")
+OUTPUT_RADIO = os.environ.get("LIVE_RADIO", "data/liveradio.m3u")
 OUTPUT_EPG = os.environ.get("LIVE_EPG", "data/liveplayback.xml")
 LOG_JSON = os.environ.get("LIVE_LOG_JSON", "log/live.log")
 

@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
 
 env:
-  LIVE_TV: data/livetv.m3u8
-  LIVE_RADIO: data/liveradio.m3u8
+  LIVE_TV: data/livetv.m3u
+  LIVE_RADIO: data/liveradio.m3u
   LIVE_EPG: data/liveplayback.xml
   LIVE_LOG_JSON: log/live.log
   LIVE_AK_BASE: https://raw.githubusercontent.com/akiralereal/iptv/main
