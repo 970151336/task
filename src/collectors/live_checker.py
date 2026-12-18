@@ -529,12 +529,22 @@ async def probe_stream(session, url, sem):
         return await _do()
 
 
+def display_group(group):
+    """输出用组名：省级组去掉“广播”后缀（北京广播→北京），大陆其他→网络。"""
+    g = str(group or "")
+    if g == "大陆其他广播" or g == "大陆其他" or g == "中国大陆广播":
+        return "网络"
+    if g.endswith("广播"):
+        g = g[:-2]
+    return g
+
+
 def build_radio_m3u(stations):
     lines = ["#EXTM3U", "# 由 fetch-live.yml 生成 · 原理参考 akiralereal/iptv（官方台清单 + Radio Browser 目录，已测活）",
              "# 生成时间：%s" % datetime.now(TZ).isoformat(timespec="seconds"),
              "# 已测可播放：%d 个频率" % len(stations), ""]
     for s in sorted(stations, key=lambda x: (x["group"], x["name"])):
-        a = ' group-title="%s"' % s["group"] if s["group"] else ""
+        a = ' group-title="%s"' % display_group(s["group"]) if s["group"] else ""
         if s.get("logo"):
             a += ' tvg-logo="%s"' % s["logo"]
         lines.append("#EXTINF:-1%s,%s" % (a, s["name"]))
@@ -648,7 +658,8 @@ async def collect_radio(session, sources_detail):
     radio_detail["probed"] = len(selected)
     radio_detail["playable"] = len(playable)
     for s in playable:
-        radio_detail["by_group"][s["group"]] = radio_detail["by_group"].get(s["group"], 0) + 1
+        g = display_group(s["group"])
+        radio_detail["by_group"][g] = radio_detail["by_group"].get(g, 0) + 1
     return playable, radio_detail
 
 
