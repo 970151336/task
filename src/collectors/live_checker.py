@@ -331,12 +331,19 @@ _EMBEDDED = [
 ]
 _NATIONAL_RE = re.compile(
     r"^(?:CNR[-\s]?\d|CRI\b|CGTN\s*RADIO|CHINA\s*PLUS$|CMG环球资讯广播|中国国际广播电台|中央人民广播电台|央广)", re.I)
+# 香港电台：部分台的 state/iso 未被 provinces.js 覆盖，或台名是"有线新闻台"这类无地名字，按关键词认回香港
+_HK_NAME_RE = re.compile(r"有线(?:新闻|直播|财经)|Hong\s*Kong\s*Radio|香港", re.I)
+_HK_STATE_RE = re.compile(r"hong\s*kong|香港", re.I)
 
 
 def mainland_region(name, state="", iso=""):
     """按名称地名前缀 + iso_3166_2 + state 判定大陆省份（复刻 provinces.js）。"""
     name = str(name or "")
     nk = radio_key(name)
+    # 香港优先：iso=CN-HK / state=Hong Kong SAR / 台名含香港有线等关键词
+    if _HK_NAME_RE.search(name) or _HK_STATE_RE.search(str(state or "")) or \
+       re.search(r"\bHK\b", str(iso or ""), re.I) or str(iso or "").upper() == "CN-HK":
+        return "香港"
     if _NATIONAL_RE.match(nk) and not any(p in nk for p, _ in _NAME_PREFIXES):
         return "全国"
     for station, region in _EMBEDDED:
