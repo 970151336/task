@@ -1,9 +1,11 @@
 {
-    "result": "ALREADY",
+    "result": "FETCHED",
     "ok": true,
-    "at": "2026-12-17T14:38:40+08:00",
-    "message": "今日（2026-12-17）已有自动抓取记录，跳过重复抓取",
+    "at": "2026-12-18T04:46:31+08:00",
+    "message": "已记录 2026-12-18T04:46:31+08:00 | 类型=json | 来源=auto",
     "source": "auto",
-    "count": 7,
-    "date": "2026-12-17"
+    "url": "https://httpbin.org/get",
+    "type": "json",
+    "count": 8,
+    "fetched_at": "2026-12-18T04:46:31+08:00"
 }
