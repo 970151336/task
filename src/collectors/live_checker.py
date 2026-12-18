@@ -275,6 +275,47 @@ DIVISIONS = [
     ["宁夏", "ningxia", "NX", "Ningsia 银川 吴忠 固原"],
     ["新疆", "xinjiang", "XJ", "Sinkiang 乌鲁木齐 喀什 伊犁 阿克苏 克拉玛依 昌吉 哈密 阿拉尔 沙湾人民广播电台"],
 ]
+# 县级市/县城地名补充（由 Radio Browser 带 state 的台名反推，过滤通用节目词）
+COUNTY_EXTRA = {
+    "上海": "东方购物 浦东 爱上海 第一财经 金山 闵行 阿基米德",
+    "云南": "听梦想 巧家 开远 弥勒 德宏 怒江 镇雄",
+    "内蒙古": "乌海 乌海蒙语 兴和 大兴安岭 巴彦淖尔 莫旗",
+    "北京": "和谐铁路 怀柔 爵士乐 环球 蒙古",
+    "吉林": "东丰 乾安 伊通 前郭 双辽 双阳 德惠 抚松 敦化 柳河 桦甸 梨树北方 江源 珲春 辉南 通榆 集安 龙井",
+    "四川": "三台 中江 乐至 仁寿 内江 南部 双流 叙州 威远 富顺 崇州 崇州年代 巴中 广安 广汉 彭州 江油 渠县 眉山 自贡 苍溪 蓬安 西昌 资阳 遂宁 都江堰 金堂 阆中 黑水 邛崃 大邑 郫都 温江 新都",
+    "天津": "津南",
+    "宁夏": "永宁",
+    "安徽": "义安 天长 广德 怀远 池州 泾县 濉溪 界首 宁国 明光 桐城 潜山 岳西 怀宁 无为",
+    "山东": "临朐 临淄 即墨 城阳 定陶 寒亭 崂山 成武 日照 曹县 牡丹 聊城 蒙阴 金乡 黄岛 胶州 平度 莱西 诸城 寿光 青州 龙口 莱州 招远",
+    "山西": "垣曲 太谷 高平",
+    "广东": "两广 云浮 兴宁 南方 博罗 增城 怀集 恩平 斗门 新兴 普宁 梅县客都 清远 湾区 澄海 花都 英德 西江 阳江 韶关 顺德 鹤山 南海 番禺 从化 台山 开平",
+    "广西": "北部湾 来宾 清晨 贺州 钦州",
+    "新疆": "五师 兵团 吉木萨尔 呼图壁县 塔城汉语 奎屯 察布查尔 巴音郭楞 托峰明珠 米东 轮台",
+    "江苏": "东海 仪征 吴江 大丰 太仓 如东 宝应 宿豫 扬中 昆山 江宁 沛县 浦口 海门 淮阴区 灌南 盱眙 睢宁 赣榆 邳州 金湖 铜山 张家港 江阴 宜兴 常熟",
+    "江西": "南康 宜春 德兴 玉山 章贡 红调频 萍乡 南昌县 新建 赣县 瑞金 乐平 贵溪 樟树 丰城 高安",
+    "河北": "三河 丰宁 任丘 唐县 声音控 崇礼 平泉 怀来 成安 抗大 故城 昌黎 景县 曲阳 栾城 欢乐 武安 永年 河间 深州 清苑 清苑区 滦平 献县 肃宁 辛集 高阳 魏县 鹿泉区 藁城 鹿泉 沙河 南宫 泊头 涿州",
+    "河南": "光山 兰考 卧龙区台 周口 天籁之音 宛城 巩义 新密 新野 林州 汝州 济源 漯河 登封 祥符 禹州 舞迷心窍 获嘉 辉县 邓州 郾城 项城 鹤壁 荥阳 新郑 长葛 舞钢",
+    "浙江": "三门 东阳 临安 临海 义乌 乐清 云和 余姚 兰溪 北仑 嘉善 天台 宁海 嵊州 嵊泗 平湖 庆元 开化 文成 新昌 普陀 松阳 柯桥 桐乡 武义 永嘉 永康 洞头 浦江 海宁大潮 温岭 玉环 瑞安 缙云 苍南 萧山 萧山有线 衢江 诸暨 象山 遂昌 鄞州区 镇海 长兴 青田 慈溪",
+    "海南": "万宁",
+    "湖北": "仙桃 咸宁 天门 应城 武穴 汉川 江夏 监利 红安县 荆门 蕲春 鄂州 随州 黄梅 潜江 枣阳 宜城 老河口 石首 洪湖 松滋 麻城",
+    "湖南": "吉首 娄底 宜章 望城 桃江 沅江 益阳 靖州 鼎城 龙山 浏阳 醴陵 湘乡 韶山 耒阳 常宁 津市 汨罗",
+    "甘肃": "临夏 会宁 定西 平凉 庄浪 庆阳 敦煌 永昌 河美靖远 玉门 玛曲 秦安 通渭 陇南 陇西",
+    "福建": "云霄 安溪 尤溪 晋江 漳浦 石狮 闽侯 南安 福清 长乐 龙岩 永安",
+    "西藏": "那曲",
+    "贵州": "习水 兴仁 威宁 织金",
+    "辽宁": "凌源 夜愿 幻想乡 庄河 朝阳 桓仁 海城 海浪 绥中",
+    "重庆": "北碚 大足 巴南 开州 永川 綦江",
+    "陕西": "安康",
+    "黑龙江": "北安 鸡西",
+}
+
+# 通用节目/词，不作为县级地名前缀匹配（防止"新闻/综合/人民"等误判）
+_GENERIC_WORDS = set((
+    "新闻 综合 人民 广播 交通 经济 文艺 生活 音乐 之声 融媒 电视 电台 经典 怀旧 "
+    "之音 故事 戏曲 相声 小说 健康 养生 购物 少儿 女性 都市 音乐台 音乐之声 中国之声 "
+    "国际 在线 高清 标清 网络 调频 之声 综合广播 新闻综合 文艺广播 交通广播"
+).split())
+
 _STATE_NAMES = {}
 _NAME_PREFIXES = []
 for _region, _slug, _iso, _aliases in DIVISIONS:
@@ -303,9 +344,26 @@ def mainland_region(name, state="", iso=""):
             return region
     if re.match(r"^SHANDONG\s*RGD", nk):
         return "山东"
+    # 1) 中文地名前缀（省级/地级市，原 provinces.js 表）
     for prefix, region in _NAME_PREFIXES:
         if nk.startswith(radio_key(prefix)):
             return region
+    # 2) 县级市/县城地名前缀（数据反推补充表，只认地名单列词，避免通用词误判）
+    for region, words in COUNTY_EXTRA.items():
+        for w in words.split(" "):
+            if not w:
+                continue
+            wk = radio_key(w)
+            if wk and nk.startswith(wk) and wk not in _GENERIC_WORDS:
+                return region
+    # 3) 拼音地名前缀（Fujian News / Ningbo Traffic / Xuzhou 这类台名）
+    py = re.match(r"^([A-Za-z][A-Za-z\s]{1,15})", name)
+    if py:
+        phrase = re.sub(r"\s+", " ", py.group(1).strip().lower())
+        # 从长到短试，优先匹配多音节地名（ningbo 优于 ning）
+        for key in sorted(_STATE_NAMES, key=len, reverse=True):
+            if re.match(r"^[a-z]", key) and len(key) >= 3 and phrase.startswith(key):
+                return _STATE_NAMES[key]
     st = re.sub(r"(?: sheng| province| direct administered municipality| zhuangzu zizhiqu|省|市)$", "",
                 str(state or "").lower().strip())
     return (_STATE_NAMES.get(str(iso or "").lower().replace("-", " ")) or
