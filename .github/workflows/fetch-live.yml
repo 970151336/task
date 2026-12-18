@@ -103,17 +103,35 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # data/、log/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件
-          [ -f "$LIVE_TV" ] && git add -f "$LIVE_TV"
-          [ -f "$LIVE_RADIO" ] && git add -f "$LIVE_RADIO"
-          [ -f "$LIVE_EPG" ] && git add -f "$LIVE_EPG"
-          [ -f "$LIVE_LOG_JSON" ] && git add -f "$LIVE_LOG_JSON"
-          if git diff --cached --quiet; then
-            echo "数据无变化，跳过提交"
-          else
+          FILES=("$LIVE_TV" "$LIVE_RADIO" "$LIVE_EPG" "$LIVE_LOG_JSON")
+
+          commit_and_push() {
+            # data/、log/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件
+            for f in "${FILES[@]}"; do
+              [ -f "$f" ] && git add -f "$f"
+            done
+            if git diff --cached --quiet; then
+              echo "数据无变化，跳过提交"
+              return 0
+            fi
             git commit -m "live: 每日聚合 $(TZ=Asia/Shanghai date +'%Y-%m-%dT%H:%M:%S%:z')"
-            git push
-          fi
+            git push origin HEAD:main
+          }
+
+          # 先把 HEAD/索引对齐到远端最新（保留工作区里刚生成的数据文件），
+          # 避免检出后远端又被其他任务推进导致 non-fast-forward。
+          git fetch origin main
+          git reset --mixed origin/main
+
+          for attempt in 1 2 3; do
+            if commit_and_push; then
+              echo "提交推送成功（第 $attempt 次尝试）"
+              break
+            fi
+            echo "第 $attempt 次推送失败，重新对齐远端后重试"
+            git fetch origin main
+            git reset --mixed origin/main
+          done
 
       - name: 强制刷新 jsDelivr CDN 缓存
         if: success()
