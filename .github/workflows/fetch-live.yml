@@ -1,0 +1,139 @@
+name: 直播聚合（电视/广播/EPG）每日更新
+
+on:
+  # 每天北京时间 01:30（UTC 17:30）跑一次，与现有任务错开；也可手动触发
+  schedule:
+    - cron: '30 17 * * *' # UTC 17:30 = 北京时间 01:30
+  workflow_dispatch:
+
+env:
+  LIVE_TV: data/livetv.m3u8
+  LIVE_RADIO: data/liveradio.m3u8
+  LIVE_EPG: data/liveplayback.xml
+  LIVE_LOG_JSON: log/live.log
+  LIVE_AK_BASE: https://raw.githubusercontent.com/akiralereal/iptv/main
+  LIVE_RADIO_MAX_PER_REGION: '400'
+  LIVE_PROBE_CONCURRENCY: '100'
+  LIVE_PROBE_TIMEOUT: '6'
+  # 数据源可在仓库 Variables 里覆盖：
+  #   LIVE_AK_BASE（akiralereal 仓库镜像）、LIVE_RADIO_COUNTRIES（地区，逗号分隔）
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: live-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python 与 aiohttp
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: python3 -m pip install --quiet aiohttp
+
+      - name: 聚合直播数据（广播复刻 akiralereal 原理：官方台识别 + Radio Browser 目录 + 测活）
+        run: python3 src/collectors/live_checker.py
+        env:
+          LIVE_AK_BASE: ${{ vars.LIVE_AK_BASE || env.LIVE_AK_BASE }}
+          LIVE_RADIO_COUNTRIES: ${{ vars.LIVE_RADIO_COUNTRIES || '' }}
+
+      # 绿色勾选只代表脚本跑完；真实成败看 log/live.log 的结论。
+      - name: 写入结论摘要
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          lines = ["### 直播聚合结论（以 log/live.log 为准）", ""]
+          result = {}
+          try:
+              with open(os.environ["LIVE_LOG_JSON"], encoding="utf-8") as f:
+                  result = json.load(f)
+          except Exception:
+              pass
+          def cell(k, v): return "| %s | %s |" % (k, v)
+          lines.append("| 项目 | 结论 |")
+          lines.append("| --- | --- |")
+          lines.append(cell("结论码", result.get("result", "无结论文件")))
+          lines.append(cell("真实成败", "成功" if result.get("ok") else "失败"))
+          lines.append(cell("说明", result.get("message", "-")))
+          lines.append(cell("电视 / 广播 / EPG", "%s / %s / %s 字节" % (
+              result.get("tv_count", "-"), result.get("radio_count", "-"), result.get("epg_bytes", "-"))))
+          lines.append(cell("耗时", "%s 秒" % result.get("elapsed", "-")))
+          lines.append("")
+          rd = result.get("radio_detail") or {}
+          if rd:
+              lines.append("### 广播（官方台识别 + Radio Browser 目录，已测活）")
+              lines.append("")
+              lines.append(cell("目录候选 / 参与测活 / 可播放", "%s / %s / %s" % (
+                  rd.get("cached", "-"), rd.get("probed", "-"), rd.get("playable", "-"))))
+              lines.append("")
+              lines.append("| 广播分组 | 可播放频率数 |")
+              lines.append("| --- | --- |")
+              for g, n in sorted(rd.get("by_group", {}).items(), key=lambda x: -x[1]):
+                  lines.append("| %s | %s |" % (g, n))
+              lines.append("")
+          lines.append("| 数据源 | 状态 | 数量 |")
+          lines.append("| --- | --- | --- |")
+          for s in result.get("sources", []):
+              qty = s.get("count", s.get("bytes", "-"))
+              unit = " 字节" if "bytes" in s else ""
+              if s.get("ok"):
+                  lines.append("| %s · %s | 成功 | %s%s |" % (s.get("type", "-"), s["name"], qty, unit))
+              else:
+                  lines.append("| %s · %s | 失败：%s | - |" % (
+                      s.get("type", "-"), s["name"], s.get("error", "-")))
+          open("/tmp/live_summary.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY
+          cat /tmp/live_summary.md >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '真实成败 | 失败' /tmp/live_summary.md; then
+            echo "::warning::直播聚合未成功，详见 Step Summary"
+          fi
+
+      - name: 把结果提交回仓库
+        if: success()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # data/、log/ 被 .gitignore 忽略，必须 -f 强制加入；只加实际存在的文件
+          [ -f "$LIVE_TV" ] && git add -f "$LIVE_TV"
+          [ -f "$LIVE_RADIO" ] && git add -f "$LIVE_RADIO"
+          [ -f "$LIVE_EPG" ] && git add -f "$LIVE_EPG"
+          [ -f "$LIVE_LOG_JSON" ] && git add -f "$LIVE_LOG_JSON"
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "live: 每日聚合 $(TZ=Asia/Shanghai date +'%Y-%m-%dT%H:%M:%S%:z')"
+            git push
+          fi
+
+      - name: 强制刷新 jsDelivr CDN 缓存
+        if: success()
+        continue-on-error: true
+        run: |
+          for f in "$LIVE_TV" "$LIVE_RADIO" "$LIVE_EPG" "$LIVE_LOG_JSON"; do
+            RESULT=$(curl -s --max-time 60 \
+              "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$f")
+            echo "$f -> $RESULT"
+          done
+
+      - name: 触发 Pages 重新构建
+        if: success()
+        continue-on-error: true
+        run: |
+          if gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-pages.yml/dispatches" \
+               -f ref=main; then
+            echo "已触发 Pages 重建 (deploy-pages.yml)"
+          else
+            echo "Pages 重建触发失败，跳过"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

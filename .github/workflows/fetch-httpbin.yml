@@ -6,8 +6,8 @@ on:
   # 北京时间 00:45 / 08:45 / 16:45，错开整点。
   schedule:
     - cron: '45 16 * * *' # 每天UTC 16:45点执行（北京时间 00:45）
-    - cron: '45 0 * * *'
-    - cron: '45 8 * * *'
+    # - cron: '45 0 * * *'
+    # - cron: '45 8 * * *'
   workflow_dispatch:
     inputs:
       note:
