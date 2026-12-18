@@ -1,0 +1,89 @@
+{
+  "result": "FETCHED",
+  "ok": true,
+  "at": "2026-12-18T11:47:57+08:00",
+  "message": "电视 138 · 广播 687（测活可播）· EPG 8260605B",
+  "tv_count": 138,
+  "radio_count": 687,
+  "epg_bytes": 8260605,
+  "elapsed": 72.1,
+  "sources": [
+    {
+      "type": "电视",
+      "name": "akiralereal-精选",
+      "ok": true,
+      "count": 23
+    },
+    {
+      "type": "电视",
+      "name": "akiralereal-海外",
+      "ok": true,
+      "count": 41
+    },
+    {
+      "type": "电视",
+      "name": "akiralereal-网络分享",
+      "ok": true,
+      "count": 74
+    },
+    {
+      "type": "EPG",
+      "name": "epg.pw-中文",
+      "ok": true,
+      "bytes": 8260605
+    },
+    {
+      "type": "广播",
+      "name": "官方台-地区",
+      "ok": true,
+      "count": 56
+    },
+    {
+      "type": "广播",
+      "name": "官方台-电视广播",
+      "ok": true,
+      "count": 96
+    },
+    {
+      "type": "广播",
+      "name": "RadioBrowser-CN",
+      "ok": true,
+      "count": 2613
+    },
+    {
+      "type": "广播",
+      "name": "RadioBrowser-HK",
+      "ok": true,
+      "count": 69
+    },
+    {
+      "type": "广播",
+      "name": "RadioBrowser-MO",
+      "ok": true,
+      "count": 23
+    },
+    {
+      "type": "广播",
+      "name": "RadioBrowser-TW",
+      "ok": true,
+      "count": 173
+    }
+  ],
+  "radio_detail": {
+    "cached": 2345,
+    "probed": 1600,
+    "playable": 687,
+    "by_group": {
+      "香港广播": 26,
+      "台湾广播": 142,
+      "澳门广播": 12,
+      "河北广播": 5,
+      "广东广播": 2,
+      "辽宁广播": 3,
+      "甘肃广播": 3,
+      "吉林广播": 6,
+      "内蒙古广播": 2,
+      "中国大陆广播": 486
+    }
+  }
+}
