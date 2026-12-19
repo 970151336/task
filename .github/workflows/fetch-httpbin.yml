@@ -108,14 +108,34 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # data/、log/ 被 .gitignore 忽略，这里必须 -f 强制加入，否则 Actions 提交失败
-          git add -f "$HTTPBIN_JSON" "$HTTPBIN_LOG_JSON"
-          if git diff --cached --quiet; then
-            echo "数据无变化，跳过提交"
-          else
+          FILES=("$HTTPBIN_JSON" "$HTTPBIN_LOG_JSON")
+
+          commit_and_push() {
+            # data/、log/ 被 .gitignore 忽略，必须 -f 强制加入
+            for f in "${FILES[@]}"; do
+              [ -f "$f" ] && git add -f "$f"
+            done
+            if git diff --cached --quiet; then
+              echo "数据无变化，跳过提交"
+              return 0
+            fi
             git commit -m "data: 定时抓取 $(TZ=Asia/Shanghai date +'%Y-%m-%dT%H:%M:%S%:z')"
-            git push
-          fi
+            git push origin HEAD:main
+          }
+
+          # 先对齐远端最新（保留工作区生成的数据），避免并发任务推进导致 non-fast-forward
+          git fetch origin main
+          git reset --mixed origin/main
+
+          for attempt in 1 2 3; do
+            if commit_and_push; then
+              echo "提交推送成功（第 $attempt 次尝试）"
+              break
+            fi
+            echo "第 $attempt 次推送失败，重新对齐远端后重试"
+            git fetch origin main
+            git reset --mixed origin/main
+          done
 
       - name: 强制刷新 jsDelivr CDN 缓存
         if: success()
