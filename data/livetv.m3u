@@ -1,6 +1,6 @@
 #EXTM3U
 # 由 fetch-live.yml 聚合生成 · 数据源：akiralereal/iptv 公开 M3U
-# 生成时间：2026-12-20T04:27:50+08:00
+# 生成时间：2026-12-21T04:40:11+08:00
 
 #EXTINF:-1 group-title="体育",ACCDN
 https://raycom-accdn-firetv.amagi.tv/1080p-cc/index.m3u8
@@ -36,10 +36,10 @@ https://mainstreammedia-worldoffreesportsintl-rakuten.amagi.tv/1080p-en/index.m3
 https://bein-xtra-bein.amagi.tv/playlistR1080p.m3u8
 #EXTINF:-1 group-title="体育",纬来体育
 https://hlsz.yjjcfw.com/live/vl.m3u8?expire=1786948372&sign=2e4a56b89fe644db147552011f972714
-#EXTINF:-1 group-title="卫视",浙江卫视4K
+#EXTINF:-1 group-title="卫视",浙江卫视
 http://ali-xwl.cztv.com/live/channel4k2160p.m3u8
-#EXTINF:-1 group-title="卫视",湖南卫视4K
-http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
+#EXTINF:-1 group-title="卫视",湖南卫视
+http://192.187.124.34:81/live/hnws4k.m3u8
 #EXTINF:-1 group-title="台湾",公視
 http://211.72.174.95:8116/0.ts
 #EXTINF:-1 group-title="台湾",台視
