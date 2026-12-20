@@ -169,6 +169,7 @@
       <button class="back" id="backBtn">&larr; 返回功能列表</button>
       <h2 id="wfTitle">详情</h2>
       <p class="card-desc" id="wfPath"></p>
+      <p class="card-desc" id="wfUpdated" style="display:none"></p>
 
       <!-- 工作流专属：执行按钮 + 输入表单（data/log 文件详情时隐藏） -->
       <div id="runArea" style="display:none">
@@ -249,6 +250,52 @@
     return (n / 1048576).toFixed(2) + ' MB';
   }
 
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /** Date 转本地时间字符串：YYYY-MM-DD HH:mm:ss。 */
+  function fmtDateTime(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  /**
+   * 查询仓库内某文件最后一次提交时间（即文件最后更新时间）。
+   * 目录列表接口不返回文件修改时间，按路径查最近一条 commit 取其提交时间。
+   * 结果按路径缓存，避免重复请求。
+   * @param {string} path 仓库内路径，如 'data/bing.json'
+   * @returns {Promise<Date|null>}
+   */
+  var updatedCache = {};
+  function fetchUpdatedAt(path) {
+    if (updatedCache[path]) return updatedCache[path];
+    var url = API + '/repos/' + cfg.repo + '/commits?path=' + encodeURIComponent(path) +
+      '&sha=' + encodeURIComponent(cfg.ref) + '&per_page=1';
+    updatedCache[path] = fetch(url, {
+      headers: {
+        'Authorization': 'Bearer ' + cfg.token,
+        'Accept': 'application/vnd.github+json',
+      },
+    }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (list) {
+      if (!Array.isArray(list) || !list.length) return null;
+      var c = list[0].commit || {};
+      var d = (c.committer && c.committer.date) || (c.author && c.author.date);
+      return d ? new Date(d) : null;
+    }).catch(function () { return null; });
+    return updatedCache[path];
+  }
+
+  /** 把「最后更新」时间填入容器：成功显示时间，失败清空。 */
+  function fillUpdated(el, path, prefix) {
+    fetchUpdatedAt(path).then(function (d) {
+      if (!el) return;
+      if (!d) { el.textContent = ''; return; }
+      el.textContent = (prefix || '') + fmtDateTime(d);
+      el.title = '最后更新于 ' + d.toLocaleString();
+    });
+  }
+
   /* ==================== 第一组：工作流列表 ==================== */
 
   function renderWorkflows() {
@@ -315,12 +362,15 @@
       }
       var html = '<ul class="list">';
       files.forEach(function (f) {
+        var path = dir + '/' + f.name;
         html += '<li>' +
           '<div class="main">' +
             '<span class="name">' + esc(f.name) + '</span>' +
-            '<span class="meta">' + humanSize(f.size) + '</span>' +
+            '<span class="meta">' + humanSize(f.size) +
+              '<span class="upd" data-upd="' + esc(path) + '"> · 更新于 …</span>' +
+            '</span>' +
           '</div>' +
-          '<button class="item-btn" data-path="' + esc(dir + '/' + f.name) + '" data-name="' + esc(f.name) + '">查看</button>' +
+          '<button class="item-btn" data-path="' + esc(path) + '" data-name="' + esc(f.name) + '">查看</button>' +
         '</li>';
       });
       html += '</ul>';
@@ -329,6 +379,9 @@
         btn.addEventListener('click', function () {
           location.hash = 'file=' + btn.getAttribute('data-path');
         });
+      });
+      box.querySelectorAll('.upd').forEach(function (el) {
+        fillUpdated(el, el.getAttribute('data-upd'), ' · 更新于 ');
       });
     });
   }
@@ -474,6 +527,8 @@
     document.getElementById('runResult').className = 'run-result';
     document.getElementById('runResult').textContent = '';
     document.getElementById('wfInputs').innerHTML = '';
+    document.getElementById('wfUpdated').style.display = 'none';
+    document.getElementById('wfUpdated').textContent = '';
     document.getElementById('wfCode').textContent = '加载中…';
     document.getElementById('rawHint').style.display = 'none';
     currentFile = '';
@@ -517,6 +572,16 @@
     document.getElementById('proxyLink').href =
       'https://gh-proxy.com/' + rawUrl.replace(/^https?:\/\//, '');
     document.getElementById('rawHint').style.display = '';
+
+    // 文件最后更新时间
+    var updEl = document.getElementById('wfUpdated');
+    updEl.style.display = '';
+    updEl.textContent = '最后更新：获取中…';
+    fetchUpdatedAt(path).then(function (d) {
+      if (!d) { updEl.textContent = ''; return; }
+      updEl.textContent = '最后更新：' + fmtDateTime(d);
+      updEl.title = d.toLocaleString();
+    });
 
     apiText('/contents/' + path).then(function (res) {
       if (!res.ok) {
