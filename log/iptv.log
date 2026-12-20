@@ -1,17 +1,17 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-19T05:15:47+08:00",
-  "message": "成功：8 个源可用，492 条流通过测活，输出 466 个频道",
-  "total": 2446,
-  "valid": 492,
-  "count": 466,
-  "elapsed": 40.7,
+  "at": "2026-12-20T04:24:58+08:00",
+  "message": "成功：8 个源可用，504 条流通过测活，输出 472 个频道",
+  "total": 2448,
+  "valid": 504,
+  "count": 472,
+  "elapsed": 37.6,
   "sources": [
     {
       "name": "YueChan-ipv4",
       "ok": true,
-      "channels": 90
+      "channels": 100
     },
     {
       "name": "suxuang-ipv4",
@@ -36,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 314
+      "channels": 313
     },
     {
       "name": "vbskycn-ipv6",
@@ -50,16 +50,16 @@
     }
   ],
   "kind_stats": {
-    "hls_dead": 82,
+    "hls_dead": 68,
     "text": 29,
-    "hls": 331,
+    "hls": 340,
     "err_ClientConnectorDNSError": 235,
+    "http_403": 391,
     "http_401": 1,
-    "err_TimeoutError": 740,
-    "http_403": 155,
+    "err_TimeoutError": 508,
     "http_302": 20,
     "http_404": 136,
-    "err_ClientConnectorError": 369,
+    "err_ClientConnectorError": 370,
     "empty": 3,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
@@ -70,11 +70,10 @@
     "unknown": 2,
     "http_523": 5,
     "http_409": 1,
-    "video": 161,
+    "video": 164,
     "http_304": 1,
     "err_ServerDisconnectedError": 1,
-    "http_410": 2,
-    "http_650": 1
+    "http_410": 2
   },
   "rejected": [
     {
@@ -247,13 +246,13 @@
     },
     {
       "name": "翡翠台",
-      "url": "http://r.jdshipin.com/GeWKr",
+      "url": "http://r.jdshipin.com/n90gt",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },
     {
-      "name": "明珠台",
-      "url": "http://r.jdshipin.com/ZQ4kN",
+      "name": "翡翠台",
+      "url": "http://r.jdshipin.com/GeWKr",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     }
