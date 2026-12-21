@@ -83,6 +83,8 @@ COUNTRY_LABEL = {"CN": "中国大陆", "HK": "香港", "MO": "澳门", "TW": "�
 RADIO_MAX_PER_REGION = int(os.environ.get("LIVE_RADIO_MAX_PER_REGION", "400"))  # 每地区最多保留台数
 PROBE_CONCURRENCY = int(os.environ.get("LIVE_PROBE_CONCURRENCY", "80"))
 PROBE_TIMEOUT = float(os.environ.get("LIVE_PROBE_TIMEOUT", "6"))
+# 每个台最多测几条线路（取首个全链路 https 且可播者），控制总探测量
+PROBE_URLS_PER_STATION = int(os.environ.get("LIVE_PROBE_URLS_PER_STATION", "3"))
 
 EPG_SOURCES = [
     ("epg.pw-中文", "https://epg.pw/xmltv/epg_CN.xml"),
@@ -128,7 +130,14 @@ async def fetch_text(session, url, timeout=None, headers=None):
         return await resp.text(errors="ignore")
 
 
-def write_result(ok, result, message, tv, radio, epg, elapsed, sources, radio_detail=None):
+def force_https(url):
+    """源地址 http:// 统一升级为 https://（HTTPS 页面不能加载 http 资源，会被浏览器混合内容拦截）。"""
+    if isinstance(url, str) and url.lower().startswith("http://"):
+        return "https://" + url[7:]
+    return url
+
+
+def write_result(ok, result, message, tv, radio, epg, elapsed, sources, radio_detail=None, tv_detail=None):
     data = {
         "result": result,
         "ok": ok,
@@ -142,6 +151,8 @@ def write_result(ok, result, message, tv, radio, epg, elapsed, sources, radio_de
     }
     if radio_detail:
         data["radio_detail"] = radio_detail
+    if tv_detail:
+        data["tv_detail"] = tv_detail
     atomic_write(abs_path(LOG_JSON), json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     log("结论已写入 %s：%s / ok=%s / 电视 %d · 广播 %d · EPG %dB" %
         (LOG_JSON, result, ok, tv, radio, epg))
@@ -207,7 +218,32 @@ async def collect_tv(session, sources_detail):
             best[key] = (score, ch)
     kept = [v[1] for v in best.values()]
     log("电视去重后：%d 个频道" % len(kept))
-    return kept
+
+    # http→https 改写 + 并发测活：只留「最终仍为 https 且能取出流」的频道（see probe_stream）
+    tv_detail = {"dedup": len(kept), "upgraded": 0, "probed": len(kept),
+                 "playable": 0, "drop_http": 0, "drop_dead": 0}
+    # 先把 http 源统一升级为 https
+    for ch in kept:
+        u2 = force_https(ch["url"])
+        if u2 != ch["url"]:
+            tv_detail["upgraded"] += 1
+            ch["url"] = u2
+    sem = asyncio.Semaphore(PROBE_CONCURRENCY)
+    probes = await asyncio.gather(
+        *[probe_stream(session, ch["url"], sem) for ch in kept], return_exceptions=True)
+    playable = []
+    for ch, kind in zip(kept, probes):
+        if isinstance(kind, str) and kind in ("audio", "hls"):
+            playable.append(ch)
+        elif isinstance(kind, str) and kind == "http":
+            tv_detail["drop_http"] += 1
+        else:
+            tv_detail["drop_dead"] += 1
+    tv_detail["playable"] = len(playable)
+    log("电视测活：升级 https %d 条；可播 %d / %d（http降级丢弃 %d，失效丢弃 %d）" %
+        (tv_detail["upgraded"], len(playable), len(kept),
+         tv_detail["drop_http"], tv_detail["drop_dead"]))
+    return playable, tv_detail
 
 
 # ============================ 广播（重点：复刻 akiralereal 原理）============================
@@ -497,12 +533,22 @@ def station_evidence(url, name, code, official, by_name):
 
 
 async def probe_stream(session, url, sem):
-    """测活（复刻 inspectStream）：读首包，判断能否取出 audio / HLS。"""
+    """测活（复刻 inspectStream）：跟随跳转后必须是 https 且能取出 audio / HLS 才算有效。
+
+    返回：
+      "audio" / "hls" —— 有效（全链路 https）
+      "http"          —— 最终落到 http（会破坏 HTTPS 页面，须丢弃）
+      ""              —— 失效 / 非流 / 超时
+    """
     async def _do():
         try:
             timeout = aiohttp.ClientTimeout(total=PROBE_TIMEOUT, sock_read=PROBE_TIMEOUT)
-            async with session.get(url, timeout=timeout,
+            async with session.get(url, timeout=timeout, allow_redirects=True,
                                    headers={"User-Agent": UA, "Range": "bytes=0-65535"}) as resp:
+                # 全链路 https 判定：跟随 302 后若最终落地是 http，混合内容会被浏览器拦截
+                final_url = str(resp.url)
+                if final_url.lower().startswith("http://"):
+                    return "http"
                 if resp.status >= 400 or not resp.content_type:
                     return ""
                 ctype = resp.headers.get("Content-Type", "").lower()
@@ -527,7 +573,7 @@ async def probe_stream(session, url, sem):
                     return "audio"
                 if ctype.startswith("audio/"):
                     return "audio"
-                if "octet-stream" in ctype and re.search(r"\.(mp3|aac|m4a|ogg|opus|wav|flac)(?:\?|$)", url, re.I):
+                if "octet-stream" in ctype and re.search(r"\.(mp3|aac|m4a|ogg|opus|wav|flac)(?:\?|$)", final_url, re.I):
                     return "audio"
                 return ""
         except Exception:
@@ -652,16 +698,42 @@ async def collect_radio(session, sources_detail):
                      {v["region"] + "广播" for v in official.values()} else 1, -s["votes"]))
     selected = ordered[:RADIO_MAX_PER_REGION * len(RADIO_COUNTRIES)]
 
-    # 并发测活：每条线路探首个可播的（对应 resolveDirectoryStation 的分批探测）
+    # http→https 升级 + 全局并发测活：每条线路先升级 https，取每个台首个「全链路 https 且可播」的线路
+    # （对应 resolveDirectoryStation 的分批探测；http 降级 / 失效的线路一律不收录）
+    radio_detail["upgraded"] = 0
+    radio_detail["drop_http"] = 0
+    radio_detail["drop_dead"] = 0
     sem = asyncio.Semaphore(PROBE_CONCURRENCY)
+    # 展平成 (台索引, 升级后url) 一次性并发，避免逐台串行拖慢
+    flat = []  # (station_index, url)
+    for i, st in enumerate(selected):
+        urls = [force_https(u) for u in st["urls"][:PROBE_URLS_PER_STATION]]
+        radio_detail["upgraded"] += sum(1 for u in st["urls"][:PROBE_URLS_PER_STATION]
+                                        if u.lower().startswith("http://"))
+        for u in urls:
+            flat.append((i, u))
+    res = await asyncio.gather(
+        *[probe_stream(session, u, sem) for _, u in flat], return_exceptions=True)
+    # 按台聚合：首个可播线路为准；否则标记是 http 降级还是失效
+    picked = {}
+    http_flag = {}
+    for (i, u), kind in zip(flat, res):
+        if isinstance(kind, str) and kind in ("audio", "hls") and i not in picked:
+            picked[i] = u
+        elif kind == "http":
+            http_flag[i] = True
     playable = []
-    results = await asyncio.gather(
-        *[probe_stream(session, s["urls"][0], sem) for s in selected], return_exceptions=True)
-    for st, kind in zip(selected, results):
-        if isinstance(kind, str) and kind in ("audio", "hls"):
+    for i, st in enumerate(selected):
+        if i in picked:
             playable.append({"name": st["name"], "group": st["group"],
-                             "logo": st["logo"], "url": st["urls"][0]})
-    log("测活结果：%d / %d 可播放" % (len(playable), len(selected)))
+                             "logo": st["logo"], "url": picked[i]})
+        elif http_flag.get(i):
+            radio_detail["drop_http"] += 1
+        else:
+            radio_detail["drop_dead"] += 1
+    log("测活结果：%d / %d 可播放；线路升级 https %d 条；http降级丢弃 %d 台，失效丢弃 %d 台" %
+        (len(playable), len(selected), radio_detail["upgraded"],
+         radio_detail["drop_http"], radio_detail["drop_dead"]))
     radio_detail["probed"] = len(selected)
     radio_detail["playable"] = len(playable)
     for s in playable:
@@ -698,7 +770,7 @@ async def main():
 
     connector = aiohttp.TCPConnector(ssl=False)
     async with aiohttp.ClientSession(connector=connector) as session:
-        tv, (radio, radio_detail), epg = await asyncio.gather(
+        (tv, tv_detail), (radio, radio_detail), epg = await asyncio.gather(
             collect_tv(session, sources_detail),
             collect_radio(session, sources_detail),
             collect_epg(session, sources_detail),
@@ -727,7 +799,7 @@ async def main():
         epg_bytes = len(epg.encode("utf-8")) if epg else 0
         msg = "电视 %d · 广播 %d（测活可播）· EPG %dB" % (len(tv), len(radio), epg_bytes)
         write_result(ok, result, msg, len(tv), len(radio), epg_bytes,
-                     time.monotonic() - t0, sources_detail, radio_detail)
+                     time.monotonic() - t0, sources_detail, radio_detail, tv_detail)
         return 0 if ok else 1
 
 
