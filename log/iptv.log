@@ -1,12 +1,12 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-21T04:38:21+08:00",
-  "message": "成功：8 个源可用，497 条流通过测活，输出 468 个频道",
-  "total": 2456,
-  "valid": 497,
-  "count": 468,
-  "elapsed": 31.2,
+  "at": "2026-12-22T07:44:00+08:00",
+  "message": "成功：8 个源可用，500 条流通过测活，输出 469 个频道",
+  "total": 2450,
+  "valid": 500,
+  "count": 469,
+  "elapsed": 36.8,
   "sources": [
     {
       "name": "YueChan-ipv4",
@@ -36,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 329
+      "channels": 320
     },
     {
       "name": "vbskycn-ipv6",
@@ -50,27 +50,28 @@
     }
   ],
   "kind_stats": {
-    "hls_dead": 83,
-    "text": 28,
-    "hls": 335,
-    "err_ClientConnectorDNSError": 235,
-    "http_403": 391,
+    "hls_dead": 70,
+    "text": 30,
+    "hls": 334,
+    "err_ClientConnectorDNSError": 240,
+    "http_403": 390,
     "http_401": 1,
-    "err_TimeoutError": 508,
+    "err_TimeoutError": 507,
     "http_302": 20,
     "http_404": 136,
-    "err_ClientConnectorError": 370,
-    "empty": 3,
+    "err_ClientConnectorError": 372,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
     "http_418": 9,
-    "html": 22,
+    "html": 20,
     "http_502": 23,
     "http_400": 3,
-    "unknown": 3,
+    "unknown": 1,
     "http_523": 5,
     "http_409": 1,
-    "video": 162,
+    "http_429": 3,
+    "video": 166,
+    "empty": 1,
     "http_304": 1,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
@@ -127,12 +128,6 @@
     {
       "name": "Tennis Channel",
       "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8?ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdprconsent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.usprivacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.coppa=0&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "文成综合",
-      "url": "http://l.cztvcloud.com/channels/lantian/SXwencheng1/720p.m3u8",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },
@@ -253,6 +248,12 @@
     {
       "name": "翡翠台",
       "url": "http://r.jdshipin.com/n90gt",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "翡翠台",
+      "url": "http://r.jdshipin.com/GeWKr",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     }
