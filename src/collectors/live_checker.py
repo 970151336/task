@@ -16,6 +16,13 @@ live_checker.py —— 直播聚合：电视 / 广播 / EPG 三件套
 
   电视：聚合它仓库维护的三份公开 M3U（精选直连 / 海外 / 网络分享），去重整理。
   EPG ：公开 XMLTV 源（对应它的「外部 EPG 源」原理），原样落盘。
+
+  额外源（roamdial globe）：
+    - 实时目录 https://roamdial.com/api/globe 取中国广播（c=11）直播流；
+    - 静态元数据写死在 src/collectors/roamdial_detail.py（name/state/favicon，随代码走）；
+      detail 取不到用 API，API 也缺就留空；
+    - 分组以 detail.state 为准（中央台→全国含 CCTV 伴音、网络→网络、省份名→省份）；
+    - 与 Radio Browser 那一路按 URL 去重后并入 liveradio.m3u。
   结论：写 JSON 到 live.log。绿色勾选只代表脚本跑完，真实成败看这里的 ok 字段。
 
 设计约定（与项目现有链路一致）：
@@ -68,6 +75,20 @@ TV_SOURCES = [
     ("akiralereal-海外", AK_BASE + "/IPTV-overseas.m3u"),
     ("akiralereal-网络分享", AK_BASE + "/from-the-web/from-the-web.m3u"),
 ]
+
+# roamdial globe 实时目录（中国广播 c=11）+ 内置静态元数据（roamdial_detail.py：名称/省份/图标）
+ROAMDIAL_API = os.environ.get("LIVE_ROAMDIAL_API", "https://roamdial.com/api/globe").strip()
+ROAMDIAL_CN_INDEX = 11  # globe 列式数据里 countries[11] = ['CN','中国','China']
+ROAMDIAL_COUNTRY = "CN"
+# 静态元数据写死在同目录的 roamdial_detail.py（随代码走，无需上传/读取单独数据文件）
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+try:
+    from roamdial_detail import ROAMDIAL_DETAIL as _EMBEDDED_DETAIL
+except Exception as _e:  # 模块缺失也不影响其他采集源
+    print("roamdial_detail 模块加载失败：%s" % str(_e)[:120], file=sys.stderr)
+    _EMBEDDED_DETAIL = {}
 
 # Radio Browser 公开 API 端点（akiralereal 每天从这里补广播备用线路）
 RADIO_ENDPOINTS = [
@@ -742,6 +763,155 @@ async def collect_radio(session, sources_detail):
     return playable, radio_detail
 
 
+# ============================ roamdial globe（中国广播实时流）============================
+
+def group_from_detail_state(state):
+    """把内置元数据的中文 state 映射为广播分组名。
+    中央台→全国（含 CCTV 伴音，不过滤）；网络→网络；省份名→省份名；其余→网络。
+    """
+    st = str(state or "").strip()
+    if not st:
+        return "网络"
+    if st in ("中央台", "全国", "央台"):
+        return "全国"
+    if st == "网络":
+        return "网络"
+    if st == "台湾":
+        return "台湾"
+    return st  # 各省中文名，如 浙江 / 山东
+
+
+def group_from_api(name, api_state):
+    """detail 没命中时，用 API 的 name + state 判定分组（复刻 mainland_region 省份逻辑）。
+
+    API 的 state 是英文罗马字（如 Jiangsu Sheng / Beijing Shi），空 state 多为网络电台。
+    返回：全国 / 香港 / 台湾 / 省份名 / 网络。
+    """
+    try:
+        # 先把英文 state 里的 Sheng/Shi/Zizhiqu 等后缀规整，再交给 mainland_region
+        prov = mainland_region(name, api_state, "")
+        if prov == "全国":
+            return "全国"
+        if prov in ("香港", "台湾", "澳门"):
+            return prov
+        if prov and prov != "大陆其他":
+            return prov
+    except Exception:
+        pass
+    return "网络"  # 找不到地区的（含空 state 的网络电台）→ 网络
+
+
+def load_roamdial_detail():
+    """内置静态元数据：roamdial_detail.ROAMDIAL_DETAIL（id → (name, state, favicon)）。
+    转成 dict 结构供采集逻辑按 det.get("name"/"state"/"favicon") 取用。
+    """
+    try:
+        out = {}
+        for sid, (name, state, favicon) in _EMBEDDED_DETAIL.items():
+            out[str(sid)] = {"name": name, "state": state, "favicon": favicon}
+        return out
+    except Exception as e:
+        log("roamdial 内置元数据展开失败：%s" % str(e)[:160])
+        return {}
+
+
+async def collect_roamdial(session, sources_detail):
+    """从 globe API 实时取中国广播流（c=11），用内置元数据补图标/省份，测活后返回可播台。
+
+    字段优先级：detail 优先，取不到/空 → 用 API 的，API 也缺 → 留空。
+    分组以 detail.state 为准（已分好中央台/网络/省份）。CCTV 伴音按用户要求不过滤，归入全国。
+    """
+    detail = load_roamdial_detail()
+    try:
+        txt = await fetch_text(session, ROAMDIAL_API, aiohttp.ClientTimeout(total=90))
+        data = json.loads(txt)
+        n = int(data.get("n") or 0)
+        # 列式结构：各字段都是长度 n 的数组
+        cols = ("id", "name", "url", "state", "tags", "c")
+        if not all(isinstance(data.get(k), list) and len(data[k]) == n for k in cols):
+            raise ValueError("globe 列式结构异常")
+        log("roamdial globe 拉取：%d 条（builtAt=%s）" % (n, data.get("builtAt", "")))
+        sources_detail.append({"type": "广播", "name": "roamdial-globe", "ok": True, "count": n})
+    except Exception as e:
+        log("roamdial globe 拉取失败：%s" % str(e)[:160])
+        sources_detail.append({"type": "广播", "name": "roamdial-globe", "ok": False,
+                               "error": "%s: %s" % (type(e).__name__, str(e)[:160])})
+        return [], {"cached": 0, "probed": 0, "playable": 0, "by_group": {}}
+
+    # 定位中国列索引（优先按 countries 表找 CN，找不到回退常量）
+    cn_idx = ROAMDIAL_CN_INDEX
+    countries = data.get("countries") or []
+    for i, row in enumerate(countries):
+        if isinstance(row, (list, tuple)) and row and str(row[0]).upper() == ROAMDIAL_COUNTRY:
+            cn_idx = i
+            break
+
+    ids, names, urls, states, tags, ccol = (data[k] for k in cols)
+    candidates = []
+    from_detail = 0
+    from_api = 0
+    bad_rows = 0
+    for i, cval in enumerate(ccol):
+        # 单条容错：API 某行畸形（字段类型异常/缺列）只跳过该行，绝不中断整批
+        try:
+            if cval != cn_idx:
+                continue
+            url = public_url(urls[i])
+            if not url:
+                continue
+            sid = str(ids[i] or "").strip()
+            det = detail.get(sid) if sid else None
+            api_name = str(names[i] or "").strip()
+            api_state = str(states[i] or "")
+            if isinstance(det, dict) and det:
+                from_detail += 1
+                # 名称：detail → API → 留空（空名不收）
+                name = str(det.get("name") or "").strip() or api_name
+                # 图标：detail.favicon → 留空（globe 无图标字段）；http favicon 升级 https
+                logo = force_https(public_url(det.get("favicon")))
+                # 分组：detail.state 优先；detail 无 state 时用 API 的 name/state 判定
+                st = str(det.get("state") or "").strip()
+                if st:
+                    group = group_from_detail_state(st)
+                else:
+                    group = group_from_api(name, api_state)
+            else:
+                # detail 未命中：全部从 API 取，仍按 API 的 name/state 正确分类
+                from_api += 1
+                name = api_name
+                logo = ""  # globe 无图标字段，留空
+                if not name:
+                    continue
+                group = group_from_api(name, api_state)
+            if not name:
+                continue
+            candidates.append({"name": name, "group": group, "logo": logo, "url": url})
+        except Exception:
+            bad_rows += 1
+            continue
+    if bad_rows:
+        log("roamdial 跳过 %d 条畸形数据" % bad_rows)
+
+    rd = {"cached": len(candidates), "probed": 0, "playable": 0,
+          "by_group": {}, "from_detail": from_detail, "from_api": from_api,
+          "bad_rows": bad_rows}
+    log("roamdial 中国台候选：%d 个（detail 命中 %d / API 兜底 %d / 畸形跳过 %d）" %
+        (len(candidates), from_detail, from_api, bad_rows))
+
+    sem = asyncio.Semaphore(PROBE_CONCURRENCY)
+    res = await asyncio.gather(
+        *[probe_stream(session, c["url"], sem) for c in candidates], return_exceptions=True)
+    playable = [c for c, kind in zip(candidates, res)
+                if isinstance(kind, str) and kind in ("audio", "hls")]
+    rd["probed"] = len(candidates)
+    rd["playable"] = len(playable)
+    for s in playable:
+        g = display_group(s["group"])
+        rd["by_group"][g] = rd["by_group"].get(g, 0) + 1
+    log("roamdial 测活：%d / %d 可播放" % (len(playable), len(candidates)))
+    return playable, rd
+
+
 # ============================ EPG ============================
 
 async def collect_epg(session, sources_detail):
@@ -768,13 +938,63 @@ async def main():
     sources_detail = []
     log("开始聚合直播数据（广播为重点 / 电视 / EPG）")
 
+    # 四路采集各自隔离：任一源抛异常都降级为该路的空结果，绝不连坐其他源。
+    # 每路本身也有容错，这里是最后一道防线（含 CancelledError 之外的所有异常）。
+    async def safe(coro, empty, label):
+        try:
+            return await coro
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            log("%s 采集异常，已隔离降级：%s: %s" % (label, type(e).__name__, str(e)[:160]))
+            sources_detail.append({"type": label, "name": label, "ok": False,
+                                   "error": "%s: %s" % (type(e).__name__, str(e)[:160])})
+            return empty
+
     connector = aiohttp.TCPConnector(ssl=False)
     async with aiohttp.ClientSession(connector=connector) as session:
-        (tv, tv_detail), (radio, radio_detail), epg = await asyncio.gather(
-            collect_tv(session, sources_detail),
-            collect_radio(session, sources_detail),
-            collect_epg(session, sources_detail),
-        )
+        (tv, tv_detail), (radio, radio_detail), (roamdial, roamdial_detail), epg = \
+            await asyncio.gather(
+                safe(collect_tv(session, sources_detail), ([], {}), "电视"),
+                safe(collect_radio(session, sources_detail), ([], {}), "广播"),
+                safe(collect_roamdial(session, sources_detail), ([], {
+                    "cached": 0, "probed": 0, "playable": 0, "by_group": {},
+                    "from_detail": 0, "from_api": 0, "bad_rows": 0}), "roamdial-globe"),
+                safe(collect_epg(session, sources_detail), "", "EPG"),
+            )
+
+        # roamdial 中国台并入 liveradio.m3u：与 Radio Browser 那一路按 URL 去重，
+        # 同 URL 以先出现的（Radio Browser / 官方台识别）为准，roamdial 只补没有的。
+        merge_radio_detail = {"cached": 0, "probed": 0, "playable": 0, "by_group": {},
+                              "from_detail": 0}
+        if roamdial:
+            seen = set(s["url"] for s in radio)
+            added = 0
+            for s in roamdial:
+                if s["url"] in seen:
+                    continue
+                seen.add(s["url"])
+                radio.append(s)
+                added += 1
+            rd = roamdial_detail or {}
+            merge_radio_detail["cached"] = rd.get("cached", 0)
+            merge_radio_detail["probed"] = rd.get("probed", 0)
+            merge_radio_detail["playable"] = rd.get("playable", 0)
+            merge_radio_detail["from_detail"] = rd.get("from_detail", 0)
+            merge_radio_detail["merged"] = added
+            for g, n in rd.get("by_group", {}).items():
+                merge_radio_detail["by_group"][g] = merge_radio_detail["by_group"].get(g, 0) + n
+            log("roamdial 并入 liveradio：新增 %d 台（同 URL 去重 %d 台）" %
+                (added, len(roamdial) - added))
+        radio_detail["roamdial"] = merge_radio_detail
+        # 合并后按实际产物重新统计总数与分组，供日志摘要展示
+        radio_detail["playable"] = len(radio)
+        regroup = {}
+        for s in radio:
+            g = display_group(s["group"])
+            regroup[g] = regroup.get(g, 0) + 1
+        radio_detail["by_group"] = dict(
+            sorted(regroup.items(), key=lambda x: -x[1]))
 
         tv_ok, radio_ok, epg_ok = bool(tv), bool(radio), bool(epg)
 
