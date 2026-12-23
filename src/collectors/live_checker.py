@@ -103,7 +103,11 @@ RADIO_COUNTRIES = [c.strip().upper() for c in
 COUNTRY_LABEL = {"CN": "中国大陆", "HK": "香港", "MO": "澳门", "TW": "台湾"}
 RADIO_MAX_PER_REGION = int(os.environ.get("LIVE_RADIO_MAX_PER_REGION", "400"))  # 每地区最多保留台数
 PROBE_CONCURRENCY = int(os.environ.get("LIVE_PROBE_CONCURRENCY", "80"))
-PROBE_TIMEOUT = float(os.environ.get("LIVE_PROBE_TIMEOUT", "6"))
+PROBE_TIMEOUT = float(os.environ.get("LIVE_PROBE_TIMEOUT", "10"))
+# 慢热流容错：首包超时/网络抖动时重试一次，第二次给更长超时（救回被误杀的可播台）
+PROBE_RETRY = os.environ.get("LIVE_PROBE_RETRY", "1") != "0"
+PROBE_RETRY_TIMEOUT = float(os.environ.get("LIVE_PROBE_RETRY_TIMEOUT", "15"))
+PROBE_RETRY_DELAY = float(os.environ.get("LIVE_PROBE_RETRY_DELAY", "0.3"))
 # 每个台最多测几条线路（取首个全链路 https 且可播者），控制总探测量
 PROBE_URLS_PER_STATION = int(os.environ.get("LIVE_PROBE_URLS_PER_STATION", "3"))
 
@@ -560,47 +564,57 @@ async def probe_stream(session, url, sem):
       "audio" / "hls" —— 有效（全链路 https）
       "http"          —— 最终落到 http（会破坏 HTTPS 页面，须丢弃）
       ""              —— 失效 / 非流 / 超时
+    慢热流容错：仅当「超时 / 网络抖动」时重试一次并放宽超时；确定失效（网页、
+    404、落地 http 等）不重试，避免浪费并发额度。
     """
-    async def _do():
-        try:
-            timeout = aiohttp.ClientTimeout(total=PROBE_TIMEOUT, sock_read=PROBE_TIMEOUT)
-            async with session.get(url, timeout=timeout, allow_redirects=True,
-                                   headers={"User-Agent": UA, "Range": "bytes=0-65535"}) as resp:
-                # 全链路 https 判定：跟随 302 后若最终落地是 http，混合内容会被浏览器拦截
-                final_url = str(resp.url)
-                if final_url.lower().startswith("http://"):
-                    return "http"
-                if resp.status >= 400 or not resp.content_type:
-                    return ""
-                ctype = resp.headers.get("Content-Type", "").lower()
-                # 视频/网页直接判否
-                if ctype.startswith("video/") or re.search(r"html|json", ctype):
-                    return ""
-                head = b""
-                async for chunk in resp.content.iter_chunked(8192):
-                    head += chunk
-                    if len(head) >= 4096:
-                        break
-                if not head:
-                    return ""
-                text = head.lstrip()
-                if text.startswith(b"<") or b"<html" in head[:256].lower():
-                    return ""
-                if text.startswith(b"#EXTM3U"):
-                    return "hls"  # 有效 HLS 清单
-                if text.startswith(b"ID3") or text.startswith(b"fLaC"):
-                    return "audio"
-                if head[0] == 0xFF and (head[1] & 0xE0) == 0xE0:  # MP3/AAC 帧同步
-                    return "audio"
-                if ctype.startswith("audio/"):
-                    return "audio"
-                if "octet-stream" in ctype and re.search(r"\.(mp3|aac|m4a|ogg|opus|wav|flac)(?:\?|$)", final_url, re.I):
-                    return "audio"
+    async def _do(timeout_sec):
+        timeout = aiohttp.ClientTimeout(total=timeout_sec, sock_read=timeout_sec)
+        async with session.get(url, timeout=timeout, allow_redirects=True,
+                               headers={"User-Agent": UA, "Range": "bytes=0-65535"}) as resp:
+            # 全链路 https 判定：跟随 302 后若最终落地是 http，混合内容会被浏览器拦截
+            final_url = str(resp.url)
+            if final_url.lower().startswith("http://"):
+                return "http"
+            if resp.status >= 400 or not resp.content_type:
                 return ""
-        except Exception:
+            ctype = resp.headers.get("Content-Type", "").lower()
+            # 视频/网页直接判否
+            if ctype.startswith("video/") or re.search(r"html|json", ctype):
+                return ""
+            head = b""
+            async for chunk in resp.content.iter_chunked(8192):
+                head += chunk
+                if len(head) >= 4096:
+                    break
+            if not head:
+                return ""
+            text = head.lstrip()
+            if text.startswith(b"<") or b"<html" in head[:256].lower():
+                return ""
+            if text.startswith(b"#EXTM3U"):
+                return "hls"  # 有效 HLS 清单
+            if text.startswith(b"ID3") or text.startswith(b"fLaC"):
+                return "audio"
+            if head[0] == 0xFF and (head[1] & 0xE0) == 0xE0:  # MP3/AAC 帧同步
+                return "audio"
+            if ctype.startswith("audio/"):
+                return "audio"
+            if "octet-stream" in ctype and re.search(r"\.(mp3|aac|m4a|ogg|opus|wav|flac)(?:\?|$)", final_url, re.I):
+                return "audio"
             return ""
+
     async with sem:
-        return await _do()
+        try:
+            return await _do(PROBE_TIMEOUT)
+        except Exception:
+            # 超时 / 连接抖动：慢热流首包可能来得晚，短暂等待后放宽超时重试一次
+            if not PROBE_RETRY:
+                return ""
+            await asyncio.sleep(PROBE_RETRY_DELAY)
+            try:
+                return await _do(PROBE_RETRY_TIMEOUT)
+            except Exception:
+                return ""
 
 
 def display_group(group):

@@ -366,7 +366,15 @@ function renderNetworkError(bundleId, total, failCount) {
 }
 
 function renderAppInfoAndTableHeader(appInfo) {
-  const releaseDate = appInfo.releaseDate ? new Date(appInfo.releaseDate).toLocaleDateString() : '未知';
+  const releaseDate = appInfo.currentVersionReleaseDate ? new Date(appInfo.currentVersionReleaseDate).toLocaleString('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit'
+}) : '未知';
   // Apple lookup 返回的图标地址：优先 512，退化到 100 / 60
   const iconUrl = appInfo.artworkUrl512 || appInfo.artworkUrl100 || appInfo.artworkUrl60 || '';
   const iconHtml = iconUrl
@@ -388,7 +396,7 @@ function renderAppInfoAndTableHeader(appInfo) {
         <div class="tile"><span class="label">应用 ID：</span><span class="value link" onclick="linkAppStore('${appInfo.trackId}')">${appInfo.trackId}</span></div>
         <div class="tile"><span class="label">开发者：</span><span class="value">${appInfo.sellerName}</span></div>
         <div class="tile"><span class="label">当前版本：</span><span class="value">${appInfo.version || '未知'}</span></div>
-        <div class="tile"><span class="label">上架时间：</span><span class="value">${releaseDate}</span></div>
+        <div class="tile"><span class="label">发布时间：</span><span class="value">${releaseDate}</span></div>
         <div id="summary" class="tile span2"><span class="label">上架地区数量：</span><span class="value">检测中...</span></div>
       </div>
     </div>
