@@ -1,12 +1,12 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-24T06:01:19+08:00",
-  "message": "成功：8 个源可用，556 条流通过测活，输出 514 个频道",
+  "at": "2026-12-25T06:05:47+08:00",
+  "message": "成功：8 个源可用，555 条流通过测活，输出 513 个频道",
   "total": 2509,
-  "valid": 556,
-  "count": 514,
-  "elapsed": 37.0,
+  "valid": 555,
+  "count": 513,
+  "elapsed": 39.0,
   "sources": [
     {
       "name": "YueChan-ipv4",
@@ -52,39 +52,32 @@
   "kind_stats": {
     "hls": 391,
     "ts": 2,
+    "video": 162,
+    "err_TimeoutError": 511,
     "hls_dead": 67,
-    "video": 163,
     "text": 31,
     "http_504": 1,
     "err_ClientConnectorDNSError": 240,
-    "http_403": 391,
+    "http_403": 390,
     "http_401": 1,
-    "err_TimeoutError": 520,
     "unknown": 1,
     "http_302": 20,
     "http_404": 134,
-    "err_ClientConnectorError": 364,
+    "err_ClientConnectorError": 372,
     "empty": 5,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
     "http_418": 9,
-    "html": 20,
-    "http_502": 22,
+    "html": 23,
+    "http_502": 23,
     "http_400": 3,
-    "http_523": 3,
+    "http_523": 4,
     "http_409": 1,
-    "http_429": 2,
     "http_304": 1,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
   },
   "rejected": [
-    {
-      "name": "寰宇新闻",
-      "url": "https://hrtv.118138.xyz/hr/5a-w5a6H5paw6Ze7.m3u8",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
     {
       "name": "TVB星河",
       "url": "https://cdn3.indevs.in/stream/live/tvbxh/",
@@ -136,6 +129,12 @@
     {
       "name": "Tennis Channel",
       "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8?ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdprconsent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.usprivacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.coppa=0&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "嘉佳卡通",
+      "url": "http://120.198.86.186:9901/tsfile/live/1053_1.m3u8?key=txiptv&playlive=1&authid=0",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },

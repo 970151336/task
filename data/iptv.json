@@ -1,40 +1,39 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-24T06:01:19+08:00",
-  "total": 556,
-  "count": 514,
-  "elapsed": 36.9,
-  "group_count": 95,
-  "region_groups": 86,
+  "at": "2026-12-25T06:05:47+08:00",
+  "total": 555,
+  "count": 513,
+  "elapsed": 39.0,
+  "group_count": 103,
+  "region_groups": 94,
   "genre_groups": 9,
   "epg": "https://dl.51zmt.top/dl/e.xml",
   "sources_ok": 8,
   "kind_stats": {
     "hls": 391,
     "ts": 2,
+    "video": 162,
+    "err_TimeoutError": 511,
     "hls_dead": 67,
-    "video": 163,
     "text": 31,
     "http_504": 1,
     "err_ClientConnectorDNSError": 240,
-    "http_403": 391,
+    "http_403": 390,
     "http_401": 1,
-    "err_TimeoutError": 520,
     "unknown": 1,
     "http_302": 20,
     "http_404": 134,
-    "err_ClientConnectorError": 364,
+    "err_ClientConnectorError": 372,
     "empty": 5,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
     "http_418": 9,
-    "html": 20,
-    "http_502": 22,
+    "html": 23,
+    "http_502": 23,
     "http_400": 3,
-    "http_523": 3,
+    "http_523": 4,
     "http_409": 1,
-    "http_429": 2,
     "http_304": 1,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
@@ -53,7 +52,7 @@
           "url": "http://60.222.246.220:19433/hls1.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.576
+          "delay": 2.448
         }
       ],
       "count": 1
@@ -71,7 +70,7 @@
           "url": "http://tencent-live.setv.sh.cn/live/programme_setvweb.m3u8?txSecret=fd19aacaed289e44e3f6d8baa5485a41&txTime=82DF98A7",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.64
+          "delay": 4.749
         }
       ],
       "count": 1
@@ -89,7 +88,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 0.757
+          "delay": 4.106
         },
         {
           "name": "上虞新商都",
@@ -100,7 +99,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXshangyu3/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.169
+          "delay": 4.129
         },
         {
           "name": "上虞新闻综合",
@@ -111,7 +110,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.188
+          "delay": 4.125
         }
       ],
       "count": 3
@@ -129,7 +128,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXdongyang1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 0.838
+          "delay": 4.465
         }
       ],
       "count": 1
@@ -147,7 +146,7 @@
           "url": "http://stream10.jlntv.cn/jiutaitv/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.04
+          "delay": 2.154
         },
         {
           "name": "九台综合",
@@ -158,7 +157,7 @@
           "url": "http://stream10.jlntv.cn/jiutaitv/sd/live.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.887
+          "delay": 2.197
         }
       ],
       "count": 2
@@ -176,7 +175,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_YUNNAN-HQ/G_YUNNAN-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.407
+          "delay": 4.712
         },
         {
           "name": "云南娱乐",
@@ -187,7 +186,7 @@
           "url": "https://hwapi.yntv.net/62hdvf/q9vs1b.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.626
+          "delay": 2.232
         },
         {
           "name": "云南都市",
@@ -198,7 +197,7 @@
           "url": "https://hwapi.yntv.net/62hdvf/rjwt14.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.613
+          "delay": 4.106
         },
         {
           "name": "鬼吹灯之云南虫谷",
@@ -209,7 +208,7 @@
           "url": "https://live.metshop.top/huya/11352898",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.415
+          "delay": 1.086
         }
       ],
       "count": 4
@@ -227,7 +226,7 @@
           "url": "https://live.zzyxxw.com:2443/live/xwzh.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.05
+          "delay": 2.443
         }
       ],
       "count": 1
@@ -245,7 +244,25 @@
           "url": "http://tvfile.jyrmt.cn/nmip-media/channellive/channel104452/playlist.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 4.886
+          "delay": 4.397
+        }
+      ],
+      "count": 1
+    },
+    {
+      "category": "地区",
+      "name": "亳州",
+      "channels": [
+        {
+          "name": "亳州农村",
+          "tvg_id": "亳州农村",
+          "tvg_name": "亳州农村",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/亳州农村.png",
+          "group": "地方频道",
+          "url": "http://zbbf2.ahbztv.com/live/418.m3u8",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 3.871
         }
       ],
       "count": 1
@@ -263,7 +280,7 @@
           "url": "https://jwcdnqx.hebyun.com.cn/live/rqtv1/1500k/tzwj_video.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.816
+          "delay": 2.245
         }
       ],
       "count": 1
@@ -278,10 +295,10 @@
           "tvg_name": "余姚姚江文化",
           "logo": "https://www.xn--rgv465a.top/tvlogo/余姚姚江文化.png",
           "group": "地方频道",
-          "url": "https://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8",
+          "url": "http://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.624
+          "delay": 4.099
         },
         {
           "name": "余姚新闻综合",
@@ -292,7 +309,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.162
+          "delay": 4.113
         },
         {
           "name": "余姚综合",
@@ -303,7 +320,7 @@
           "url": "https://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.62
+          "delay": 4.139
         }
       ],
       "count": 3
@@ -321,7 +338,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXyuhang3/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.157
+          "delay": 4.354
         },
         {
           "name": "余杭综合",
@@ -332,7 +349,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXyuhang1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.141
+          "delay": 4.046
         }
       ],
       "count": 2
@@ -350,7 +367,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXlanxi1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.157
+          "delay": 4.017
         }
       ],
       "count": 1
@@ -368,7 +385,7 @@
           "url": "https://jwcdnqx.hebyun.com.cn/live/xlzh/1500k/tzwj_video.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.019
+          "delay": 2.475
         }
       ],
       "count": 1
@@ -386,7 +403,25 @@
           "url": "http://play1-qk.nmtv.cn/live/1769652018126032.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.363
+          "delay": 3.539
+        }
+      ],
+      "count": 1
+    },
+    {
+      "category": "地区",
+      "name": "北京",
+      "channels": [
+        {
+          "name": "北京卫视",
+          "tvg_id": "北京卫视",
+          "tvg_name": "北京卫视",
+          "logo": "https://img.freetv.us.ci/%E5%8C%97%E4%BA%AC%E5%8D%AB%E8%A7%86.png",
+          "group": "卫视频道",
+          "url": "http://120.198.84.146:9901/tsfile/live/1063_1.m3u8",
+          "source": "YueChan-ipv4",
+          "type": "hls",
+          "delay": 3.573
         }
       ],
       "count": 1
@@ -404,7 +439,7 @@
           "url": "http://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.821
+          "delay": 3.912
         },
         {
           "name": "南京新闻综合",
@@ -415,7 +450,7 @@
           "url": "http://nklive.nbs.cn/hls/d511bc9d-a694-4453-b3a2-4fc842cc97a1/index.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.872
+          "delay": 3.874
         },
         {
           "name": "南京科教",
@@ -426,7 +461,7 @@
           "url": "https://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.167
+          "delay": 3.802
         }
       ],
       "count": 3
@@ -444,7 +479,7 @@
           "url": "http://hls.nntv.cn/nnlive/YSYL_244.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 5.001
+          "delay": 7.49
         },
         {
           "name": "南宁文旅",
@@ -455,7 +490,7 @@
           "url": "https://hls.nntv.cn/nnlive/WLSH_24.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 5.526
+          "delay": 6.113
         },
         {
           "name": "南宁新闻",
@@ -466,7 +501,7 @@
           "url": "https://hls.nntv.cn/nnlive/XWZH_24.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 5.702
+          "delay": 5.669
         },
         {
           "name": "南宁都市生活",
@@ -477,7 +512,7 @@
           "url": "http://615bbf179ba53515dccad7b1da5d1ad9.livehwc3.cn/hls.nntv.cn/nnlive/WLSH_24.m3u8?sub_m3u8=true&edge_slice=true&user_session_id=2598844eaee8a4265e706fc14b3fc11d",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.737
+          "delay": 1.882
         }
       ],
       "count": 4
@@ -495,7 +530,7 @@
           "url": "http://jrlive.jrntv.com/live/_definst_/dangjians/playlist.m3u8?%E5%85%B3%E6%B3%A8%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7[%E6%99%B4%E5%9B%AD]",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.561
+          "delay": 3.899
         },
         {
           "name": "句容影院",
@@ -506,7 +541,7 @@
           "url": "http://jrlive.jrntv.com/live/_definst_/yingshis/chunklist_w1994429382.m3u8?zjiangsd",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.381
+          "delay": 3.848
         },
         {
           "name": "句容生活",
@@ -517,7 +552,7 @@
           "url": "http://jrlive.jrntv.com/live/_definst_/shenghuos/playlist.m3u8?%E5%85%B3%E6%B3%A8%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7[%E6%99%B4%E5%9B%AD]",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.396
+          "delay": 3.907
         }
       ],
       "count": 3
@@ -535,7 +570,7 @@
           "url": "https://m3u8channel-bx.yunxya.com/nmip-media/channellive/channel104666/playlist.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.289
+          "delay": 4.363
         }
       ],
       "count": 1
@@ -548,12 +583,12 @@
           "name": "嘉兴新闻综合",
           "tvg_id": "嘉兴新闻综合",
           "tvg_name": "嘉兴新闻综合",
-          "logo": "https://livecdn.zbds.org/logo/嘉兴新闻综合.png",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/嘉兴新闻综合.png",
           "group": "新闻频道",
-          "url": "http://tvfile.jyrmt.cn:80/nmip-media/channellive/channel104452/playlist.m3u8",
+          "url": "http://live.zohi.tv/video/s10001-fztv-1/index.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 4.824
+          "delay": 3.544
         }
       ],
       "count": 1
@@ -571,7 +606,7 @@
           "url": "http://play.kankanlive.com/live/1720583434627241.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 6.875
+          "delay": 4.645
         }
       ],
       "count": 1
@@ -589,7 +624,7 @@
           "url": "http://175.155.106.72:89/live1/live1.m3u8?zsicd",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.876
+          "delay": 1.401
         },
         {
           "name": "四川卫视",
@@ -600,7 +635,7 @@
           "url": "https://live.264788.xyz/channel/sichuanweishi4k?streamid=21be5901ee81559c827dc84e46f26452&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.433
+          "delay": 1.862
         },
         {
           "name": "四川科教",
@@ -611,7 +646,7 @@
           "url": "http://182.150.115.21:8030/pcgacg/pcgacg_0.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.644
+          "delay": 1.952
         },
         {
           "name": "广安公共",
@@ -622,7 +657,7 @@
           "url": "http://live1.gatv.com.cn:85/live/GGPD_ggpdzm.m3u8?zsicd",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.184
+          "delay": 2.103
         },
         {
           "name": "荥经综合",
@@ -633,7 +668,7 @@
           "url": "https://m3u8channel-yj.yunxya.com/nmip-media/channellive/channel101140/playlist.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.521
+          "delay": 4.27
         },
         {
           "name": "金川乡村",
@@ -644,7 +679,7 @@
           "url": "http://live.jinchuanrmt.com:90/live/jcxc.m3u8?zsicd",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.043
+          "delay": 2.067
         },
         {
           "name": "雅安新闻综合",
@@ -655,7 +690,7 @@
           "url": "https://play.yunxya.com/channellive/xinwen.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.387
+          "delay": 4.146
         },
         {
           "name": "青川综合",
@@ -666,7 +701,7 @@
           "url": "http://qcfile.qcrmt.com/nmip-media/channellive/channel100933/playlist.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.985
+          "delay": 2.046
         },
         {
           "name": "龙泉新闻综合",
@@ -677,7 +712,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXlongquan1/720p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.909
+          "delay": 1.382
         }
       ],
       "count": 9
@@ -695,7 +730,7 @@
           "url": "http://120.238.84.45:9901/tsfile/live/1051_1.m3u8?key=txiptv&playlive=1&authid=0",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.38
+          "delay": 3.6
         }
       ],
       "count": 1
@@ -713,7 +748,7 @@
           "url": "https://play.kankanlive.com/live/1656487214793905.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 4.595
+          "delay": 5.102
         }
       ],
       "count": 1
@@ -728,10 +763,10 @@
           "tvg_name": "宁夏卫视",
           "logo": "https://www.xn--rgv465a.top/tvlogo/宁夏卫视.png",
           "group": "卫视频道",
-          "url": "https://live.264788.xyz/channel/ningxiaweishi?streamid=e1236348f815c36a0429357e5b5c5f10&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
+          "url": "https://live.264788.xyz/channel/ningxiaweishi?streamid=1b2952717a920173e66d4a348f9dcb5c&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.449
+          "delay": 2.038
         }
       ],
       "count": 1
@@ -749,7 +784,7 @@
           "url": "http://221.226.51.220:50081/newlive/live/hls/36/live.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.344
+          "delay": 3.551
         }
       ],
       "count": 1
@@ -767,7 +802,25 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANDONG-HQ/G_SHANDONG-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.414
+          "delay": 4.704
+        }
+      ],
+      "count": 1
+    },
+    {
+      "category": "地区",
+      "name": "山西",
+      "channels": [
+        {
+          "name": "山西卫视",
+          "tvg_id": "山西卫视",
+          "tvg_name": "山西卫视",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/山西卫视.png",
+          "group": "卫视频道",
+          "url": "https://live.264788.xyz/channel/shanxiweishi?streamid=eeb7d60ca6e0db131ea7a092a3cd28d2&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
+          "source": "vbskycn-ipv4",
+          "type": "video",
+          "delay": 1.866
         }
       ],
       "count": 1
@@ -785,7 +838,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8?zzhed#http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.368
+          "delay": 3.432
         }
       ],
       "count": 1
@@ -803,7 +856,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.403
+          "delay": 3.419
         }
       ],
       "count": 1
@@ -821,7 +874,7 @@
           "url": "https://jwcdnqx.hebyun.com.cn/live/pqzh/1500k/tzwj_video.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.246
+          "delay": 3.533
         }
       ],
       "count": 1
@@ -839,7 +892,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXpinghu1/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.368
+          "delay": 3.356
         },
         {
           "name": "平湖民生休闲",
@@ -850,7 +903,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXpinghu2/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.321
+          "delay": 3.488
         }
       ],
       "count": 2
@@ -868,7 +921,7 @@
           "url": "https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 4.502
+          "delay": 3.367
         },
         {
           "name": "南国都市",
@@ -879,7 +932,7 @@
           "url": "http://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=140110ae3d6c936a77f94c4f4d85b0d3&txTime=18d57929bd4",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.163
+          "delay": 1.75
         },
         {
           "name": "广东卫视",
@@ -890,7 +943,18 @@
           "url": "https://txmov2.a.kwimgs.com/upic/2023/01/26/09/BMjAyMzAxMjYwOTE3NDVfNzM5MzQzNzIyXzk0NjI1OTUwNTA3XzBfMw==_b_B81ddda927d33445d544befd008e60109.mp4",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 0.059
+          "delay": 0.214
+        },
+        {
+          "name": "广东民生",
+          "tvg_id": "78",
+          "tvg_name": "广东民生",
+          "logo": "https://livecdn.zbds.org/logo/广东民生.png",
+          "group": "地方频道",
+          "url": "http://183.11.239.36:808/hls/18/index.m3u8",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 3.215
         },
         {
           "name": "广州新闻",
@@ -901,18 +965,7 @@
           "url": "http://tencentplay.gztv.com/live/xinwen.m3u8?txSecret=d2c2db0b598c02ec1b5623728434d367&txTime=18d57929bd3",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.239
-        },
-        {
-          "name": "广州竞赛",
-          "tvg_id": "广州竞赛",
-          "tvg_name": "广州竞赛",
-          "logo": "https://live.fanmingming.cn/tv/广州竞赛.png",
-          "group": "☘️广东频道",
-          "url": "http://8.138.7.223/tv/gzjs.m3u8",
-          "source": "suxuang-ipv4",
-          "type": "hls",
-          "delay": 1.64
+          "delay": 1.899
         },
         {
           "name": "广州综合",
@@ -923,7 +976,7 @@
           "url": "http://tencentplay.gztv.com/live/zonghes.m3u8?txSecret=c8dbe86d6f86eb1a21999ab479fd5667&txTime=18d3c4690e8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.244
+          "delay": 1.972
         }
       ],
       "count": 6
@@ -941,7 +994,7 @@
           "url": "https://live.gdtv.ah.cn/live/newsTV.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.921
+          "delay": 3.318
         }
       ],
       "count": 1
@@ -959,10 +1012,21 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GUANGXI-HQ/G_GUANGXI-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.462
+          "delay": 4.72
+        },
+        {
+          "name": "广西国际",
+          "tvg_id": "广西国际",
+          "tvg_name": "广西国际",
+          "logo": "https://livecdn.zbds.org/logo/广西国际.png",
+          "group": "地方频道",
+          "url": "https://hlscdn.liangtv.cn/live/0234c48e0bc24fe1b41b9999a253e581/1075ee38e04f490690f6a36a16e09c79.m3u8",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 2.59
         }
       ],
-      "count": 1
+      "count": 2
     },
     {
       "category": "地区",
@@ -977,7 +1041,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXqingyuan1/720p.m3u8?fbl=",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.288
+          "delay": 2.543
         },
         {
           "name": "庆元综合",
@@ -988,7 +1052,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXqingyuan1/720p.m3u8?zzhed?",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.514
+          "delay": 2.558
         }
       ],
       "count": 2
@@ -1006,7 +1070,7 @@
           "url": "http://stream5.jlntv.cn/wq/playlist.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.547
+          "delay": 3.336
         },
         {
           "name": "延边卫视",
@@ -1017,7 +1081,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8#",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 0.834
+          "delay": 4.212
         }
       ],
       "count": 2
@@ -1035,7 +1099,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXkaihua2/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.48
+          "delay": 2.56
         },
         {
           "name": "开化新闻综合",
@@ -1046,10 +1110,28 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXkaihua1/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.471
+          "delay": 2.558
         }
       ],
       "count": 2
+    },
+    {
+      "category": "地区",
+      "name": "张掖",
+      "channels": [
+        {
+          "name": "张掖新闻综合",
+          "tvg_id": "张掖新闻综合",
+          "tvg_name": "张掖新闻综合",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/张掖新闻综合.png",
+          "group": "新闻频道",
+          "url": "https://play.kankanlive.com/live/1720583434627241.m3u8",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 3.983
+        }
+      ],
+      "count": 1
     },
     {
       "category": "地区",
@@ -1064,25 +1146,7 @@
           "url": "http://stream11.jlntv.cn/dehuitv/sd/live.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.555
-        }
-      ],
-      "count": 1
-    },
-    {
-      "category": "地区",
-      "name": "怀仁",
-      "channels": [
-        {
-          "name": "怀仁综合",
-          "tvg_id": "怀仁综合",
-          "tvg_name": "怀仁综合",
-          "logo": "https://livecdn.zbds.org/logo/怀仁综合.png",
-          "group": "地方频道",
-          "url": "https://1yp7hc5p.live.sxmty.com/live/hls/bff8529922344209985b6e49baa9555a/efa2543628fc4a7ea93d3d6c975f77dc-1.m3u8",
-          "source": "vbskycn-ipv4",
-          "type": "hls",
-          "delay": 3.677
+          "delay": 2.615
         }
       ],
       "count": 1
@@ -1097,10 +1161,10 @@
           "tvg_name": "文成综合",
           "logo": "https://www.xn--rgv465a.top/tvlogo/文成综合.png",
           "group": "地方频道",
-          "url": "http://l.cztvcloud.com/channels/lantian/SXwencheng1/720p.m3u8?zzhed",
+          "url": "http://l.cztvcloud.com/channels/lantian/SXwencheng1/720p.m3u8?zzhed?",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.472
+          "delay": 2.543
         }
       ],
       "count": 1
@@ -1118,7 +1182,7 @@
           "url": "https://l.cztvcloud.com/channels/lantian/SXxinchang1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.014
+          "delay": 2.595
         },
         {
           "name": "新昌生活",
@@ -1129,7 +1193,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.426
+          "delay": 2.561
         }
       ],
       "count": 2
@@ -1147,7 +1211,7 @@
           "url": "http://live.xysrmt.cn/xwzh/sd/live.m3u8?zjiangsd\"",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.457
+          "delay": 2.568
         },
         {
           "name": "新沂生活",
@@ -1158,7 +1222,7 @@
           "url": "http://live.xysrmt.cn/shpd/sd/live.m3u8?zjiangsd",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.463
+          "delay": 2.57
         }
       ],
       "count": 2
@@ -1176,7 +1240,7 @@
           "url": "https://live.264788.xyz/channel/xinjiangweishi?streamid=4f481f56ae39ce5d24203471de9df635&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.481
+          "delay": 1.84
         }
       ],
       "count": 1
@@ -1194,7 +1258,7 @@
           "url": "https://l.cztvcloud.com/channels/lantian/SXputuo1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.923
+          "delay": 3.062
         }
       ],
       "count": 1
@@ -1212,7 +1276,7 @@
           "url": "http://zb.gxlbamc.com:1935/live/lbzh.stream/playlist.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.043
+          "delay": 3.622
         }
       ],
       "count": 1
@@ -1227,10 +1291,10 @@
           "tvg_name": "松阳综合",
           "logo": "https://www.xn--rgv465a.top/tvlogo/松阳综合.png",
           "group": "地方频道",
-          "url": "http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8?zzhed?",
+          "url": "http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.423
+          "delay": 2.558
         }
       ],
       "count": 1
@@ -1245,10 +1309,10 @@
           "tvg_name": "武义新闻综合",
           "logo": "https://www.xn--rgv465a.top/tvlogo/武义新闻综合.png",
           "group": "新闻频道",
-          "url": "http://l.cztvcloud.com/channels/lantian/SXwuyi1/720p.m3u8",
+          "url": "http://l.cztvcloud.com/channels/lantian/SXwuyi1/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.69
+          "delay": 2.539
         }
       ],
       "count": 1
@@ -1266,7 +1330,7 @@
           "url": "http://8.138.7.223/tv/jsws4k.php",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 5.5
+          "delay": 5.929
         },
         {
           "name": "苏州文化生活",
@@ -1277,7 +1341,7 @@
           "url": "https://live-auth.51kandianshi.com/szgd/csztv3.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.807
+          "delay": 1.092
         },
         {
           "name": "苏州新闻综合",
@@ -1288,7 +1352,7 @@
           "url": "https://live-auth.51kandianshi.com/szgd/csztv1.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.416
+          "delay": 1.737
         },
         {
           "name": "苏州生活资讯",
@@ -1299,7 +1363,7 @@
           "url": "https://live-auth.51kandianshi.com/szgd/csztv5.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.798
+          "delay": 1.103
         },
         {
           "name": "苏州社会经济",
@@ -1310,7 +1374,7 @@
           "url": "https://live-auth.51kandianshi.com/szgd/csztv2.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.426
+          "delay": 1.092
         }
       ],
       "count": 5
@@ -1328,7 +1392,7 @@
           "url": "http://120.198.86.251:9901/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.359
+          "delay": 3.567
         }
       ],
       "count": 1
@@ -1346,7 +1410,7 @@
           "url": "http://stream5.jlntv.cn/wq/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.126
+          "delay": 1.352
         },
         {
           "name": "汪清综合",
@@ -1357,7 +1421,7 @@
           "url": "http://stream5.jlntv.cn/wq/sd/live.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.639
+          "delay": 3.169
         }
       ],
       "count": 2
@@ -1375,7 +1439,7 @@
           "url": "http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8?zsicd",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.968
+          "delay": 3.353
         }
       ],
       "count": 1
@@ -1393,7 +1457,7 @@
           "url": "https://jwcdnqx.hebyun.com.cn/live/clzhpd/1500k/tzwj_video.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.629
+          "delay": 2.955
         },
         {
           "name": "河北4K",
@@ -1404,7 +1468,7 @@
           "url": "https://event.pull.hebtv.com:443/live/live101.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.398
+          "delay": 4.736
         },
         {
           "name": "河北公共",
@@ -1415,18 +1479,18 @@
           "url": "http://1.94.31.214/php/hebei.php?id=hbgg",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.703
+          "delay": 3.056
         },
         {
           "name": "河北农民",
           "tvg_id": "河北农民",
           "tvg_name": "河北农民",
-          "logo": "https://www.xn--rgv465a.top/tvlogo/河北农民.png",
-          "group": "地方频道",
-          "url": "https://jwcdnqx.hebyun.com.cn/live/clzhpd/1500k/tzwj_video.m3u8?zhebd",
-          "source": "vbskycn-ipv4",
+          "logo": "https://live.fanmingming.cn/tv/河北农民.png",
+          "group": "☘️河北频道",
+          "url": "http://1.94.31.214/php/hebei.php?id=nmpd",
+          "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.306
+          "delay": 2.99
         },
         {
           "name": "河北卫视",
@@ -1437,7 +1501,7 @@
           "url": "http://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.361
+          "delay": 4.686
         },
         {
           "name": "河北少儿",
@@ -1448,7 +1512,7 @@
           "url": "http://1.94.31.214/php/hebei.php?id=sekj",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.633
+          "delay": 2.893
         },
         {
           "name": "河北影视",
@@ -1459,7 +1523,7 @@
           "url": "http://1.94.31.214/php/hebei.php?id=hbys",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.653
+          "delay": 2.991
         },
         {
           "name": "河北经济",
@@ -1470,7 +1534,7 @@
           "url": "http://1.94.31.214/php/hebei.php?id=jjsh",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.635
+          "delay": 2.983
         },
         {
           "name": "河北都市",
@@ -1481,7 +1545,7 @@
           "url": "http://1.94.31.214/php/hebei.php?id=hbds",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.638
+          "delay": 2.995
         },
         {
           "name": "邢台生活",
@@ -1492,18 +1556,7 @@
           "url": "https://jwcdnqx.hebyun.com.cn/live/xtcsshpd/1500k/tzwj_video.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.625
-        },
-        {
-          "name": "邢台综合",
-          "tvg_id": "邢台综合",
-          "tvg_name": "邢台综合",
-          "logo": "https://live.fanmingming.cn/tv/邢台综合.png",
-          "group": "☘️河北频道",
-          "url": "http://jwplay.hebyun.com.cn/live/xtsrmtzs/1500k/tzwj_video.m3u8",
-          "source": "suxuang-ipv4",
-          "type": "hls",
-          "delay": 2.216
+          "delay": 4.438
         },
         {
           "name": "邯郸公共频道",
@@ -1514,7 +1567,7 @@
           "url": "https://jwcdnqx.hebyun.com.cn/live/hdgg/1500k/tzwj_video.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.622
+          "delay": 3.216
         },
         {
           "name": "邯郸科技教育",
@@ -1525,10 +1578,10 @@
           "url": "https://jwcdnqx.hebyun.com.cn/live/hdkj/1500k/tzwj_video.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.725
+          "delay": 3.05
         }
       ],
-      "count": 13
+      "count": 12
     },
     {
       "category": "地区",
@@ -1543,7 +1596,7 @@
           "url": "http://39.165.39.49:19901/tsfile/live/1105_1.m3u8?key=txiptv&playlive=0&authid=0",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.327
+          "delay": 3.53
         }
       ],
       "count": 1
@@ -1561,7 +1614,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXdongtou1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.276
+          "delay": 2.587
         }
       ],
       "count": 1
@@ -1579,7 +1632,7 @@
           "url": "http://play.jinnantv.top/live/JNTV1.m3u8?ztianjd",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.3
+          "delay": 11.292
         }
       ],
       "count": 1
@@ -1597,7 +1650,7 @@
           "url": "http://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 0.892
+          "delay": 1.274
         },
         {
           "name": "云和新闻综合",
@@ -1608,7 +1661,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.809
+          "delay": 1.529
         },
         {
           "name": "浙江休闲台",
@@ -1619,7 +1672,7 @@
           "url": "http://ali-m-l.cztv.com/channels/lantian/channel006/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.23
+          "delay": 2.517
         },
         {
           "name": "浙江公共新闻",
@@ -1630,18 +1683,18 @@
           "url": "http://ali-m-l.cztv.com/channels/lantian/channel07/1080p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.218
+          "delay": 2.921
         },
         {
           "name": "浙江卫视",
           "tvg_id": "浙江卫视",
           "tvg_name": "浙江卫视",
-          "logo": "https://tb.zbds.top/logo/浙江卫视.png",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/浙江卫视.png",
           "group": "卫视频道",
-          "url": "https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8?",
+          "url": "https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.302
+          "delay": 2.232
         },
         {
           "name": "浙江国际",
@@ -1652,18 +1705,18 @@
           "url": "https://ali-m-l.cztv.com/channels/lantian/channel010/1080p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.914
+          "delay": 1.605
         },
         {
           "name": "浙江少儿",
-          "tvg_id": "2",
+          "tvg_id": "浙江少儿",
           "tvg_name": "浙江少儿",
-          "logo": "https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/浙江少儿.png",
+          "logo": "https://gitee.com/suxuang/TVlogo/raw/main/img/Zhejiang6.png",
           "group": "少儿频道",
-          "url": "http://ali-m-l.cztv.com/channels/lantian/channel008/1080p.m3u8",
-          "source": "vbskycn-ipv4",
+          "url": "https://ali-m-l.cztv.com/channels/lantian/channel008/1080p.m3u8",
+          "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.74
+          "delay": 1.149
         },
         {
           "name": "浙江教科",
@@ -1674,18 +1727,18 @@
           "url": "https://ali-m-l.cztv.com/channels/lantian/channel004/1080p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.904
+          "delay": 1.583
         },
         {
           "name": "浙江教科影视",
-          "tvg_id": "2",
+          "tvg_id": "浙江教科影视",
           "tvg_name": "浙江教科影视",
-          "logo": "https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/浙江教科影视.png",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/浙江教科影视.png",
           "group": "电影频道",
-          "url": "http://ali-vl.cztv.com/channels/lantian/channel004/360p.m3u8",
+          "url": "http://ali-m-l.cztv.com/channels/lantian/channel04/1080p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.31
+          "delay": 0.97
         },
         {
           "name": "浙江教育",
@@ -1696,7 +1749,7 @@
           "url": "http://ali-m-l.cztv.com/channels/lantian/channel04/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.216
+          "delay": 2.749
         },
         {
           "name": "浙江数码时代",
@@ -1704,10 +1757,10 @@
           "tvg_name": "浙江数码时代",
           "logo": "https://www.xn--rgv465a.top/tvlogo/浙江数码时代.png",
           "group": "地方频道",
-          "url": "http://ali-m-l.cztv.com/channels/lantian/channel12/720p.m3u8",
+          "url": "http://ali-m-l.cztv.com/channels/lantian/channel12/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.218
+          "delay": 2.699
         },
         {
           "name": "浙江新闻",
@@ -1718,7 +1771,7 @@
           "url": "https://ali-m-l.cztv.com/channels/lantian/channel007/1080p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.917
+          "delay": 1.605
         },
         {
           "name": "浙江民生",
@@ -1729,18 +1782,7 @@
           "url": "https://ali-m-l.cztv.com/channels/lantian/channel006/1080p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.245
-        },
-        {
-          "name": "浙江民生休闲",
-          "tvg_id": "1",
-          "tvg_name": "浙江民生休闲",
-          "logo": "https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/浙江民生休闲.png",
-          "group": "地方频道",
-          "url": "http://ali-vl.cztv.com/channels/lantian/channel006/360p.m3u8",
-          "source": "vbskycn-ipv4",
-          "type": "hls",
-          "delay": 2.27
+          "delay": 1.578
         },
         {
           "name": "浙江留学",
@@ -1751,7 +1793,7 @@
           "url": "http://ali-vl.cztv.com/channels/lantian/channel009/360p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.269
+          "delay": 2.659
         },
         {
           "name": "浙江经济",
@@ -1762,29 +1804,18 @@
           "url": "https://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.263
+          "delay": 1.561
         },
         {
           "name": "浙江经济生活",
           "tvg_id": "浙江经济生活",
           "tvg_name": "浙江经济生活",
-          "logo": "https://livecdn.zbds.org/logo/浙江经济生活.png",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/浙江经济生活.png",
           "group": "地方频道",
-          "url": "http://ali-m-l.cztv.com/channels/lantian/channel03/1080p.m3u8#https://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8#http://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8",
+          "url": "http://ali-m-l.cztv.com/channels/lantian/channel03/1080p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.217
-        },
-        {
-          "name": "浙江经视",
-          "tvg_id": "浙江经视",
-          "tvg_name": "浙江经视",
-          "logo": "https://www.xn--rgv465a.top/tvlogo/浙江经视.png",
-          "group": "地方频道",
-          "url": "http://ali-m-l.cztv.com/channels/lantian/channel003/720p.m3u8",
-          "source": "vbskycn-ipv4",
-          "type": "hls",
-          "delay": 2.216
+          "delay": 2.664
         },
         {
           "name": "浙江遂昌",
@@ -1795,7 +1826,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXsuichang1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.248
+          "delay": 2.678
         },
         {
           "name": "浙江钱江",
@@ -1806,7 +1837,7 @@
           "url": "https://ali-m-l.cztv.com/channels/lantian/channel002/1080p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.206
+          "delay": 1.577
         },
         {
           "name": "浙江钱江频道",
@@ -1817,7 +1848,7 @@
           "url": "http://ali-m-l.cztv.com/channels/lantian/channel02/1080p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.219
+          "delay": 2.646
         },
         {
           "name": "萧山综合",
@@ -1828,7 +1859,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.923
+          "delay": 1.536
         },
         {
           "name": "象山新闻综合",
@@ -1839,7 +1870,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXxiangshan1/720p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.9
+          "delay": 1.536
         },
         {
           "name": "钱江都市",
@@ -1850,7 +1881,7 @@
           "url": "http://ali-xwl.cztv.com/live/channel021080Plxw.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.385
+          "delay": 4.421
         },
         {
           "name": "青田电视台",
@@ -1861,10 +1892,10 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXqingtian1/720p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.826
+          "delay": 1.533
         }
       ],
-      "count": 25
+      "count": 23
     },
     {
       "category": "地区",
@@ -1879,7 +1910,7 @@
           "url": "https://p2hs.vzan.com/slowlive/317913155078575177/live.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 4.021
+          "delay": 4.382
         }
       ],
       "count": 1
@@ -1897,7 +1928,7 @@
           "url": "https://jwcdnqx.hebyun.com.cn/live/qinghe1/1500k/tzwj_video.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.282
+          "delay": 2.703
         }
       ],
       "count": 1
@@ -1915,7 +1946,7 @@
           "url": "http://38.64.72.148/hls/modn/list/4005/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.177
+          "delay": 3.376
         },
         {
           "name": "TVBS新闻",
@@ -1926,7 +1957,7 @@
           "url": "http://38.64.72.148/hls/modn/list/4027/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.156
+          "delay": 3.377
         },
         {
           "name": "TVBS新闻台",
@@ -1937,21 +1968,10 @@
           "url": "http://61.221.215.25:8800/hls/9/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.382
-        },
-        {
-          "name": "翡翠台",
-          "tvg_id": "翡翠台",
-          "tvg_name": "翡翠台",
-          "logo": "",
-          "group": "港台频道",
-          "url": "http://218.13.139.26:9901/tsfile/live/1079_1.m3u8?key=txiptv&playlive=1&authid=0",
-          "source": "YueChan-ipv4",
-          "type": "hls",
-          "delay": 3.353
+          "delay": 1.705
         }
       ],
-      "count": 4
+      "count": 3
     },
     {
       "category": "地区",
@@ -1966,7 +1986,7 @@
           "url": "http://59.175.226.142:280/gb28181/xwzh.m3u8?zhubd",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.525
+          "delay": 2.364
         }
       ],
       "count": 1
@@ -1984,7 +2004,7 @@
           "url": "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.705
+          "delay": 2.044
         }
       ],
       "count": 1
@@ -2002,7 +2022,7 @@
           "url": "http://hzcm-live.media.hugd.com/1e6b554b9ab74513958c0e1ffe664d22/9acaa7634309494cb29a85eb12136607.m3u8?auth_key=2272900830-9a2389b8bf4e49d580d4ad807423d326-0-ea78a5c7a678c436263582d368f5009e",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.734
+          "delay": 3.105
         },
         {
           "name": "湖州文化娱乐",
@@ -2013,7 +2033,7 @@
           "url": "http://hzcm-live.media.hugd.com/613c47f0ab0d4eaa98b21378d0db6ded/0051d31c9dd543a7825eea4e49675b2a.m3u8?auth_key=2277598059-0a5ebfa1c0dc4671b42a60810fc37039-0-fa625b7d1feab612062453c12e3c8887",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.686
+          "delay": 3.074
         },
         {
           "name": "湖州新闻综合",
@@ -2024,39 +2044,10 @@
           "url": "http://hzcm-live.media.hugd.com/3f5fa7d64c7c46a38c6bd8ad35e836cc/65128273761b4731ae53729ea6dcf932.m3u8?auth_key=2277598215-9d21c15111244bea8d298c361d31a72e-0-d031198f58d44b0e91ba2e3f3b188865",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.68
+          "delay": 2.889
         }
       ],
       "count": 3
-    },
-    {
-      "category": "地区",
-      "name": "玛纳斯",
-      "channels": [
-        {
-          "name": "玛纳斯",
-          "tvg_id": "玛纳斯",
-          "tvg_name": "玛纳斯",
-          "logo": "https://tb.zbds.top/logo/玛纳斯.png",
-          "group": "纪录频道",
-          "url": "http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd",
-          "source": "vbskycn-ipv4",
-          "type": "hls",
-          "delay": 1.148
-        },
-        {
-          "name": "玛纳斯综合",
-          "tvg_id": "玛纳斯综合",
-          "tvg_name": "玛纳斯综合",
-          "logo": "https://livecdn.zbds.org/logo/玛纳斯综合.png",
-          "group": "地方频道",
-          "url": "http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd,",
-          "source": "vbskycn-ipv4",
-          "type": "hls",
-          "delay": 2.158
-        }
-      ],
-      "count": 2
     },
     {
       "category": "地区",
@@ -2071,7 +2062,7 @@
           "url": "http://222.179.42.129:8181/hls1.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.408
+          "delay": 2.67
         }
       ],
       "count": 1
@@ -2089,7 +2080,7 @@
           "url": "https://live.gstv.com.cn/live/oxfhvoy.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.608
+          "delay": 3.603
         }
       ],
       "count": 1
@@ -2107,7 +2098,7 @@
           "url": "http://stream8.jlntv.cn/baishan2/playlist.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.132
+          "delay": 1.17
         },
         {
           "name": "长白山电视台",
@@ -2118,7 +2109,7 @@
           "url": "http://stream8.jlntv.cn/cbstv/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.126
+          "delay": 1.645
         }
       ],
       "count": 2
@@ -2136,7 +2127,25 @@
           "url": "http://play.kankanlive.com/live/1720408089419110.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.073
+          "delay": 6.495
+        }
+      ],
+      "count": 1
+    },
+    {
+      "category": "地区",
+      "name": "祁门",
+      "channels": [
+        {
+          "name": "祁门综合",
+          "tvg_id": "祁门综合",
+          "tvg_name": "祁门综合",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/祁门综合.png",
+          "group": "地方频道",
+          "url": "http://zbbf2.ahbztv.com/live/416.m3u8?zanhd",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 2.07
         }
       ],
       "count": 1
@@ -2154,7 +2163,7 @@
           "url": "http://live.zohi.tv/video/s10001-fztv-4/index.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.715
+          "delay": 4.122
         },
         {
           "name": "福州生活",
@@ -2165,7 +2174,7 @@
           "url": "http://live.zohi.tv:80/video/s10001-fztv-3/index.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.445
+          "delay": 2.327
         }
       ],
       "count": 2
@@ -2183,7 +2192,7 @@
           "url": "https://live.264788.xyz/channel/fujianxiangcungonggong?streamid=1cf7fc3a8f6d160c33b43c2f9507a0cc&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.961
+          "delay": 2.159
         },
         {
           "name": "福建旅游",
@@ -2191,13 +2200,24 @@
           "tvg_name": "福建旅游",
           "logo": "https://www.xn--rgv465a.top/tvlogo/福建旅游.png",
           "group": "地方频道",
-          "url": "https://live.264788.xyz/channel/fujianlvyou?streamid=fc58882de71ce4575b66002f2475226b&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
+          "url": "https://live.264788.xyz/channel/fujianlvyou?streamid=221239fcf3c7edb274f2f0760fe47f96&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 2.142
+          "delay": 2.155
+        },
+        {
+          "name": "福建综合",
+          "tvg_id": "福建综合",
+          "tvg_name": "福建综合",
+          "logo": "https://live.fanmingming.cn/tv/福建综合.png",
+          "group": "☘️福建频道",
+          "url": "http://8.138.7.223/tv/fjtv1.php?id=fjzh",
+          "source": "suxuang-ipv4",
+          "type": "hls",
+          "delay": 2.87
         }
       ],
-      "count": 2
+      "count": 3
     },
     {
       "category": "地区",
@@ -2212,7 +2232,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXjinyun1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.116
+          "delay": 2.209
         },
         {
           "name": "缙云综合",
@@ -2223,7 +2243,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXjinyun1/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.107
+          "delay": 2.164
         }
       ],
       "count": 2
@@ -2241,7 +2261,7 @@
           "url": "https://l.cztvcloud.com/channels/lantian/SXcangnan1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.393
+          "delay": 2.14
         }
       ],
       "count": 1
@@ -2252,14 +2272,14 @@
       "channels": [
         {
           "name": "苏州4K",
-          "tvg_id": "苏州4K",
+          "tvg_id": "苏州",
           "tvg_name": "苏州4K",
           "logo": "https://gitee.com/suxuang/logo/raw/master/mylogo/苏州4K.png",
-          "group": "卫视频道",
-          "url": "https://tylive.kan0512.com/norecord/csztv4k_4k.m3u8",
+          "group": "4K频道",
+          "url": "https://live-auth.51kandianshi.com/szgd/csztv4k_hd.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.467
+          "delay": 3.612
         },
         {
           "name": "苏州娱乐",
@@ -2270,7 +2290,7 @@
           "url": "https://live-auth.51kandianshi.com/szgd/csztv4.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.384
+          "delay": 3.584
         }
       ],
       "count": 2
@@ -2288,7 +2308,7 @@
           "url": "http://stream.jmtv.com.cn/xwzh/sd/live.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.725
+          "delay": 2.876
         }
       ],
       "count": 1
@@ -2306,7 +2326,7 @@
           "url": "http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8?zsicd#http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.239
+          "delay": 1.718
         }
       ],
       "count": 1
@@ -2324,7 +2344,7 @@
           "url": "https://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.969
+          "delay": 1.591
         },
         {
           "name": "萧山生活",
@@ -2335,7 +2355,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.113
+          "delay": 1.319
         }
       ],
       "count": 2
@@ -2353,7 +2373,25 @@
           "url": "https://play.kankanlive.com/live/1683944827526991.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.612
+          "delay": 2.141
+        }
+      ],
+      "count": 1
+    },
+    {
+      "category": "地区",
+      "name": "西藏",
+      "channels": [
+        {
+          "name": "西藏卫视",
+          "tvg_id": "西藏卫视",
+          "tvg_name": "西藏卫视",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/西藏卫视.png",
+          "group": "卫视频道",
+          "url": "http://112.27.5.218:9901/tsfile/live/0111_1.m3u8?key=txiptv&playlive=1&authid=0",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 7.428
         }
       ],
       "count": 1
@@ -2371,7 +2409,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXzhuji3/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.868
+          "delay": 1.303
         }
       ],
       "count": 1
@@ -2389,7 +2427,7 @@
           "url": "http://play-sh13.quklive.com/live/1702360350551252.m3u8?auth_key=2037107484-800189c57a5a44d3b823b60cf84f6756-0-a6f6828a62d5c167cff5e68735fa0d39",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.979
+          "delay": 2.691
         }
       ],
       "count": 1
@@ -2407,7 +2445,7 @@
           "url": "https://live.264788.xyz/channel/guizhouweishi?streamid=091bd59ea031989839c23459bb8cc9d4&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.48
+          "delay": 1.87
         }
       ],
       "count": 1
@@ -2425,7 +2463,7 @@
           "url": "http://dassby.qqff.top:99/live/辽宁体育/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.808
+          "delay": 2.642
         },
         {
           "name": "辽宁公共",
@@ -2436,7 +2474,7 @@
           "url": "http://dassby.qqff.top:99/live/辽宁公共/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.811
+          "delay": 2.736
         },
         {
           "name": "辽宁北方",
@@ -2447,7 +2485,18 @@
           "url": "http://dassby.qqff.top:99/live/辽宁北方/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.615
+          "delay": 2.714
+        },
+        {
+          "name": "辽宁卫视",
+          "tvg_id": "辽宁卫视",
+          "tvg_name": "辽宁卫视",
+          "logo": "https://img.freetv.us.ci/%E8%BE%BD%E5%AE%81%E5%8D%AB%E8%A7%86.png",
+          "group": "卫视频道",
+          "url": "http://120.198.84.146:9901/tsfile/live/1055_1.m3u8",
+          "source": "YueChan-ipv4",
+          "type": "hls",
+          "delay": 3.562
         },
         {
           "name": "辽宁影视",
@@ -2458,7 +2507,7 @@
           "url": "http://dassby.qqff.top:99/live/辽宁影视剧/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.802
+          "delay": 2.694
         },
         {
           "name": "辽宁生活",
@@ -2469,7 +2518,7 @@
           "url": "http://dassby.qqff.top:99/live/辽宁生活/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.595
+          "delay": 2.661
         },
         {
           "name": "辽宁经济",
@@ -2480,7 +2529,7 @@
           "url": "http://dassby.qqff.top:99/live/辽宁经济/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.8
+          "delay": 1.819
         },
         {
           "name": "辽宁都市",
@@ -2491,7 +2540,7 @@
           "url": "http://dassby.qqff.top:99/live/辽宁都市/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.327
+          "delay": 2.709
         },
         {
           "name": "辽宁青少",
@@ -2502,10 +2551,10 @@
           "url": "http://dassby.qqff.top:99/live/辽宁教育青少/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.809
+          "delay": 2.654
         }
       ],
-      "count": 8
+      "count": 9
     },
     {
       "category": "地区",
@@ -2520,7 +2569,7 @@
           "url": "http://stream5.jlntv.cn/thx/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.08
+          "delay": 1.323
         }
       ],
       "count": 1
@@ -2538,7 +2587,25 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXsuichang1/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.821
+          "delay": 1.32
+        }
+      ],
+      "count": 1
+    },
+    {
+      "category": "地区",
+      "name": "邢台",
+      "channels": [
+        {
+          "name": "邢台综合",
+          "tvg_id": "邢台新闻综合",
+          "tvg_name": "邢台综合",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/邢台综合.png",
+          "group": "地方频道",
+          "url": "https://jwplay.hebyun.com.cn:443/live/xtsrmtzs/1500k/tzwj_video.m3u8",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 2.113
         }
       ],
       "count": 1
@@ -2556,7 +2623,25 @@
           "url": "https://jwcdnqx.hebyun.com.cn/live/hdxwzh/1500k/tzwj_video.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.924
+          "delay": 1.388
+        }
+      ],
+      "count": 1
+    },
+    {
+      "category": "地区",
+      "name": "重庆",
+      "channels": [
+        {
+          "name": "重庆卫视",
+          "tvg_id": "重庆卫视",
+          "tvg_name": "重庆卫视",
+          "logo": "https://img.freetv.us.ci/%E9%87%8D%E5%BA%86%E5%8D%AB%E8%A7%86.png",
+          "group": "卫视频道",
+          "url": "http://120.198.84.146:9901/tsfile/live/1058_1.m3u8",
+          "source": "YueChan-ipv4",
+          "type": "hls",
+          "delay": 3.57
         }
       ],
       "count": 1
@@ -2574,7 +2659,43 @@
           "url": "http://139.203.180.9:90/live/zhxw.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.77
+          "delay": 1.523
+        }
+      ],
+      "count": 1
+    },
+    {
+      "category": "地区",
+      "name": "铜梁",
+      "channels": [
+        {
+          "name": "铜梁综合",
+          "tvg_id": "铜梁综合",
+          "tvg_name": "铜梁综合",
+          "logo": "https://livecdn.zbds.org/logo/铜梁综合.png",
+          "group": "地方频道",
+          "url": "http://183.64.174.171:40123/ch1.m3u8?zzhongqd",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 1.617
+        }
+      ],
+      "count": 1
+    },
+    {
+      "category": "地区",
+      "name": "镇江",
+      "channels": [
+        {
+          "name": "镇江新闻综合",
+          "tvg_id": "镇江新闻综合",
+          "tvg_name": "镇江新闻综合",
+          "logo": "https://livecdn.zbds.org/logo/镇江新闻综合.png",
+          "group": "新闻频道",
+          "url": "http://cm-wshls.homecdn.com/live/2aa50.m3u8",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 2.658
         }
       ],
       "count": 1
@@ -2592,7 +2713,7 @@
           "url": "http://tpc.x3322.net:9901/tsfile/live/1010_1.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.129
+          "delay": 2.621
         },
         {
           "name": "陕西卫视",
@@ -2603,7 +2724,7 @@
           "url": "https://live.264788.xyz/channel/shaanxiweishi?streamid=9dc887dba8ecb4e4143baf4f2373800c&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.428
+          "delay": 1.823
         }
       ],
       "count": 2
@@ -2621,7 +2742,7 @@
           "url": "http://live.qthnews.org.cn:1935/live/live1/800k/tzwj_video.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.569
+          "delay": 2.795
         },
         {
           "name": "黑龙江卫视",
@@ -2632,7 +2753,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_HEILONGJIANG-HQ/G_HEILONGJIANG-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.417
+          "delay": 4.706
         }
       ],
       "count": 2
@@ -2650,7 +2771,7 @@
           "url": "https://l.cztvcloud.com/channels/lantian/SXlongyou1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 0.859
+          "delay": 1.377
         },
         {
           "name": "龙游生活娱乐",
@@ -2661,7 +2782,7 @@
           "url": "https://l.cztvcloud.com/channels/lantian/SXlongyou2/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.322
+          "delay": 1.338
         }
       ],
       "count": 2
@@ -2679,18 +2800,18 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5-HQ/G_CCTV-5-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.393
+          "delay": 4.694
         },
         {
-          "name": "CCTV-央视台球",
-          "tvg_id": "央视台球",
-          "tvg_name": "央视台球",
-          "logo": "https://live.fanmingming.cn/tv/央视台球.png",
+          "name": "CCTV-5+ 体育赛事",
+          "tvg_id": "CCTV-5+ 体育赛事",
+          "tvg_name": "CCTV-5+ 体育赛事",
+          "logo": "https://img.freetv.us.ci/CCTV-5%E4%BD%93%E8%82%B2.png",
           "group": "央视频道",
-          "url": "http://dassby.qqff.top:99/live/央视台球/index.m3u8",
-          "source": "suxuang-ipv6",
+          "url": "http://120.198.84.146:9901/tsfile/live/1005_1.m3u8",
+          "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 1.752
+          "delay": 3.572
         },
         {
           "name": "CCTV-风云足球",
@@ -2701,7 +2822,7 @@
           "url": "http://dassby.qqff.top:99/live/风云足球/index.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 1.888
+          "delay": 1.679
         },
         {
           "name": "Trace Sport Stars",
@@ -2712,7 +2833,7 @@
           "url": "https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.353
+          "delay": 3.561
         },
         {
           "name": "Trace Sports",
@@ -2723,7 +2844,7 @@
           "url": "https://lightning-tracesport-samsungau.amagi.tv/playlist1080p.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.37
+          "delay": 1.085
         },
         {
           "name": "beIN SPORTS XTRA",
@@ -2734,7 +2855,7 @@
           "url": "https://d9ssxzmclhfo4.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-t7en7ol3kq3sp/f881b29a-280a-4416-be20-40db0fcc0f07/3.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.199
+          "delay": 3.341
         },
         {
           "name": "央视台球",
@@ -2745,7 +2866,7 @@
           "url": "http://173.208.212.130:8181/720p/ystq.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.17
+          "delay": 4.471
         },
         {
           "name": "风云足球",
@@ -2756,7 +2877,7 @@
           "url": "http://173.208.212.130:8181/720p/fyzq.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.17
+          "delay": 4.472
         }
       ],
       "count": 8
@@ -2774,7 +2895,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.396
+          "delay": 4.719
         },
         {
           "name": "CCTV-12 社会与法",
@@ -2785,7 +2906,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-12-HQ/G_CCTV-12-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.398
+          "delay": 4.709
         },
         {
           "name": "CCTV-3 综艺",
@@ -2796,7 +2917,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-3-HQ/G_CCTV-3-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.396
+          "delay": 4.705
         },
         {
           "name": "CCTV-7 国防军事",
@@ -2807,7 +2928,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-7-HQ/G_CCTV-7-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.417
+          "delay": 4.709
         },
         {
           "name": "CCTV-央视高网",
@@ -2818,29 +2939,7 @@
           "url": "http://dassby.qqff.top:99/live/高尔夫网球/index.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 1.675
-        },
-        {
-          "name": "CCTV15",
-          "tvg_id": "59",
-          "tvg_name": "CCTV15",
-          "logo": "https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/CCTV15.png",
-          "group": "央视频道",
-          "url": "http://gmxw.7766.org:808/hls/102/index.m3u8",
-          "source": "vbskycn-ipv4",
-          "type": "hls",
-          "delay": 3.767
-        },
-        {
-          "name": "CCTV5",
-          "tvg_id": "88",
-          "tvg_name": "CCTV5",
-          "logo": "https://gcore.jsdelivr.net/gh/yuanzl77/TVlogo@master/png/CCTV5.png",
-          "group": "央视频道",
-          "url": "http://gmxw.7766.org:808/hls/93/index.m3u8",
-          "source": "vbskycn-ipv4",
-          "type": "hls",
-          "delay": 1.962
+          "delay": 1.959
         },
         {
           "name": "CCTV文化精品",
@@ -2851,7 +2950,7 @@
           "url": "https://live.264788.xyz/channel/yangshiwenhuajingpin?streamid=bc185d1ef1e528922e83efd845006277&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.485
+          "delay": 1.872
         },
         {
           "name": "ViuTV",
@@ -2862,7 +2961,7 @@
           "url": "http://128.14.206.166/pull-f5.flive.douyincdn.com/live/viu.flv",
           "source": "YueChan-ipv4",
           "type": "video",
-          "delay": 0.08
+          "delay": 0.07
         },
         {
           "name": "三沙卫视",
@@ -2873,7 +2972,7 @@
           "url": "https://livessws.hnntv.cn/live/ssws_260111hnntv.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.404
+          "delay": 4.731
         },
         {
           "name": "三立戏剧",
@@ -2884,18 +2983,18 @@
           "url": "http://61.221.215.25:8800/hls/41/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.052
+          "delay": 1.383
         },
         {
           "name": "东南卫视",
           "tvg_id": "东南卫视",
           "tvg_name": "东南卫视",
-          "logo": "https://tb.zbds.top/logo/东南卫视.png",
+          "logo": "https://img.freetv.us.ci/%E4%B8%9C%E5%8D%97%E5%8D%AB%E8%A7%86.png",
           "group": "卫视频道",
-          "url": "http://live.zohi.tv/video/s10001-fztv-3/index.m3u8",
-          "source": "vbskycn-ipv4",
+          "url": "http://120.238.84.45:9901/tsfile/live/1065_1.m3u8?key=txiptv&playlive=1&authid=0",
+          "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 1.35
+          "delay": 3.605
         },
         {
           "name": "东方卫视",
@@ -2906,7 +3005,7 @@
           "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.099
+          "delay": 0.947
         },
         {
           "name": "中视菁采",
@@ -2917,18 +3016,18 @@
           "url": "http://167.88.62.43:64009/0.ts",
           "source": "YueChan-ipv4",
           "type": "ts",
-          "delay": 0.17
+          "delay": 0.116
         },
         {
           "name": "人间卫视",
           "tvg_id": "人间卫视",
           "tvg_name": "人间卫视",
-          "logo": "https://live.zbds.top/logo/人间卫视.png",
+          "logo": "https://gitee.com/suxuang/TVlogo/raw/main/img/BLTV.png",
           "group": "卫视频道",
-          "url": "https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/chunklist_w511254805.m3u8",
-          "source": "vbskycn-ipv4",
+          "url": "http://61.216.67.119:1935/bltvhd/bltv1/chunklist_w1266569526.m3u",
+          "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.261
+          "delay": 1.688
         },
         {
           "name": "支持作者",
@@ -2939,7 +3038,7 @@
           "url": "https://vd2.bdstatic.com/mda-sctj0f6r4u1bpebc/1080p/cae_h264/1774706523506678171/mda-sctj0f6r4u1bpebc.mp4",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 0.945
+          "delay": 0.894
         },
         {
           "name": "明珠台",
@@ -2950,7 +3049,7 @@
           "url": "http://120.238.94.82:9901/tsfile/live/1008_1.m3u8?key=txiptv&playlive=1&authid=0",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.362
+          "delay": 3.578
         },
         {
           "name": "民生休闲",
@@ -2961,7 +3060,18 @@
           "url": "http://ali-xwl.cztv.com/live/channel061080Plxw.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.813
+          "delay": 4.441
+        },
+        {
+          "name": "汾西综合",
+          "tvg_id": "汾西综合",
+          "tvg_name": "汾西综合",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/汾西综合.png",
+          "group": "地方频道",
+          "url": "https://qmmqvzoz.live.sxmty.com/live/hls/f24f8a390c084386a564074c9260100c/be3fdf07606145739ab2c4b80fe0136a.m3u8?zshanxd",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 3.195
         },
         {
           "name": "海峡卫视",
@@ -2972,7 +3082,7 @@
           "url": "http://8.138.7.223/tv/hxws.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.578
+          "delay": 1.285
         },
         {
           "name": "港台电视31",
@@ -2983,7 +3093,7 @@
           "url": "https://cdn5.163189.xyz/live/rthk31/stream.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.077
+          "delay": 1.493
         },
         {
           "name": "港台电视32",
@@ -2994,7 +3104,7 @@
           "url": "https://cdn5.163189.xyz/live/rthk32/stream.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.895
+          "delay": 1.481
         },
         {
           "name": "环球电视",
@@ -3005,7 +3115,7 @@
           "url": "http://utv1.hqtvzb.com:9999/hls/world.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.478
+          "delay": 1.949
         },
         {
           "name": "看东方4K",
@@ -3016,7 +3126,7 @@
           "url": "http://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.385
+          "delay": 3.568
         },
         {
           "name": "纬来精采",
@@ -3027,7 +3137,7 @@
           "url": "http://61.221.215.25:8800/hls/48/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.17
+          "delay": 1.738
         },
         {
           "name": "美亚C+",
@@ -3038,7 +3148,7 @@
           "url": "http://ottproxy2.ist.ooo/livehls/MOB-U1-NO/03.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.357
+          "delay": 1.824
         },
         {
           "name": "野蛮亲家",
@@ -3049,10 +3159,10 @@
           "url": "https://live.metshop.top/huya/23863796",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.227
+          "delay": 0.92
         }
       ],
-      "count": 26
+      "count": 25
     },
     {
       "category": "类型",
@@ -3067,7 +3177,7 @@
           "url": "https://cdn-apse1-prod.tsv2.amagi.tv/linear/amg01076-lightningintern-actionhollywood-samsungau/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.428
+          "delay": 4.665
         },
         {
           "name": "Arirang",
@@ -3078,7 +3188,7 @@
           "url": "https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b3256000_sleng.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.085
+          "delay": 3.374
         },
         {
           "name": "Bloomberg Asia",
@@ -3089,7 +3199,7 @@
           "url": "https://epg.pw/stream/d2edf469b9079064a283f4b0811cbf6f2597ebbb3d08dcf77036a4b5a791b7cf.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.873
+          "delay": 2.119
         },
         {
           "name": "CCTV-4 中文国际",
@@ -3100,7 +3210,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-4-HQ/G_CCTV-4-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.398
+          "delay": 4.705
         },
         {
           "name": "CGTN",
@@ -3111,7 +3221,7 @@
           "url": "https://english-livebkali.cgtn.com/live/encgtn_0.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.389
+          "delay": 3.334
         },
         {
           "name": "CGTN Arabic",
@@ -3122,7 +3232,7 @@
           "url": "https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LSTefTAS9zc9mpU08y3np9TH220802cd/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.121
+          "delay": 4.112
         },
         {
           "name": "CGTN Espanol",
@@ -3133,7 +3243,7 @@
           "url": "https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.122
+          "delay": 3.329
         },
         {
           "name": "CGTN Francais",
@@ -3144,7 +3254,7 @@
           "url": "https://francais-liveali.cgtn.com/hls/LSvev95OuFZtKLc6CeKEFYXj220802LSTeV6PO0Ut9r71Uq3k5goCA220802cd/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.139
+          "delay": 4.229
         },
         {
           "name": "CGTN Russian",
@@ -3155,7 +3265,7 @@
           "url": "https://russian-liveali.cgtn.com/hls/LSvexABhNipibK5KRuUkvHZ7220802LSTeze9o8tdFXMHsb1VosgoT220802cd/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.137
+          "delay": 3.384
         },
         {
           "name": "CGTN法语",
@@ -3166,7 +3276,7 @@
           "url": "http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.588
+          "delay": 3.904
         },
         {
           "name": "CGTN英语",
@@ -3177,7 +3287,7 @@
           "url": "https://0472.org/hls/cgtn.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.674
+          "delay": 1.566
         },
         {
           "name": "CGTN西语",
@@ -3188,7 +3298,7 @@
           "url": "https://0472.org/hls/cgtnx.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 1.108
+          "delay": 0.972
         },
         {
           "name": "CGTN记录",
@@ -3199,7 +3309,7 @@
           "url": "https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 3.869
+          "delay": 4.038
         },
         {
           "name": "CGTN阿语",
@@ -3210,7 +3320,7 @@
           "url": "https://0472.org/hls/cgtna.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 1.146
+          "delay": 1.14
         },
         {
           "name": "CNA",
@@ -3221,7 +3331,7 @@
           "url": "https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index_5.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.12
+          "delay": 3.333
         },
         {
           "name": "CNN",
@@ -3232,7 +3342,7 @@
           "url": "https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.392
+          "delay": 3.613
         },
         {
           "name": "CW Forever",
@@ -3243,7 +3353,7 @@
           "url": "https://d1sknsnbkyvie.cloudfront.net/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.194
+          "delay": 3.391
         },
         {
           "name": "CW Gold",
@@ -3254,7 +3364,7 @@
           "url": "https://d1d726ny1vain2.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-femoe55fvrdvc/3bef8470-bcb1-49b1-a816-0737fa4c27cd/0.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.186
+          "delay": 3.419
         },
         {
           "name": "Comedy TV",
@@ -3265,7 +3375,7 @@
           "url": "https://ec613694ee5049d3b8f30913b619662e.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-804-UK-SONYONECOMEDYTV-LG_UK/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.305
+          "delay": 3.431
         },
         {
           "name": "CrimeFlix",
@@ -3276,7 +3386,7 @@
           "url": "https://dgx2snzx175pa.cloudfront.net/scheduler/scheduleMaster/391.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.191
+          "delay": 3.448
         },
         {
           "name": "FIFA+",
@@ -3287,7 +3397,7 @@
           "url": "https://d2w9q46ikgrcwx.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/v1/sysdata_s_p_a_fifa_7/samsungheadend_us/latest/main/hls/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.183
+          "delay": 3.686
         },
         {
           "name": "FrightFlix",
@@ -3298,7 +3408,7 @@
           "url": "https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=2229",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.224
+          "delay": 3.42
         },
         {
           "name": "History Hit",
@@ -3309,7 +3419,7 @@
           "url": "https://cdn-ue1-prod.tsv2.amagi.tv/linear/ldsAAAAAA-timeline-samsungau/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.569
+          "delay": 5.456
         },
         {
           "name": "HollyWire",
@@ -3320,7 +3430,7 @@
           "url": "https://bozztv.com/hwotta/playlist/HD3400/HD3400.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.127
+          "delay": 3.334
         },
         {
           "name": "ION Plus",
@@ -3331,7 +3441,7 @@
           "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ionplus-tablo/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.391
+          "delay": 4.529
         },
         {
           "name": "Inside Outside",
@@ -3342,7 +3452,7 @@
           "url": "https://52405cd167dc41c68edcaa842b916ccd.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/LG-au_InsideOutside/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.148
+          "delay": 3.347
         },
         {
           "name": "Kartoon Channel",
@@ -3353,7 +3463,7 @@
           "url": "https://lightning-fnf-samsungaus.amagi.tv/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.783
+          "delay": 3.976
         },
         {
           "name": "LG 1",
@@ -3364,7 +3474,7 @@
           "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=10957&avod=1&coppa=0&td=6&is_lat=%5BLMT%5D&dnt=%5BDNS%5D&us_privacy=%5BUS_PRIVACY%5D&did=%5BDEVICE_ID%5D&ip=%5BIP%5D&ua=%5BUA%5D&ifa_type=%5BIFA_TYPE%5D&app_bundle=%5BAPP_BUNDLE%5D&app_store_url=%5BAPP_STOREURL%5D&app_name=%5BAPP_NAME%5D&custom_targeting=html5&custom_4=lg_channels_uk&player_height=720&player_width=1280&content_channel=lg_channels&content_dist_name=lg_channels&device_make=%5BDEVICE_MAKE%5D&device_model=%5BDEVICE_MODEL%5D&device_os=html5&consent=%5BGDPR_CONSENT%5D&gdpr=%5BGDPR%5D&gender=not_specified&yob=0&livestream=1&custom_param_0=%5BDEVICE_MODEL%5D&custom_param_1=tv&custom_param_2=%5BDEVICE_MAKE%5D&custom_param_3=%5BDEVICE_ID%5D&custom_param_4=lg_channels&custom_param_5=html5&fck=%5BFCK%5D&viewsize=%5BVIEWSIZE%5D",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.213
+          "delay": 3.598
         },
         {
           "name": "LG 1 Film",
@@ -3375,7 +3485,7 @@
           "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=15465&avod=1&coppa=0&td=6&is_lat=%5BLMT%5D&dnt=%5BDNS%5D&us_privacy=%5BUS_PRIVACY%5D&did=%5BDEVICE_ID%5D&ip=%5BIP%5D&ua=%5BUA%5D&ifa_type=%5BIFA_TYPE%5D&app_bundle=%5BAPP_BUNDLE%5D&app_store_url=%5BAPP_STOREURL%5D&app_name=%5BAPP_NAME%5D&custom_targeting=html5&custom_4=lg_channels_uk&player_height=720&player_width=1280&content_channel=lg_channels&content_dist_name=lg_channels&device_make=%5BDEVICE_MAKE%5D&device_model=%5BDEVICE_MODEL%5D&device_os=html5&consent=%5BGDPR_CONSENT%5D&gdpr=%5BGDPR%5D&gender=not_specified&yob=0&livestream=1&custom_param_0=%5BDEVICE_MODEL%5D&custom_param_1=tv&custom_param_2=%5BDEVICE_MAKE%5D&custom_param_3=%5BDEVICE_ID%5D&custom_param_4=lg_channels&custom_param_5=html5&fck=%5BFCK%5D&viewsize=%5BVIEWSIZE%5D",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.136
+          "delay": 3.464
         },
         {
           "name": "LG 1 Spotlight",
@@ -3386,7 +3496,7 @@
           "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=13959&avod=1&coppa=0&td=6&is_lat=%5BLMT%5D&dnt=%5BDNS%5D&us_privacy=%5BUS_PRIVACY%5D&did=%5BDEVICE_ID%5D&ip=%5BIP%5D&ua=%5BUA%5D&ifa_type=%5BIFA_TYPE%5D&app_bundle=%5BAPP_BUNDLE%5D&app_store_url=%5BAPP_STOREURL%5D&app_name=%5BAPP_NAME%5D&custom_targeting=html5&custom_4=lg_channels_uk&player_height=720&player_width=1280&content_channel=lg_channels&content_dist_name=lg_channels&device_make=%5BDEVICE_MAKE%5D&device_model=%5BDEVICE_MODEL%5D&device_os=html5&consent=%5BGDPR_CONSENT%5D&gdpr=%5BGDPR%5D&gender=not_specified&yob=0&livestream=1&custom_param_0=%5BDEVICE_MODEL%5D&custom_param_1=tv&custom_param_2=%5BDEVICE_MAKE%5D&custom_param_3=%5BDEVICE_ID%5D&custom_param_4=lg_channels&custom_param_5=html5&fck=%5BFCK%5D&viewsize=%5BVIEWSIZE%5D",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.529
+          "delay": 4.219
         },
         {
           "name": "MovieSphere",
@@ -3397,7 +3507,7 @@
           "url": "https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.158
+          "delay": 3.357
         },
         {
           "name": "Mytime Movie",
@@ -3408,7 +3518,7 @@
           "url": "https://appletree-mytimeau-samsung.amagi.tv/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.121
+          "delay": 3.332
         },
         {
           "name": "NEW K-POP",
@@ -3419,7 +3529,7 @@
           "url": "https://ads.its-newid.net/api/manifest.m3u8?ads.service_id=GB17000088V&channel_id=newid_086&tp=samsung_tvplus",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.733
+          "delay": 4.704
         },
         {
           "name": "NHK World",
@@ -3430,7 +3540,7 @@
           "url": "https://masterpl.hls.nhkworld.jp/hls/w/live/smarttv.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.12
+          "delay": 3.853
         },
         {
           "name": "New Kmovies",
@@ -3441,7 +3551,7 @@
           "url": "https://ads.its-newid.net/api/manifest.m3u8?tp=lg_channels&channel_name=newkmovies&channel_id=newid_219&mpf=adfc204d-39af1962-13a2f01a&apikey=48230e6b-1cea0097-15975f93-39af1962&auth=b62c2c8b-8316a771-295eba28-f4663ddd&ads.live=%5BCONTENT_LIVE%5D&ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdpr_consent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.us_privacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.146
+          "delay": 3.36
         },
         {
           "name": "RT Arabic（阿语）",
@@ -3452,7 +3562,7 @@
           "url": "https://rt-arb.rttv.com/dvr/rtarab/playlist_4500Kb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.33
+          "delay": 2.432
         },
         {
           "name": "RT Balkan （塞尔维亚语）",
@@ -3463,7 +3573,7 @@
           "url": "https://rt-srb.rttv.com/dvr/rtbalkan/playlist_4500Kb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.283
+          "delay": 2.202
         },
         {
           "name": "RT DE（德语）",
@@ -3474,7 +3584,7 @@
           "url": "https://rt-ger.rttv.com/dvr/rtdeutsch/playlist_4500Kb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.37
+          "delay": 2.455
         },
         {
           "name": "RT Español（西语）",
@@ -3485,7 +3595,7 @@
           "url": "https://rt-esp.rttv.com/dvr/rtesp/playlist_4500Kb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.945
+          "delay": 2.614
         },
         {
           "name": "RT Français（法语）",
@@ -3496,7 +3606,7 @@
           "url": "https://rt-fra.rttv.com/dvr/rtfrance/playlist_4500Kb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.672
+          "delay": 1.95
         },
         {
           "name": "Reuters",
@@ -3507,7 +3617,7 @@
           "url": "https://dbrb49pjoymg4.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-ams-aws/e7493ea5-5c1c-4d7a-a3f7-e95516048ad8/3.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.385
+          "delay": 3.789
         },
         {
           "name": "SBS Drama",
@@ -3518,7 +3628,7 @@
           "url": "https://ads.its-newid.net/api/manifest.m3u8?tp=lg_channels&channel_name=sbsk-drama&channel_id=newid_008&mpf=c064f5f4-39af1962-7c36be2c&apikey=48230e6b-1cea0097-15975f93-39af1962&auth=474ab4cb-5d47aa0a-84d0cbca-2a3730a6&ads.live=%5BCONTENT_LIVE%5D&ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdpr_consent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.us_privacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.171
+          "delay": 3.359
         },
         {
           "name": "Safeer TV",
@@ -3529,7 +3639,7 @@
           "url": "https://cdn3.wowza.com/1/YStGZlJRdktzZkdK/VXROZWNW/hls/live/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.449
+          "delay": 3.48
         },
         {
           "name": "Sony One Action HITS",
@@ -3540,7 +3650,7 @@
           "url": "https://89514e758f814907be6d14bbc0aa66b7.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-800-UK-SONYONEACTIONHITS-LG_UK/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.208
+          "delay": 3.419
         },
         {
           "name": "Sony One Comedy HITS",
@@ -3551,7 +3661,7 @@
           "url": "https://9f8e2ffcd87f4c469be7194e48f84874.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-802-UK-SONYONECOMEDYHITS-LG_UK/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.208
+          "delay": 3.464
         },
         {
           "name": "Sony One Dragons' Den",
@@ -3562,7 +3672,7 @@
           "url": "https://5dae1f2dfec54d8f9992b7d2ac0bc627.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-810-UK-SONYONEDRAGONSDEN-LG_UK/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.208
+          "delay": 3.422
         },
         {
           "name": "Sony One FAVES",
@@ -3573,7 +3683,7 @@
           "url": "https://8a4805800dac428ebbf1d3cde0cdcf87.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-806-UK-SONYONEFAVES-LG_UK/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.207
+          "delay": 3.423
         },
         {
           "name": "StarPlus",
@@ -3584,7 +3694,7 @@
           "url": "https://d1rc86nwwc9fag.cloudfront.net/260723/starplusuk_2500/chunks.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.126
+          "delay": 3.335
         },
         {
           "name": "TRT World",
@@ -3595,7 +3705,7 @@
           "url": "https://tv-trtworld.medya.trt.com.tr/master_1080.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.361
+          "delay": 3.349
         },
         {
           "name": "TV Brics",
@@ -3606,7 +3716,7 @@
           "url": "https://chibrics.mediacdn.ru/cdn/brics/chinese/tracks-v1a1/mono.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.309
+          "delay": 3.53
         },
         {
           "name": "The First",
@@ -3617,7 +3727,7 @@
           "url": "https://thefirst-oando.amagi.tv/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.148
+          "delay": 3.355
         },
         {
           "name": "Thriller TV",
@@ -3628,7 +3738,7 @@
           "url": "https://52aad07d9d4f4d479d9b27e08ddf9e8b.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-808-UK-SONYONETHRILLERTV-LG_UK/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.213
+          "delay": 3.51
         },
         {
           "name": "Universal Action",
@@ -3639,7 +3749,7 @@
           "url": "https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/fd4a4071-8a85-4989-9e8b-446ace3b7127/4.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.991
+          "delay": 4.383
         },
         {
           "name": "Universal Crime",
@@ -3650,7 +3760,7 @@
           "url": "https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/8c099bf8-0c15-481f-a109-1a3162361da8/4.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.027
+          "delay": 4.402
         },
         {
           "name": "Universal Monsters",
@@ -3661,7 +3771,7 @@
           "url": "https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/b0f73b6d-7181-4046-ad5f-62f4efa641c3/4.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.018
+          "delay": 4.464
         },
         {
           "name": "Universal Movies",
@@ -3672,7 +3782,7 @@
           "url": "https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/e7275bfb-fb8d-49d8-969f-854481fa7e71/4.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.032
+          "delay": 4.553
         },
         {
           "name": "Universal Western",
@@ -3683,7 +3793,7 @@
           "url": "https://d4whmvwm0rdvi.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-nbcu-linear/a121f0f1-6195-47d3-aaeb-aebe124b0511/4.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.023
+          "delay": 4.441
         },
         {
           "name": "WION",
@@ -3694,7 +3804,7 @@
           "url": "https://d7x8z4yuq42qn.cloudfront.net/index_7.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.861
+          "delay": 3.885
         },
         {
           "name": "Wild Earth",
@@ -3705,7 +3815,7 @@
           "url": "https://wildearth-plex.amagi.tv/masterR1080p.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.162
+          "delay": 3.368
         },
         {
           "name": "Wild Planet",
@@ -3716,7 +3826,7 @@
           "url": "https://d1h8whhtg5u7om.cloudfront.net/WildPlanet_GB.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.226
+          "delay": 3.434
         },
         {
           "name": "Wonder",
@@ -3727,7 +3837,7 @@
           "url": "https://cdn-apse1-prod.tsv2.amagi.tv/linear/amg00426-littledotstudio-wondernz-samsungnz/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 5.466
+          "delay": 5.429
         }
       ],
       "count": 61
@@ -3745,7 +3855,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-14-HQ/G_CCTV-14-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.413
+          "delay": 4.69
         },
         {
           "name": "七龙珠",
@@ -3756,7 +3866,7 @@
           "url": "https://live.metshop.top/huya/11601966",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.636
+          "delay": 0.753
         },
         {
           "name": "中华小当家",
@@ -3767,7 +3877,7 @@
           "url": "https://live.metshop.top/huya/11342413",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.116
+          "delay": 1.216
         },
         {
           "name": "名侦探柯南",
@@ -3778,7 +3888,7 @@
           "url": "https://live.metshop.top/huya/30080236",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.615
+          "delay": 0.489
         },
         {
           "name": "哆啦A梦",
@@ -3789,7 +3899,7 @@
           "url": "https://live.metshop.top/huya/11601963",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.116
+          "delay": 1.901
         },
         {
           "name": "喜羊羊与灰太狼",
@@ -3800,18 +3910,7 @@
           "url": "https://live.metshop.top/huya/23865080",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.114
-        },
-        {
-          "name": "嘉佳卡通",
-          "tvg_id": "嘉佳卡通",
-          "tvg_name": "嘉佳卡通",
-          "logo": "https://img.freetv.us.ci/%E5%98%89%E4%BD%B3%E5%8D%A1%E9%80%9A.png",
-          "group": "少儿频道",
-          "url": "http://120.198.86.186:9901/tsfile/live/1053_1.m3u8?key=txiptv&playlive=1&authid=0",
-          "source": "YueChan-ipv4",
-          "type": "hls",
-          "delay": 3.365
+          "delay": 1.143
         },
         {
           "name": "少儿频道",
@@ -3822,7 +3921,7 @@
           "url": "http://ali-xwl.cztv.com/live/channel081080Plxw.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.924
+          "delay": 4.475
         },
         {
           "name": "海绵宝宝",
@@ -3833,7 +3932,7 @@
           "url": "https://live.metshop.top/douyu/3949681",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 2.202
+          "delay": 1.807
         },
         {
           "name": "灌篮高手",
@@ -3844,7 +3943,7 @@
           "url": "https://live.metshop.top/yy/1382735626",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 2.007
+          "delay": 2.441
         },
         {
           "name": "猫和老鼠",
@@ -3855,7 +3954,7 @@
           "url": "https://live.metshop.top/huya/11352879",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.538
+          "delay": 1.395
         },
         {
           "name": "精灵宝可梦",
@@ -3866,7 +3965,7 @@
           "url": "https://live.metshop.top/huya/23749096",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.656
+          "delay": 0.546
         },
         {
           "name": "韩国EBS少儿",
@@ -3877,10 +3976,10 @@
           "url": "http://ebsonairios.ebs.co.kr/ebsutablet500k/tablet500k/playlist.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.55
+          "delay": 1.551
         }
       ],
-      "count": 13
+      "count": 12
     },
     {
       "category": "类型",
@@ -3895,7 +3994,7 @@
           "url": "https://txmov2.a.kwimgs.com/bs3/video-hls/5195746663405928031_hlsb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.381
+          "delay": 1.136
         },
         {
           "name": "1988年春晚",
@@ -3906,7 +4005,7 @@
           "url": "https://txmov2.a.kwimgs.com/bs3/video-hls/5216575810935394655_hlsb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.381
+          "delay": 1.094
         },
         {
           "name": "1989年春晚",
@@ -3917,7 +4016,7 @@
           "url": "https://txmov2.a.kwimgs.com/bs3/video-hls/5194620763762726260_hlsb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.426
+          "delay": 1.094
         },
         {
           "name": "1993年春晚",
@@ -3928,7 +4027,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/22/BMjAyMzAxMTMyMjEwMDNfNDAzMDAxOTlfOTM1MTIzMzYwODJfMF8z_b_B647d10e431b4cc5e48e6c77347d69021.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.491
+          "delay": 0.824
         },
         {
           "name": "1994年春晚",
@@ -3939,7 +4038,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/22/BMjAyMzAxMTMyMjEwMDNfNDAzMDAxOTlfOTM1MTIzMzYxMjNfMF8z_b_B3dde97f36273f04403d4dc5eec611a35.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.487
+          "delay": 0.817
         },
         {
           "name": "1995年春晚",
@@ -3950,7 +4049,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQwNzVfMF8z_b_B811c0dec6b9a3d3074a18522c185010a.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.487
+          "delay": 0.815
         },
         {
           "name": "1996年春晚",
@@ -3961,7 +4060,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/22/BMjAyMzAxMTMyMjEwMDNfNDAzMDAxOTlfOTM1MTIzMzYxNTJfMF8z_b_Bd841eae10ab1c9955ef55fbedfae6c45.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.488
+          "delay": 0.815
         },
         {
           "name": "2000年春晚",
@@ -3972,7 +4071,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/21/BMjAyMzAxMTMyMTE4MzRfNDAzMDAxOTlfOTM1MDY4ODIxMTNfMF8z_b_Bdddf4e7ef0ff6cfd477857bb40e78419.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.485
+          "delay": 0.816
         },
         {
           "name": "2001年春晚",
@@ -3983,7 +4082,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQyMDFfMF8z_b_B70592cb7c4054e9cabb675e849bbf4bd.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.488
+          "delay": 0.816
         },
         {
           "name": "2002年春晚",
@@ -3994,7 +4093,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/21/BMjAyMzAxMTMyMTE4MzRfNDAzMDAxOTlfOTM1MDY4ODIxNDdfMF8z_b_Ba6271d10b7e6cfae83759033a091f257.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.489
+          "delay": 0.812
         },
         {
           "name": "2003年春晚",
@@ -4005,7 +4104,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/14/23/BMjAyMzAxMTQyMzQxNDdfNDAzMDAxOTlfOTM2MTU0MTk1NDFfMF8z_b_B182749d2cd2ea9323639254af385f24b.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.483
+          "delay": 0.812
         },
         {
           "name": "2004年春晚",
@@ -4016,7 +4115,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/21/BMjAyMzAxMTMyMTE4MzRfNDAzMDAxOTlfOTM1MDY4ODIxOTVfMF8z_b_B86c4430b82ff5a7f4e8132f6ee558536.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.483
+          "delay": 0.815
         },
         {
           "name": "2005年春晚",
@@ -4027,7 +4126,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQyMzhfMF8z_b_B35ad7cc86aec8fc9e5ddfb31fc7bed63.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.49
+          "delay": 0.813
         },
         {
           "name": "2006年春晚",
@@ -4038,7 +4137,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQyNzlfMF8z_b_Bbc3703fc331dc994c50859c19aad28ff.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.484
+          "delay": 0.814
         },
         {
           "name": "2007年春晚",
@@ -4049,7 +4148,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQzMjNfMF8z_b_B00b069c7899976459ceeaa99353dfefe.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.484
+          "delay": 0.815
         },
         {
           "name": "2009年春晚",
@@ -4060,7 +4159,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQzOTBfMF8z_b_B29a36a85e0277f6c2a1f033ef7c10708.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.488
+          "delay": 0.813
         },
         {
           "name": "2010年春晚",
@@ -4071,7 +4170,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQ0MjlfMF8z_b_B8818807a00eed329a69fb494f405bd43.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.485
+          "delay": 0.816
         },
         {
           "name": "2013年春晚",
@@ -4082,7 +4181,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/13/20/BMjAyMzAxMTMyMDA5MjJfNDAzMDAxOTlfOTM0OTkwNDQ1NjNfMF8z_b_B4fea55408dca4471a68a963ae096be59.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.486
+          "delay": 0.815
         },
         {
           "name": "2014年春晚",
@@ -4093,7 +4192,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/06/16/BMjAyMzAxMDYxNjMxMTNfNDAzMDAxOTlfOTI4OTY2ODAzNjlfMF8z_b_Bdee65c77f9e7b2120a185c919dad81d2.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.495
+          "delay": 0.817
         },
         {
           "name": "2018年春晚",
@@ -4104,7 +4203,7 @@
           "url": "https://alimov2.a.kwimgs.com/upic/2023/01/06/16/BMjAyMzAxMDYxNjMxMTRfNDAzMDAxOTlfOTI4OTY2ODE2MTBfMF8z_b_B11a778e34390a21de42d407e94f45b91.mp4",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.485
+          "delay": 0.814
         },
         {
           "name": "2024年春晚",
@@ -4115,7 +4214,7 @@
           "url": "https://p2.bdstatic.com/rtmp.liveshow.lss-user.baidubce.com/live/stream_bduid_6488563992_8982723413/merged_1707497046297_88536_25144_41936.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.716
+          "delay": 3.034
         },
         {
           "name": "CCTV-11 戏曲",
@@ -4126,7 +4225,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-11-HQ/G_CCTV-11-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.409
+          "delay": 4.703
         },
         {
           "name": "CCTV-6 电影",
@@ -4137,7 +4236,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-6-HQ/G_CCTV-6-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.406
+          "delay": 4.701
         },
         {
           "name": "CCTV-8 电视剧",
@@ -4148,7 +4247,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-8-HQ/G_CCTV-8-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.41
+          "delay": 4.701
         },
         {
           "name": "CCTV-怀旧剧场",
@@ -4159,7 +4258,7 @@
           "url": "http://dassby.qqff.top:99/live/怀旧剧场/index.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 2.552
+          "delay": 2.368
         },
         {
           "name": "CCTV-第一剧场",
@@ -4170,7 +4269,7 @@
           "url": "http://dassby.qqff.top:99/live/第一剧场/index.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 2.406
+          "delay": 2.466
         },
         {
           "name": "CCTV-风云剧场",
@@ -4181,7 +4280,7 @@
           "url": "http://dassby.qqff.top:99/live/风云剧场/index.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 1.885
+          "delay": 1.215
         },
         {
           "name": "CCTV怀旧剧场",
@@ -4192,7 +4291,7 @@
           "url": "https://live.264788.xyz/channel/huaijiujuchang?streamid=7e5d1abdddde08f588234f3f640f75ff&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.51
+          "delay": 2.082
         },
         {
           "name": "CCTV第一剧场",
@@ -4203,7 +4302,7 @@
           "url": "https://live.264788.xyz/channel/diyijuchang?streamid=d81e188b59ece96b7e8f1ce34aea3ef8&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.493
+          "delay": 1.89
         },
         {
           "name": "三国演义",
@@ -4214,7 +4313,7 @@
           "url": "https://live.metshop.top/huya/11602081",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.163
+          "delay": 0.369
         },
         {
           "name": "与凤行",
@@ -4225,7 +4324,7 @@
           "url": "https://live.metshop.top/huya/26355866",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.906
+          "delay": 0.649
         },
         {
           "name": "乌龙闯情关",
@@ -4236,7 +4335,7 @@
           "url": "https://live.metshop.top/huya/26355767",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.373
+          "delay": 0.865
         },
         {
           "name": "亮剑",
@@ -4247,7 +4346,7 @@
           "url": "https://live.metshop.top/huya/30080238",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.607
+          "delay": 0.899
         },
         {
           "name": "仙剑奇侠传",
@@ -4258,18 +4357,7 @@
           "url": "https://live.metshop.top/yy/1382749903",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.606
-        },
-        {
-          "name": "伪装者",
-          "tvg_id": "伪装者",
-          "tvg_name": "伪装者",
-          "logo": "https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/伪装者.png",
-          "group": "电视剧频道",
-          "url": "https://live.metshop.top/yy/1354936244",
-          "source": "suxuang-ipv4",
-          "type": "video",
-          "delay": 1.442
+          "delay": 1.73
         },
         {
           "name": "使徒行者",
@@ -4280,18 +4368,18 @@
           "url": "https://live.metshop.top/huya/23734256",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.35
+          "delay": 0.343
         },
         {
           "name": "倚天屠龙记",
           "tvg_id": "倚天屠龙记",
           "tvg_name": "倚天屠龙记",
-          "logo": "https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/倚天屠龙记苏有朋.png",
-          "group": "电视剧频道",
-          "url": "https://live.metshop.top/huya/11342403",
+          "logo": "https://gitee.com/suxuang/logo/raw/master/mylogo/埋堆堆.png",
+          "group": "埋堆堆频道",
+          "url": "https://live.metshop.top/huya/23734246",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.906
+          "delay": 0.378
         },
         {
           "name": "冰冰影剧",
@@ -4302,7 +4390,7 @@
           "url": "http://www.goodiptv.club/douyu/74374",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 2.145
+          "delay": 1.778
         },
         {
           "name": "刀刀影院",
@@ -4313,7 +4401,7 @@
           "url": "http://www.goodiptv.club/douyu/747764",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.545
+          "delay": 2.161
         },
         {
           "name": "刑事侦缉档案",
@@ -4324,7 +4412,7 @@
           "url": "https://live.metshop.top/huya/29465856",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.045
+          "delay": 0.877
         },
         {
           "name": "刘德华电影",
@@ -4335,7 +4423,7 @@
           "url": "https://live.metshop.top/huya/11342424",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.105
+          "delay": 0.839
         },
         {
           "name": "创世纪",
@@ -4346,7 +4434,7 @@
           "url": "https://live.metshop.top/huya/29465852",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.247
+          "delay": 0.759
         },
         {
           "name": "功夫电影",
@@ -4357,7 +4445,7 @@
           "url": "https://live.metshop.top/huya/11352941",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.699
+          "delay": 1.208
         },
         {
           "name": "华语影视",
@@ -4368,7 +4456,7 @@
           "url": "http://www.goodiptv.club/douyu/3928",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.814
+          "delay": 2.421
         },
         {
           "name": "古天乐电影",
@@ -4379,7 +4467,7 @@
           "url": "https://live.metshop.top/huya/29982675",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.433
+          "delay": 1.344
         },
         {
           "name": "古装武侠",
@@ -4390,7 +4478,7 @@
           "url": "http://www.goodiptv.club/douyu/2793084",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 2.117
+          "delay": 1.719
         },
         {
           "name": "周星驰电影",
@@ -4401,7 +4489,7 @@
           "url": "https://live.metshop.top/huya/11342412",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.198
+          "delay": 0.948
         },
         {
           "name": "唐诡之西行",
@@ -4412,7 +4500,7 @@
           "url": "https://live.metshop.top/huya/26355763",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.594
+          "delay": 0.883
         },
         {
           "name": "士兵突击",
@@ -4423,7 +4511,7 @@
           "url": "https://live.metshop.top/huya/11342430",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.455
+          "delay": 0.903
         },
         {
           "name": "大唐双龙传",
@@ -4434,7 +4522,7 @@
           "url": "https://live.metshop.top/huya/29465850",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.16
+          "delay": 1.578
         },
         {
           "name": "大时代",
@@ -4445,7 +4533,7 @@
           "url": "https://live.metshop.top/huya/23865161",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.726
+          "delay": 1.088
         },
         {
           "name": "大秦赋",
@@ -4456,7 +4544,7 @@
           "url": "https://live.metshop.top/huya/23903130",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.573
+          "delay": 1.213
         },
         {
           "name": "天龙八部",
@@ -4467,7 +4555,7 @@
           "url": "https://live.metshop.top/huya/20985816",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.797
+          "delay": 0.594
         },
         {
           "name": "如懿传",
@@ -4478,7 +4566,7 @@
           "url": "https://live.metshop.top/huya/29465868",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.525
+          "delay": 0.911
         },
         {
           "name": "妙手仁心",
@@ -4489,7 +4577,7 @@
           "url": "https://live.metshop.top/huya/29465853",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.923
+          "delay": 1.12
         },
         {
           "name": "宇宙科幻合集",
@@ -4500,7 +4588,7 @@
           "url": "https://live.metshop.top/huya/11342428",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.866
+          "delay": 1.161
         },
         {
           "name": "寻秦记",
@@ -4511,7 +4599,7 @@
           "url": "https://live.metshop.top/huya/30080146",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.653
+          "delay": 0.705
         },
         {
           "name": "封神榜",
@@ -4522,7 +4610,7 @@
           "url": "https://live.metshop.top/huya/29465849",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.405
+          "delay": 0.443
         },
         {
           "name": "射雕英雄传",
@@ -4533,18 +4621,18 @@
           "url": "https://live.metshop.top/huya/23824164",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.899
+          "delay": 0.814
         },
         {
           "name": "少年包青天第一部",
           "tvg_id": "少年包青天第一部",
           "tvg_name": "少年包青天第一部",
-          "logo": "https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/少年包青天.png",
+          "logo": "https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/少年包青天1.png",
           "group": "电视剧频道",
-          "url": "https://live.metshop.top/yy/1356043677",
+          "url": "https://live.metshop.top/huya/11352958",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.071
+          "delay": 0.848
         },
         {
           "name": "少年包青天第三部",
@@ -4555,7 +4643,7 @@
           "url": "https://live.metshop.top/yy/1382736814",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.533
+          "delay": 1.849
         },
         {
           "name": "少年包青天第二部",
@@ -4566,7 +4654,7 @@
           "url": "https://live.metshop.top/huya/11342425",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.042
+          "delay": 1.351
         },
         {
           "name": "庆余年",
@@ -4577,7 +4665,7 @@
           "url": "https://live.metshop.top/huya/11352960",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.393
+          "delay": 0.875
         },
         {
           "name": "康熙微服私访记",
@@ -4588,7 +4676,7 @@
           "url": "https://live.metshop.top/huya/11342418",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.475
+          "delay": 0.965
         },
         {
           "name": "康熙王朝",
@@ -4599,7 +4687,7 @@
           "url": "https://live.metshop.top/huya/11352940",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.427
+          "delay": 0.987
         },
         {
           "name": "延禧攻略",
@@ -4610,7 +4698,7 @@
           "url": "https://live.metshop.top/huya/26355864",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.83
+          "delay": 1.234
         },
         {
           "name": "强森电影",
@@ -4621,7 +4709,7 @@
           "url": "https://live.metshop.top/huya/21059581",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.904
+          "delay": 1.265
         },
         {
           "name": "怀旧剧场",
@@ -4632,7 +4720,7 @@
           "url": "http://173.208.212.130:8181/720p/hjjc.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.17
+          "delay": 4.472
         },
         {
           "name": "怪兽电影",
@@ -4643,7 +4731,7 @@
           "url": "https://live.metshop.top/huya/21059577",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.185
+          "delay": 1.258
         },
         {
           "name": "成龙电影",
@@ -4654,18 +4742,7 @@
           "url": "https://live.metshop.top/huya/11342386",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.539
-        },
-        {
-          "name": "我是特种兵之利刃出鞘",
-          "tvg_id": "我是特种兵之利刃出鞘",
-          "tvg_name": "我是特种兵之利刃出鞘",
-          "logo": "https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/利刃出鞘.png",
-          "group": "电视剧频道",
-          "url": "https://live.metshop.top/yy/37999586",
-          "source": "suxuang-ipv4",
-          "type": "hls",
-          "delay": 2.789
+          "delay": 0.814
         },
         {
           "name": "战争电影",
@@ -4676,7 +4753,7 @@
           "url": "https://live.metshop.top/huya/21059574",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.959
+          "delay": 1.147
         },
         {
           "name": "扫黄先锋",
@@ -4687,7 +4764,7 @@
           "url": "https://live.metshop.top/huya/29465855",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.199
+          "delay": 0.376
         },
         {
           "name": "教科影院",
@@ -4698,7 +4775,7 @@
           "url": "http://ali-xwl.cztv.com/live/channel041080Plxw.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.962
+          "delay": 4.441
         },
         {
           "name": "斗鱼港剧",
@@ -4709,7 +4786,7 @@
           "url": "http://www.goodiptv.club/douyu/5061550",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.039
+          "delay": 1.599
         },
         {
           "name": "新三国",
@@ -4720,7 +4797,7 @@
           "url": "https://live.metshop.top/huya/11352944",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.61
+          "delay": 0.89
         },
         {
           "name": "新三国（斗鱼）",
@@ -4731,7 +4808,7 @@
           "url": "https://live.metshop.top/douyu/5908256",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.173
+          "delay": 1.177
         },
         {
           "name": "新水浒传",
@@ -4742,18 +4819,7 @@
           "url": "https://live.metshop.top/huya/11342384",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.433
-        },
-        {
-          "name": "新白娘子传奇",
-          "tvg_id": "新白娘子传奇",
-          "tvg_name": "新白娘子传奇",
-          "logo": "https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/新白娘子传奇.png",
-          "group": "电视剧频道",
-          "url": "https://live.metshop.top/yy/1354490667",
-          "source": "suxuang-ipv4",
-          "type": "video",
-          "delay": 1.532
+          "delay": 0.939
         },
         {
           "name": "无心法师",
@@ -4764,7 +4830,7 @@
           "url": "https://live.metshop.top/huya/30080233",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.92
+          "delay": 0.361
         },
         {
           "name": "末日电影合集",
@@ -4775,7 +4841,7 @@
           "url": "https://live.metshop.top/yy/1354889019",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.925
+          "delay": 2.038
         },
         {
           "name": "李连杰电影",
@@ -4786,7 +4852,7 @@
           "url": "https://live.metshop.top/huya/11342390",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.031
+          "delay": 1.253
         },
         {
           "name": "林正英电影",
@@ -4797,7 +4863,7 @@
           "url": "https://live.metshop.top/huya/11342421",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.105
+          "delay": 0.858
         },
         {
           "name": "枪战电影",
@@ -4808,7 +4874,7 @@
           "url": "https://live.metshop.top/huya/21059579",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.139
+          "delay": 1.26
         },
         {
           "name": "柳舟计",
@@ -4819,7 +4885,7 @@
           "url": "https://live.metshop.top/huya/23860039",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.546
+          "delay": 0.941
         },
         {
           "name": "梦中的那片海",
@@ -4830,7 +4896,7 @@
           "url": "https://live.metshop.top/huya/26355765",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.389
+          "delay": 1.057
         },
         {
           "name": "梨园",
@@ -4841,7 +4907,7 @@
           "url": "https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=41543190cdf375f1c73207222bb96542&wsTime=1769313549",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.746
+          "delay": 3.395
         },
         {
           "name": "楚汉骄雄",
@@ -4852,7 +4918,7 @@
           "url": "https://live.metshop.top/huya/29465854",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.78
+          "delay": 0.387
         },
         {
           "name": "橙记港剧",
@@ -4863,7 +4929,7 @@
           "url": "http://www.goodiptv.club/douyu/4549169",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.705
+          "delay": 1.59
         },
         {
           "name": "欢乐颂",
@@ -4874,7 +4940,7 @@
           "url": "https://live.metshop.top/yy/1382735624",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.872
+          "delay": 1.536
         },
         {
           "name": "武侠电影",
@@ -4885,7 +4951,7 @@
           "url": "https://live.metshop.top/huya/11342427",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.015
+          "delay": 1.172
         },
         {
           "name": "永夜星河",
@@ -4896,7 +4962,7 @@
           "url": "https://live.metshop.top/huya/23734169",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.4
+          "delay": 0.823
         },
         {
           "name": "沈腾电影",
@@ -4907,7 +4973,7 @@
           "url": "https://live.metshop.top/huya/11601968",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.005
+          "delay": 1.915
         },
         {
           "name": "法政先锋",
@@ -4918,7 +4984,7 @@
           "url": "https://live.metshop.top/huya/23863804",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.836
+          "delay": 0.758
         },
         {
           "name": "洗冤录",
@@ -4929,7 +4995,7 @@
           "url": "https://live.metshop.top/huya/29465851",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.987
+          "delay": 0.907
         },
         {
           "name": "活佛济公3",
@@ -4940,7 +5006,7 @@
           "url": "https://live.metshop.top/huya/23903123",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.413
+          "delay": 0.354
         },
         {
           "name": "流水迢迢",
@@ -4951,7 +5017,7 @@
           "url": "https://live.metshop.top/huya/23865036",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.564
+          "delay": 1.068
         },
         {
           "name": "热门港剧",
@@ -4962,7 +5028,7 @@
           "url": "http://www.goodiptv.club/douyu/5522351",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.09
+          "delay": 1.499
         },
         {
           "name": "爱情公寓",
@@ -4973,7 +5039,7 @@
           "url": "https://live.metshop.top/huya/11336726",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.41
+          "delay": 0.685
         },
         {
           "name": "爱情公寓（斗鱼）",
@@ -4984,7 +5050,7 @@
           "url": "https://live.metshop.top/douyu/4105989",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.075
+          "delay": 1.11
         },
         {
           "name": "父母爱情",
@@ -4995,7 +5061,7 @@
           "url": "https://live.metshop.top/yy/1354926650",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.58
+          "delay": 2.144
         },
         {
           "name": "特种兵之火凤凰",
@@ -5006,18 +5072,7 @@
           "url": "https://live.metshop.top/huya/29982636",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.424
-        },
-        {
-          "name": "狂飙",
-          "tvg_id": "狂飙",
-          "tvg_name": "狂飙",
-          "logo": "https://ghproxy.net/raw.githubusercontent.com/suxuang/myIPTV/main/img/狂飙.png",
-          "group": "电视剧频道",
-          "url": "https://live.metshop.top/yy/1355142167",
-          "source": "suxuang-ipv4",
-          "type": "hls",
-          "delay": 0.98
+          "delay": 0.547
         },
         {
           "name": "狄仁杰电影",
@@ -5028,7 +5083,7 @@
           "url": "https://live.metshop.top/huya/30080229",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.593
+          "delay": 1.153
         },
         {
           "name": "玄幻电影",
@@ -5039,7 +5094,7 @@
           "url": "https://live.metshop.top/huya/11342414",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.628
+          "delay": 1.112
         },
         {
           "name": "王晶电影",
@@ -5050,7 +5105,7 @@
           "url": "https://live.metshop.top/huya/11602058",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.893
+          "delay": 2.105
         },
         {
           "name": "玫瑰的故事",
@@ -5061,7 +5116,7 @@
           "url": "https://live.metshop.top/huya/23865142",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.709
+          "delay": 0.958
         },
         {
           "name": "甄子丹电影",
@@ -5072,7 +5127,7 @@
           "url": "https://live.metshop.top/huya/11352935",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.009
+          "delay": 1.181
         },
         {
           "name": "电影丧尸片",
@@ -5083,7 +5138,7 @@
           "url": "http://live.metshop.top/huya/21059578?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.214
+          "delay": 2.276
         },
         {
           "name": "电影八点档",
@@ -5094,7 +5149,7 @@
           "url": "http://live.metshop.top/huya/880261?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.269
+          "delay": 2.503
         },
         {
           "name": "电影刘德华",
@@ -5105,7 +5160,7 @@
           "url": "http://live.metshop.top/huya/11342424?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.429
+          "delay": 2.257
         },
         {
           "name": "电影功夫片",
@@ -5116,7 +5171,7 @@
           "url": "http://live.metshop.top/huya/11352941?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.586
+          "delay": 2.273
         },
         {
           "name": "电影动作电影",
@@ -5127,7 +5182,7 @@
           "url": "http://live.metshop.top/huya/11602077?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.525
+          "delay": 2.22
         },
         {
           "name": "电影周星星",
@@ -5138,7 +5193,7 @@
           "url": "http://live.metshop.top/huya/11336587?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.402
+          "delay": 2.581
         },
         {
           "name": "电影喜剧专场",
@@ -5149,7 +5204,7 @@
           "url": "http://live.metshop.top/huya/11602044?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.311
+          "delay": 2.865
         },
         {
           "name": "电影嫣然影厅",
@@ -5160,7 +5215,7 @@
           "url": "http://live.metshop.top/huya/11601977?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.276
+          "delay": 2.659
         },
         {
           "name": "电影战争片",
@@ -5171,7 +5226,7 @@
           "url": "http://live.metshop.top/huya/21059574?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.251
+          "delay": 2.575
         },
         {
           "name": "电影搞笑喜剧",
@@ -5182,7 +5237,7 @@
           "url": "http://live.metshop.top/huya/11342423?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.28
+          "delay": 2.725
         },
         {
           "name": "电影梁家辉",
@@ -5193,7 +5248,7 @@
           "url": "http://live.metshop.top/huya/11342429?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.319
+          "delay": 2.89
         },
         {
           "name": "电影犯罪片",
@@ -5204,7 +5259,7 @@
           "url": "http://live.metshop.top/huya/11352974?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.653
+          "delay": 2.189
         },
         {
           "name": "电影蜘蛛侠",
@@ -5215,7 +5270,7 @@
           "url": "http://live.metshop.top/huya/21059599?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.192
+          "delay": 2.572
         },
         {
           "name": "电影谍战",
@@ -5226,7 +5281,7 @@
           "url": "http://live.metshop.top/huya/21059585?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.222
+          "delay": 2.196
         },
         {
           "name": "电影谍战片",
@@ -5237,7 +5292,7 @@
           "url": "http://live.metshop.top/huya/21059587?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 0.832
+          "delay": 2.762
         },
         {
           "name": "电影贺岁",
@@ -5248,7 +5303,7 @@
           "url": "http://live.metshop.top/huya/11601971?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.244
+          "delay": 2.67
         },
         {
           "name": "电影高分动作",
@@ -5259,7 +5314,7 @@
           "url": "http://live.metshop.top/huya/11352884?cdn=alicdn",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 0.827
+          "delay": 2.613
         },
         {
           "name": "知否知否",
@@ -5270,7 +5325,7 @@
           "url": "https://live.metshop.top/yy/21881901",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.417
+          "delay": 5.779
         },
         {
           "name": "神探狄仁杰第一部",
@@ -5281,7 +5336,7 @@
           "url": "https://live.metshop.top/yy/1354930934",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.045
+          "delay": 2.289
         },
         {
           "name": "神探狄仁杰第三部",
@@ -5292,7 +5347,7 @@
           "url": "https://live.metshop.top/douyu/6027991",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.041
+          "delay": 0.848
         },
         {
           "name": "神探狄仁杰第二部",
@@ -5303,7 +5358,7 @@
           "url": "https://live.metshop.top/douyu/12655359",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.072
+          "delay": 0.882
         },
         {
           "name": "神雕侠侣",
@@ -5314,7 +5369,7 @@
           "url": "https://live.metshop.top/huya/11352964",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.793
+          "delay": 1.386
         },
         {
           "name": "笑傲江湖",
@@ -5325,7 +5380,7 @@
           "url": "https://live.metshop.top/huya/26355790",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.859
+          "delay": 0.372
         },
         {
           "name": "笑看风云",
@@ -5336,7 +5391,7 @@
           "url": "https://live.metshop.top/huya/29465858",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.347
+          "delay": 1.013
         },
         {
           "name": "经典剧集",
@@ -5347,7 +5402,7 @@
           "url": "http://www.goodiptv.club/douyu/6863367",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.056
+          "delay": 1.579
         },
         {
           "name": "罪犯电影",
@@ -5358,7 +5413,7 @@
           "url": "https://live.metshop.top/huya/11352962",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.603
+          "delay": 0.78
         },
         {
           "name": "芈月传",
@@ -5369,7 +5424,7 @@
           "url": "https://live.metshop.top/huya/11352975",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.457
+          "delay": 0.876
         },
         {
           "name": "西游记",
@@ -5380,7 +5435,7 @@
           "url": "https://live.metshop.top/huya/26355861",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.785
+          "delay": 0.595
         },
         {
           "name": "西游记2",
@@ -5391,7 +5446,7 @@
           "url": "https://live.metshop.top/huya/29465859",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.583
+          "delay": 0.847
         },
         {
           "name": "西游记后传",
@@ -5402,7 +5457,7 @@
           "url": "https://live.metshop.top/yy/1353392400",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.263
+          "delay": 2.499
         },
         {
           "name": "西游记续集",
@@ -5413,7 +5468,7 @@
           "url": "https://live.metshop.top/douyu/3113309",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.917
+          "delay": 0.844
         },
         {
           "name": "谈判专家",
@@ -5424,7 +5479,7 @@
           "url": "https://live.metshop.top/yy/1382735560",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.082
+          "delay": 1.258
         },
         {
           "name": "谍战电影",
@@ -5435,7 +5490,7 @@
           "url": "https://live.metshop.top/huya/21059585",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.59
+          "delay": 1.141
         },
         {
           "name": "贝爷求生",
@@ -5446,7 +5501,7 @@
           "url": "http://www.goodiptv.club/douyu/9661369",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.638
+          "delay": 2.205
         },
         {
           "name": "贺岁电影",
@@ -5457,7 +5512,7 @@
           "url": "https://live.metshop.top/huya/11601986",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.955
+          "delay": 1.812
         },
         {
           "name": "邵氏影院",
@@ -5468,18 +5523,7 @@
           "url": "http://www.goodiptv.club/douyu/4246519",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 2.206
-        },
-        {
-          "name": "重温经典",
-          "tvg_id": "重温经典",
-          "tvg_name": "重温经典",
-          "logo": "https://img.freetv.us.ci/%E9%87%8D%E6%B8%A9%E7%BB%8F%E5%85%B8.png",
-          "group": "央视卫视",
-          "url": "http://8.138.7.223/tv/cwjd.php",
-          "source": "YueChan-ipv4",
-          "type": "hls",
-          "delay": 5.362
+          "delay": 2.203
         },
         {
           "name": "金庸武侠",
@@ -5490,7 +5534,7 @@
           "url": "https://live.metshop.top/huya/11342435",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.772
+          "delay": 1.122
         },
         {
           "name": "金枝欲孽",
@@ -5501,7 +5545,7 @@
           "url": "https://live.metshop.top/huya/29465847",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.416
+          "delay": 0.938
         },
         {
           "name": "鉴证实录",
@@ -5512,7 +5556,7 @@
           "url": "https://live.metshop.top/huya/23903183",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.41
+          "delay": 0.968
         },
         {
           "name": "铁齿铜牙纪晓岚",
@@ -5523,7 +5567,7 @@
           "url": "https://live.metshop.top/huya/11342396",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.429
+          "delay": 0.98
         },
         {
           "name": "陀枪师姐",
@@ -5534,7 +5578,7 @@
           "url": "https://live.metshop.top/huya/29465857",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.285
+          "delay": 0.419
         },
         {
           "name": "陈情令",
@@ -5545,7 +5589,7 @@
           "url": "https://live.metshop.top/huya/29465862",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.437
+          "delay": 1.036
         },
         {
           "name": "隋唐英雄传",
@@ -5556,7 +5600,7 @@
           "url": "https://live.metshop.top/yy/1352475619",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 1.261
+          "delay": 1.277
         },
         {
           "name": "雪豹",
@@ -5567,7 +5611,7 @@
           "url": "https://live.metshop.top/huya/29580970",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.836
+          "delay": 0.802
         },
         {
           "name": "韩国电影1",
@@ -5578,7 +5622,7 @@
           "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=595",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.603
+          "delay": 0.926
         },
         {
           "name": "韩国电影2",
@@ -5589,7 +5633,7 @@
           "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=743",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.537
+          "delay": 0.925
         },
         {
           "name": "风云剧场",
@@ -5600,7 +5644,7 @@
           "url": "https://live.264788.xyz/channel/fengyunjuchang?streamid=31e7b5b7032d25dd215a4069cdee1a48&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.651
+          "delay": 1.903
         },
         {
           "name": "鬼吹灯之怒晴湘西",
@@ -5611,7 +5655,7 @@
           "url": "https://live.metshop.top/huya/11602075",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.57
+          "delay": 0.769
         },
         {
           "name": "鬼吹灯之精绝古城",
@@ -5622,7 +5666,7 @@
           "url": "https://live.metshop.top/huya/11352871",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.999
+          "delay": 0.845
         },
         {
           "name": "鬼吹灯之龙岭迷窟",
@@ -5633,7 +5677,7 @@
           "url": "https://live.metshop.top/huya/29465863",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.679
+          "delay": 1.123
         },
         {
           "name": "鹿鼎记",
@@ -5644,7 +5688,7 @@
           "url": "https://live.metshop.top/huya/23650774",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.891
+          "delay": 0.415
         },
         {
           "name": "黄渤电影",
@@ -5655,7 +5699,7 @@
           "url": "https://live.metshop.top/huya/11352876",
           "source": "suxuang-ipv4",
           "type": "video",
-          "delay": 0.976
+          "delay": 1.234
         },
         {
           "name": "龙门飞甲",
@@ -5666,10 +5710,10 @@
           "url": "http://jsmov2.a.yximgs.com/bs3/video-hls/5203346449046555193_hlsb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.406
+          "delay": 1.878
         }
       ],
-      "count": 162
+      "count": 157
     },
     {
       "category": "类型",
@@ -5684,7 +5728,7 @@
           "url": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.12
+          "delay": 3.336
         },
         {
           "name": "Black News Channel",
@@ -5695,7 +5739,7 @@
           "url": "https://blacknewschannel-vizio.amagi.tv/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.122
+          "delay": 3.334
         },
         {
           "name": "CBC News",
@@ -5706,7 +5750,7 @@
           "url": "https://dbrb49pjoymg4.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-ams-aws/master.m3u8?ads.xumo_channelId=99991276",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.426
+          "delay": 1.151
         },
         {
           "name": "CCTV-13 新闻",
@@ -5717,7 +5761,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-13-HQ/G_CCTV-13-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.419
+          "delay": 4.723
         },
         {
           "name": "CCTV-2 财经",
@@ -5728,7 +5772,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.41
+          "delay": 4.706
         },
         {
           "name": "CCTV13",
@@ -5739,7 +5783,7 @@
           "url": "http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 0.845
+          "delay": 1.031
         },
         {
           "name": "CCTV17",
@@ -5750,7 +5794,7 @@
           "url": "https://live.264788.xyz/channel/cctv17?streamid=348c8c0c04a6d2b900e5a3bcb4af8ce1&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.498
+          "delay": 1.894
         },
         {
           "name": "GB News",
@@ -5761,7 +5805,7 @@
           "url": "https://rakutenaa-lightning-gbnews-rakuten-ccoa9.amagi.tv/playlist/rakutenAA-lightning-gbnews-rakuten/playlist.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.196
+          "delay": 3.551
         },
         {
           "name": "Global News",
@@ -5772,7 +5816,7 @@
           "url": "https://live.corusdigitaldev.com/groupb/live/3062d0e3-ed4c-4f47-8482-95648250f4b8/live.isml/.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.12
+          "delay": 3.334
         },
         {
           "name": "NBC News Now",
@@ -5783,7 +5827,7 @@
           "url": "https://livehub-voidnet.onrender.com/cluster/streamcore/us/NBC_REDIS.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.39
+          "delay": 3.64
         },
         {
           "name": "Newsmax",
@@ -5794,7 +5838,7 @@
           "url": "http://nmxlive.akamaized.net/hls/live/529965/Live_1/index.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.508
+          "delay": 1.32
         },
         {
           "name": "One American News",
@@ -5805,7 +5849,7 @@
           "url": "https://oneamericanews-roku-us.amagi.tv/playlistR1080p.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.217
+          "delay": 3.379
         },
         {
           "name": "RT News",
@@ -5816,7 +5860,7 @@
           "url": "https://rt-glb.rttv.com/dvr/rtnews/playlist_4500Kb.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.258
+          "delay": 3.47
         },
         {
           "name": "Sky News",
@@ -5827,7 +5871,7 @@
           "url": "https://d39chvnxm26pgp.cloudfront.net/v1/master/72588bff830dec7b26d7cbbf5f3c24928aec5c03/cc-sthen6ms4vxgv-stage/WNSFO/ABR.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.212
+          "delay": 3.434
         },
         {
           "name": "中国蓝新闻",
@@ -5838,7 +5882,7 @@
           "url": "http://ali-m-l.cztv.com/channels/lantian/channel009/1080p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.138
+          "delay": 0.911
         },
         {
           "name": "兵团五师双河新闻综合",
@@ -5849,7 +5893,7 @@
           "url": "http://liveout.btzx.com.cn/62ds9e/4nxdih.m3u8?fbl=",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.596
+          "delay": 1.873
         },
         {
           "name": "台视新闻",
@@ -5860,18 +5904,7 @@
           "url": "http://38.64.72.148/hls/modn/list/4013/chunklist1.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.931
-        },
-        {
-          "name": "固镇新闻",
-          "tvg_id": "固镇新闻",
-          "tvg_name": "固镇新闻",
-          "logo": "https://www.xn--rgv465a.top/tvlogo/固镇新闻.png",
-          "group": "新闻频道",
-          "url": "http://www.guzhenm.com:7001/hls/hd-live.m3u8",
-          "source": "vbskycn-ipv4",
-          "type": "hls",
-          "delay": 1.476
+          "delay": 1.302
         },
         {
           "name": "太谷新闻综合",
@@ -5882,7 +5915,18 @@
           "url": "https://p2.vzan.com/slowlive/596867413819827251/live.m3u8?zbid=1725814272&amp;amp;tpid=1516989100&amp;amp;type=0",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 4.296
+          "delay": 5.528
+        },
+        {
+          "name": "寰宇新闻",
+          "tvg_id": "寰宇新闻",
+          "tvg_name": "寰宇新闻",
+          "logo": "",
+          "group": "新闻频道",
+          "url": "https://hrtv.118138.xyz/hr/5a-w5a6H5paw6Ze7.m3u8",
+          "source": "YueChan-ipv4",
+          "type": "hls",
+          "delay": 5.664
         },
         {
           "name": "新闻综合",
@@ -5893,7 +5937,18 @@
           "url": "https://m3u8channel.yunxya.com/nmip-media/channellive/channel100028/playlist.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.349
+          "delay": 3.483
+        },
+        {
+          "name": "松潘新闻综合",
+          "tvg_id": "松潘新闻综合",
+          "tvg_name": "松潘新闻综合",
+          "logo": "https://www.xn--rgv465a.top/tvlogo/松潘新闻综合.png",
+          "group": "新闻频道",
+          "url": "http://live.spccmc.com:90/live/spxwzh.m3u8",
+          "source": "vbskycn-ipv4",
+          "type": "hls",
+          "delay": 3.337
         },
         {
           "name": "民视新闻台",
@@ -5904,7 +5959,7 @@
           "url": "http://38.64.72.148:80/hls/modn/list/4012/chunklist1.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 0.245
+          "delay": 0.185
         },
         {
           "name": "永嘉新闻综合",
@@ -5915,7 +5970,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXyongjia1/720p.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.61
+          "delay": 2.557
         },
         {
           "name": "江津新闻",
@@ -5926,7 +5981,7 @@
           "url": "http://222.179.155.21:1935/ch1.m3u8?zzhongqd",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.292
+          "delay": 1.565
         },
         {
           "name": "汶川新闻综合",
@@ -5937,7 +5992,7 @@
           "url": "http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8?zsicd#rtmp://tv.mcrm.org.cn:1935/channellive/tv01",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 3.015
+          "delay": 3.337
         },
         {
           "name": "滦平新闻",
@@ -5948,18 +6003,7 @@
           "url": "http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.677
-        },
-        {
-          "name": "滨海新闻综合",
-          "tvg_id": "滨海新闻综合",
-          "tvg_name": "滨海新闻综合",
-          "logo": "https://www.xn--rgv465a.top/tvlogo/滨海新闻综合.png",
-          "group": "新闻频道",
-          "url": "http://traffic.jbh.tjbh.com/live/bhtv10/playlist.m3u8",
-          "source": "vbskycn-ipv4",
-          "type": "hls",
-          "delay": 2.908
+          "delay": 2.515
         },
         {
           "name": "珲春新闻",
@@ -5970,7 +6014,7 @@
           "url": "http://stream8.jlntv.cn/hctv/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.152
+          "delay": 1.11
         },
         {
           "name": "耀才财经",
@@ -5981,7 +6025,7 @@
           "url": "https://v3.mediacast.hk/webcast/bshdlive-pc/chunklist_w99771165.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.108
+          "delay": 2.643
         },
         {
           "name": "舒兰新闻",
@@ -5992,7 +6036,7 @@
           "url": "http://stream8.jlntv.cn/shulan/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.115
+          "delay": 1.375
         },
         {
           "name": "舒兰新闻综合",
@@ -6003,7 +6047,7 @@
           "url": "http://stream8.jlntv.cn/shulan/sd/live.m3u8?_upt=332db6421699196585",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.119
+          "delay": 2.413
         },
         {
           "name": "衢江新闻综合",
@@ -6014,7 +6058,7 @@
           "url": "http://l.cztvcloud.com/channels/lantian/SXqujiang1/720p.m3u8?zzhed",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 2.127
+          "delay": 1.344
         },
         {
           "name": "辉南新闻",
@@ -6025,7 +6069,7 @@
           "url": "http://stream5.jlntv.cn/hn/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.091
+          "delay": 1.696
         },
         {
           "name": "辉南新闻综合",
@@ -6036,7 +6080,7 @@
           "url": "http://stream5.jlntv.cn/hn/sd/live.m3u8",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.679
+          "delay": 1.597
         },
         {
           "name": "非凡新闻",
@@ -6047,7 +6091,7 @@
           "url": "http://167.88.62.43:64018/0.ts",
           "source": "YueChan-ipv4",
           "type": "ts",
-          "delay": 0.16
+          "delay": 0.125
         }
       ],
       "count": 34
@@ -6065,7 +6109,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-10-HQ/G_CCTV-10-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.414
+          "delay": 4.717
         },
         {
           "name": "CCTV-17 农业农村",
@@ -6076,7 +6120,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-17-HQ/G_CCTV-17-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.443
+          "delay": 4.71
         },
         {
           "name": "CCTV-女性时尚",
@@ -6087,7 +6131,7 @@
           "url": "http://dassby.qqff.top:99/live/女性时尚/index.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 2.311
+          "delay": 1.182
         },
         {
           "name": "兵器科技",
@@ -6095,10 +6139,10 @@
           "tvg_name": "兵器科技",
           "logo": "https://www.xn--rgv465a.top/tvlogo/兵器科技.png",
           "group": "央视频道",
-          "url": "https://live.264788.xyz/channel/bingqikeji?streamid=6fc55a0966bdad1e1cdf39a4d37dd776&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
+          "url": "https://live.264788.xyz/channel/bingqikeji?streamid=530cb4e58bbc48b7fc26f5e0a2e47966&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 1.476
+          "delay": 1.878
         },
         {
           "name": "文化旅游",
@@ -6109,7 +6153,7 @@
           "url": "https://live.0593tv.cn/live/d1znvar7tabf.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.498
+          "delay": 5.398
         },
         {
           "name": "经济生活",
@@ -6120,7 +6164,7 @@
           "url": "http://ali-xwl.cztv.com/live/channel031080Plxw.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.03
+          "delay": 4.471
         }
       ],
       "count": 6
@@ -6138,7 +6182,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-9-HQ/G_CCTV-9-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.398
+          "delay": 4.746
         },
         {
           "name": "CCTV-世界地理",
@@ -6149,7 +6193,7 @@
           "url": "http://dassby.qqff.top:99/live/世界地理/index.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 2.445
+          "delay": 1.216
         },
         {
           "name": "CGTN Documentary",
@@ -6160,7 +6204,7 @@
           "url": "https://english-livebkali.cgtn.com/live/doccgtn_0.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.35
+          "delay": 3.828
         },
         {
           "name": "CGTN纪录",
@@ -6171,7 +6215,7 @@
           "url": "https://0472.org/hls/cgtnd.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 0.721
+          "delay": 1.847
         },
         {
           "name": "RT Doc-Русский（俄语纪录）",
@@ -6182,7 +6226,7 @@
           "url": "https://rt-doc.rttv.com/dvr/rtdru/rtdru1080.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 2.01
+          "delay": 2.746
         },
         {
           "name": "RT Documentary",
@@ -6193,7 +6237,7 @@
           "url": "https://rt-rtd.rttv.com/live/rtdoc/playlist_4500Kb.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.269
+          "delay": 3.456
         },
         {
           "name": "RT Documentary（英语纪录）",
@@ -6204,7 +6248,7 @@
           "url": "https://rt-rtd.rttv.com/dvr/rtdoc/playlist_4500Kb.m3u8",
           "source": "suxuang-ipv4",
           "type": "hls",
-          "delay": 1.649
+          "delay": 1.732
         },
         {
           "name": "东丰",
@@ -6215,7 +6259,7 @@
           "url": "http://stream5.jlntv.cn/df/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.093
+          "delay": 1.591
         },
         {
           "name": "兵团五师双河影",
@@ -6226,7 +6270,7 @@
           "url": "https://liveout.btzx.com.cn/62ds9e/6o77s4.m3u8?zxinjd",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 0.987
+          "delay": 1.368
         },
         {
           "name": "双辽",
@@ -6237,7 +6281,7 @@
           "url": "http://stream5.jlntv.cn/sl/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.082
+          "delay": 1.311
         },
         {
           "name": "敦化一套",
@@ -6248,7 +6292,7 @@
           "url": "http://stream8.jlntv.cn/dhtv/playlist.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.098
+          "delay": 1.317
         },
         {
           "name": "文旅纪录",
@@ -6259,7 +6303,7 @@
           "url": "https://nklive.nbs.cn/hls/9b2005c4-046c-422f-ba45-e6adc4f4de07/index.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 3.404
+          "delay": 3.924
         },
         {
           "name": "柳河",
@@ -6270,7 +6314,7 @@
           "url": "http://stream5.jlntv.cn/lh/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.1
+          "delay": 1.12
         },
         {
           "name": "桦甸",
@@ -6281,7 +6325,7 @@
           "url": "http://stream10.jlntv.cn/huadian/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.169
+          "delay": 1.35
         },
         {
           "name": "磐石",
@@ -6292,7 +6336,7 @@
           "url": "http://stream5.jlntv.cn/ps/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.121
+          "delay": 1.347
         },
         {
           "name": "靖宇",
@@ -6303,7 +6347,7 @@
           "url": "http://stream8.jlntv.cn/jytv/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.09
+          "delay": 1.346
         },
         {
           "name": "龙井",
@@ -6314,7 +6358,7 @@
           "url": "http://stream8.jlntv.cn/ljtv/sd/live.m3u8?zjild",
           "source": "vbskycn-ipv4",
           "type": "hls",
-          "delay": 1.123
+          "delay": 1.376
         }
       ],
       "count": 17
@@ -6332,7 +6376,7 @@
           "url": "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-15-HQ/G_CCTV-15-HQ.m3u8",
           "source": "YueChan-ipv4",
           "type": "hls",
-          "delay": 4.44
+          "delay": 4.7
         },
         {
           "name": "CCTV-风云音乐",
@@ -6343,7 +6387,7 @@
           "url": "http://dassby.qqff.top:99/live/风云音乐/index.m3u8",
           "source": "suxuang-ipv6",
           "type": "hls",
-          "delay": 1.83
+          "delay": 2.814
         },
         {
           "name": "风云音乐",
@@ -6351,10 +6395,10 @@
           "tvg_name": "风云音乐",
           "logo": "https://www.xn--rgv465a.top/tvlogo/风云音乐.png",
           "group": "音乐频道",
-          "url": "https://live.264788.xyz/channel/fengyunyinyue?streamid=be37d16b874e7ba11dd383d7ecd75752&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
+          "url": "https://live.264788.xyz/channel/fengyunyinyue?streamid=1b41fb9153cba3ee19bd5d1b323da27e&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
           "source": "vbskycn-ipv4",
           "type": "video",
-          "delay": 0.569
+          "delay": 0.63
         }
       ],
       "count": 3
