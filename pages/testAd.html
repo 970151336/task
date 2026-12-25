@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>原生广告占位 Demo · 滚动条 + MpKit 分流</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:20px 16px 40px; font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:#f5f5f7; color:#1d1d1f; }
+  h1 { font-size:17px; margin:0 0 6px; }
+  .hint { color:#86868b; font-size:12px; margin:0 0 14px; }
+
+  /* ===== 你的结构，原样 ===== */
+  .ad-slot { overflow: scroll; overflow-y: hidden; -webkit-overflow-scrolling: touch; height: 0px;}
+          /* 针对 WebKit 内核浏览器（Chrome、Safari 等） */
+        .ad-slot::-webkit-scrollbar {
+            display: none; /* 隐藏滚动条 */
+        }
+
+        /* 核心修复：匹配静态height:0的#ad，移除边框 */
+        .ad-slot:where(:not([style])) {
+            border: none !important;
+        }
+        /* 兜底：如果JS动态设置内联height，也能匹配 */
+        .ad-slot[style*="height: 0"] {
+            border: none !important;
+        }
+  /* ========================= */
+
+  .phone { width:375px; max-width:100%; margin:0 auto; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08); transition:width .2s ease; }
+  .phone-head { padding:10px 14px; font-size:12px; color:#86868b; border-bottom:1px solid #f2f2f4; }
+  .ad-wrap { margin:12px; border:1px dashed #d2d2d7; border-radius:10px; min-height:2px; }
+
+  /* 拖动条 */
+  .slider-row {
+    width:375px; max-width:100%; margin:14px auto 0;
+    display:flex; align-items:center; gap:10px;
+    font-size:12px; color:#6e6e73;
+  }
+  .slider-row input[type=range] { flex:1; height:22px; accent-color:#ff6a3d; }
+  .slider-row .val {
+    min-width:48px; text-align:right; color:#1d1d1f;
+    font:12px/1 ui-monospace,Menlo,Consolas,monospace;
+  }
+
+  #verdict { width:375px; max-width:100%; margin:12px auto 0; padding:10px 14px; border-radius:10px; font-size:13px; font-weight:600; background:#e8e8ed; color:#6e6e73; }
+  #verdict.ok  { background:#e3f9e5; color:#1d7a35; }
+  #verdict.bad { background:#ffe5e3; color:#c0271b; }
+
+  .btns { width:375px; max-width:100%; margin:12px auto 0; display:flex; gap:8px; flex-wrap:wrap; }
+  button { flex:1 1 auto; padding:9px 12px; font-size:13px; border:0; border-radius:9px; background:#fff; color:#1d1d1f; box-shadow:0 1px 4px rgba(0,0,0,.08); cursor:pointer; }
+  button:active { transform:scale(.97); }
+  button.primary { background:#ff6a3d; color:#fff; }
+
+  #log { width:375px; max-width:100%; margin:12px auto 0; padding:12px 14px; height:300px; overflow:auto; background:#1d1d1f; color:#9be89b; border-radius:12px; font:12px/1.55 ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; word-break:break-all; }
+</style>
+<script src="https://970151336.github.io/app/static/js/MpKit-1.1.js"></script>
+</head>
+<body>
+
+<h1>原生广告占位 Demo · 滚动条 + MpKit 分流</h1>
+<p class="hint">拖动滑块改变子 div 宽度，实时看判定与滚动条；松手才发给原生。</p>
+
+<div class="phone">
+  <div class="phone-head">模拟容器 <span id="w">375</span>px</div>
+  <div class="ad-wrap">
+    <!-- ===== 你的结构 ===== -->
+    <div class="ad-slot">
+      <div style="width: 101%; height: 100%;">22222</div>
+    </div>
+    <!-- ================== -->
+  </div>
+</div>
+
+<div class="slider-row">
+  <span>子 div</span>
+  <input type="range" id="pct" min="0" max="200" step="1" value="101">
+  <span class="val" id="pctVal">101%</span>
+</div>
+
+<div id="verdict">尚未校验</div>
+
+<div class="btns">
+  <button class="primary" onclick="loadNativeAd()">加载广告</button>
+  <button onclick="shrink()">容器 300px</button>
+  <button onclick="grow()">容器 375px</button>
+  <button onclick="setPct(101)">改回 101%</button>
+</div>
+
+<div id="log">—— 就绪 ——</div>
+
+<script>
+var logBox = document.getElementById("log");
+
+function log(line) {
+  logBox.textContent += "\n" + line;
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+function fail(msg, say) {
+  say("✗ 拦截：" + msg);
+  return { ok:false, reason: msg };
+}
+
+/* ================= 四条判定 ================= */
+function checkAdSlot(el, silent) {
+  var say = silent ? function () {} : log;
+  say("—— 开始校验 ——");
+
+  // ① 有节点、有 ID
+  if (!el || el.nodeType !== 1) return fail("节点不存在", say);
+  if (!el.id) return fail("没有 ID，原生端找不到", say);
+  say("① ID = " + el.id + "   ✓");
+
+  var cs = getComputedStyle(el);
+
+  // ② overflow-x 允许滚动
+  var ox = cs.overflowX;
+  var oxOk = (ox === "scroll" || ox === "auto" || ox === "overlay");
+  say("② overflow-x = " + ox + (oxOk ? "   ✓" : "   ✗"));
+  if (cs.display === "none") return fail("display:none，量不到尺寸", say);
+  if (!oxOk) return fail("overflow-x=" + ox + "，不可滚动", say);
+
+  // ③ 子元素宽于父元素的内容区（clientWidth 不含滚动条）
+  var child = el.firstElementChild;
+  if (!child) return fail("没有子元素", say);
+
+  var parentW = el.clientWidth;
+  var childW  = child.getBoundingClientRect().width;
+  var wider = childW > parentW + 0.5;
+
+  say("③ 父内容区 " + parentW + " / 子宽 " + childW.toFixed(2) + (wider ? "   ✓" : "   ✗"));
+  if (parentW < 1) return fail("父元素宽度为 0", say);
+  if (!wider) return fail("子元素没有超出父级", say);
+
+  // ④ 实测可滚距离
+  var byScroll = el.scrollWidth - el.clientWidth;
+  var byGeom   = childW - parentW;
+  var scrollable = Math.max(byScroll, byGeom);
+
+  say("④ scrollWidth-clientWidth = " + byScroll + " / 几何差 = " + byGeom.toFixed(2));
+  say("   取较大值 = " + scrollable.toFixed(2) + (scrollable > 1 ? "   ✓" : "   ✗"));
+  if (scrollable <= 0) return fail("实测无横向滚动距离", say);
+
+  say("—— 全部通过 ——");
+  return {
+    ok: true,
+    width: el.offsetWidth,
+    clientWidth: el.clientWidth,
+    height: el.offsetHeight,
+    childWidth: Math.round(childW),
+    scrollable: Math.round(scrollable)
+  };
+}
+
+/* ================= 横幅 ================= */
+function showVerdict(info) {
+  var v = document.getElementById("verdict");
+  if (!info.ok) {
+    v.className = "bad";
+    v.textContent = "✗ 不通过：" + info.reason;
+    return;
+  }
+  v.className = "ok";
+  v.textContent = "✓ 通过 · 可视宽 " + info.clientWidth + "px · 可滚 " + info.scrollable + "px";
+}
+
+
+
+function hasMpKit() {
+  return typeof MpKit === "function" || typeof MpKit === "object";
+}
+
+// 模拟回填（和真实广告回调统一）
+function mockAdReturn(el, info) {
+  log("【模拟环境】执行模拟广告返回");
+  setTimeout(function () {
+    var h = 50 + Math.floor(Math.random() * 151);
+    applyAdHeight(h);
+    /* 不改父级属性：先隐藏原有占位子节点，再在父级下新增广告子 div（100%/100%），
+       占位节点隐藏后不参与纵向排版，广告子节点不会被挤到下面。 */
+    var placeholder = el.firstElementChild;
+    if (placeholder) placeholder.style.display = "none";
+    var adBox = document.createElement("div");
+    // 广告节点 ID 随机生成，避免复用固定 ID；复位时随广告节点一并移除
+    //adBox.id = "ad-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
+    adBox.style.cssText =
+      "height:" + h + "px;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;" +
+      "background:linear-gradient(135deg,#ff6a3d,#ff9a3d);color:#fff;font-size:13px;border-radius:8px;";
+    adBox.textContent = "模拟原生广告 " + info.clientWidth + "×" + h;
+    el.appendChild(adBox);
+    log("【模拟原生】回填高度 " + h + "px，广告节点 ID=" + adBox.id + "，现有子节点 " + el.children.length + " 个");
+  }, 600);
+}
+
+/* ================= 前端 -> 原生 ================= */
+function loadNativeAd() {
+
+  var el = adSlotEl;
+  var info = checkAdSlot(el, false);
+  showVerdict(info);
+
+  if (!info.ok) return false;
+
+  if (hasMpKit()) {
+    log("【真实环境】检测到 MpKit，调用 MpKit 加载原生广告");
+    // 这里按你 MpKit 约定自行调整参数
+    MpKit.loadNativeAd(el, {
+      success: function (adData) {
+        log("【MpKit 成功回调】" + JSON.stringify(adData));
+        // if (adData && adData.height) {
+        //   applyAdHeight(adData.height);
+        // }
+      },
+      fail: function (err) {
+        var cur = parseFloat(el.style.height);          
+        if (isNaN(cur) || cur <= 0){
+          log("【MpKit 失败】" + JSON.stringify(err) + "，降级模拟");
+          mockAdReturn(el, info);
+        }
+      }
+    });
+    return true;
+  } else {
+    log("【非 MpKit 真实环境，走模拟】");
+    mockAdReturn(el, info);
+    return true;
+  }
+}
+
+/* 父容器占位位：复位时整个移除、重新新建，ID 每次随机。
+   注意：原生端靠 ID 定位挂载节点，随机 ID 需原生每次按最新 ID 重新查找，否则会 null.style 报错。 */
+var adWrapEl = document.querySelector(".ad-wrap");
+var adSlotEl = document.querySelector(".ad-slot");
+
+/* 生成随机 ID */
+function randomSlotId() {
+  return "slot-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
+}
+
+/* ================= 原生 -> 前端 ================= */
+function applyAdHeight(h) {
+  var el = adSlotEl;
+  if (!el) return false;
+  var px = Math.max(0, Math.round(Number(h) || 0));
+  el.style.height = px + "px";
+  return true;
+}
+
+/* 复位：把红色这块（父容器 ad-slot）整个移除，重新新建一个父容器，ID 随机；
+   内部再放一个占位子 div。滑块拖动 / 切换容器 / 还原宽度等操作前先调用。 */
+function resetAdSlot() {
+  logBox.textContent = "";
+
+  var old = adSlotEl;
+  // 1. 移除旧父容器（连同旧广告、旧占位一起移除）
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+
+  // 2. 重新新建父容器，ID 随机
+  var pct = document.getElementById("pct").value;
+  var slot = document.createElement("div");
+  slot.className = "ad-slot";
+  slot.id = randomSlotId();
+  slot.style.height = "0px";
+  slot.dataset.intercept = "true";
+
+  // 3. 父容器内放一个占位子 div，宽度跟随当前滑块百分比，高度 100%
+  var placeholder = document.createElement("div");
+  placeholder.style.cssText = "width:" + pct + "%;height:100%;";
+  placeholder.textContent = "22222";
+  slot.appendChild(placeholder);
+
+  // 4. 挂回 .ad-wrap，并更新缓存引用
+  adWrapEl.appendChild(slot);
+  adSlotEl = slot;
+}
+
+/* ================= 拖动：只校验，不发原生 ================= */
+function preview() {
+  resetAdSlot();
+  var el = adSlotEl;
+  var info = checkAdSlot(el, true);
+  showVerdict(info);
+}
+
+function applyPct(v, silent) {
+  resetAdSlot();
+  var child = adSlotEl ? adSlotEl.firstElementChild : null;
+  if (!child) return;
+  child.style.width = v + "%";
+  document.getElementById("pctVal").textContent = v + "%";
+  preview();  // 只复位 + 校验，不加载广告
+}
+
+function setPct(v) {
+  document.getElementById("pct").value = v;
+  applyPct(v, false);
+}
+
+/* ================= 按钮 ================= */
+function setWidth(px) {
+  document.querySelector(".phone").style.width = px + "px";
+  document.getElementById("w").textContent = px;
+}
+
+function shrink() { resetAdSlot(); setWidth(300); log("—— 容器改为 300px ——"); preview(); }
+function grow()   { resetAdSlot(); setWidth(375); log("—— 容器改为 375px ——"); preview(); }
+
+/* ================= 滑块事件 ================= */
+var pctEl = document.getElementById("pct");
+pctEl.addEventListener("input",  function () { applyPct(this.value, true);  });  // 拖动中：复位 + 只校验
+pctEl.addEventListener("change", function () { applyPct(this.value, false); });  // 松手：复位 + 只校验
+
+/* 页面初次进入：只复位占位，不自动加载广告，等待用户点击「加载广告」 */
+resetAdSlot();
+</script>
+</body>
+</html>
