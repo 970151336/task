@@ -95,7 +95,7 @@ function hasMpKit() {
 }
 
 /* 模拟广告回填：与真实原生回调路径对齐，便于无原生环境调试；600ms 模拟原生异步返回。 */
-function mockAdReturn(el) {
+function mockAdReturn(el,msg='') {
   log("【模拟环境】执行模拟广告返回");
   setTimeout(function () {
     // 期间若已复位/重建 slot，丢弃过期回调，避免广告串到新节点
@@ -114,8 +114,9 @@ function mockAdReturn(el) {
     var bg = randomGradient();
     adBox.style.cssText =
       "height:" + h + "px;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;" +
-      "background:" + bg + ";color:#fff;font-size:13px;border-radius:8px;";
-    adBox.textContent = "模拟原生广告 " + el.clientWidth + "×" + h;
+      "background:" + bg + ";color:#fff;font-size:13px;border-radius:8px;" +
+      "white-space:pre-line;text-align:center;line-height:1.4;padding:6px 10px;";
+    adBox.textContent = "模拟原生广告 " + el.clientWidth + "×" + h + (msg ? "\n" + msg : "");
     el.appendChild(adBox);
     log("【模拟原生】回填高度 " + h + "px，现有子节点 " + el.children.length + " 个");
   }, 600);
@@ -146,7 +147,7 @@ function loadNativeAd() {
         var cur = parseFloat(el.style.height);
         if (isNaN(cur) || cur <= 0) {
           log("【MpKit 失败】" + JSON.stringify(err) + "，降级模拟");
-          mockAdReturn(el);
+          mockAdReturn(el,err.message);
         }
       }
     });
