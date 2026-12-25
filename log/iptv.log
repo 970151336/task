@@ -1,12 +1,12 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-25T06:05:47+08:00",
-  "message": "成功：8 个源可用，555 条流通过测活，输出 513 个频道",
-  "total": 2509,
-  "valid": 555,
-  "count": 513,
-  "elapsed": 39.0,
+  "at": "2026-12-26T06:02:00+08:00",
+  "message": "成功：8 个源可用，546 条流通过测活，输出 506 个频道",
+  "total": 2501,
+  "valid": 546,
+  "count": 506,
+  "elapsed": 34.4,
   "sources": [
     {
       "name": "YueChan-ipv4",
@@ -36,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 320
+      "channels": 316
     },
     {
       "name": "vbskycn-ipv6",
@@ -50,34 +50,42 @@
     }
   ],
   "kind_stats": {
-    "hls": 391,
-    "ts": 2,
-    "video": 162,
-    "err_TimeoutError": 511,
-    "hls_dead": 67,
+    "hls": 381,
+    "ts": 1,
+    "hls_dead": 65,
+    "video": 164,
+    "err_TimeoutError": 492,
     "text": 31,
     "http_504": 1,
     "err_ClientConnectorDNSError": 240,
-    "http_403": 390,
+    "http_403": 389,
     "http_401": 1,
     "unknown": 1,
+    "http_404": 137,
     "http_302": 20,
-    "http_404": 134,
-    "err_ClientConnectorError": 372,
-    "empty": 5,
+    "err_ClientConnectorError": 386,
+    "empty": 4,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
     "http_418": 9,
-    "html": 23,
-    "http_502": 23,
+    "html": 21,
+    "http_502": 24,
     "http_400": 3,
     "http_523": 4,
     "http_409": 1,
+    "http_429": 2,
     "http_304": 1,
+    "err_TooManyRedirects": 6,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
   },
   "rejected": [
+    {
+      "name": "寰宇新闻",
+      "url": "https://hrtv.118138.xyz/hr/5a-w5a6H5paw6Ze7.m3u8",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
     {
       "name": "TVB星河",
       "url": "https://cdn3.indevs.in/stream/live/tvbxh/",
@@ -133,8 +141,8 @@
       "note": "HLS分片不可播"
     },
     {
-      "name": "嘉佳卡通",
-      "url": "http://120.198.86.186:9901/tsfile/live/1053_1.m3u8?key=txiptv&playlive=1&authid=0",
+      "name": "CCTV-16 奥林匹克",
+      "url": "http://183.129.255.66:8480/hls/17/index.m3u8",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },
@@ -249,12 +257,6 @@
     {
       "name": "翡翠台",
       "url": "http://r.jdshipin.com/62WM7",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "翡翠台",
-      "url": "http://r.jdshipin.com/n90gt",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     }
