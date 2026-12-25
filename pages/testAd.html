@@ -65,8 +65,8 @@
   <div class="phone-head">模拟容器 <span id="w">375</span>px</div>
   <div class="ad-wrap">
     <!-- ===== 你的结构 ===== -->
-    <div class="ad-slot">
-      <div style="width: 101%; height: 100%;">22222</div>
+    <div class="ad-slot" data-intercept="true">
+      <div style="width: 101%; height: 100%;"></div>
     </div>
     <!-- ================== -->
   </div>
@@ -182,11 +182,10 @@ function mockAdReturn(el, info) {
     var placeholder = el.firstElementChild;
     if (placeholder) placeholder.style.display = "none";
     var adBox = document.createElement("div");
-    // 广告节点 ID 随机生成，避免复用固定 ID；复位时随广告节点一并移除
-    //adBox.id = "ad-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
+    var bg = randomGradient();
     adBox.style.cssText =
       "height:" + h + "px;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;" +
-      "background:linear-gradient(135deg,#ff6a3d,#ff9a3d);color:#fff;font-size:13px;border-radius:8px;";
+      "background:" + bg + ";color:#fff;font-size:13px;border-radius:8px;";
     adBox.textContent = "模拟原生广告 " + info.clientWidth + "×" + h;
     el.appendChild(adBox);
     log("【模拟原生】回填高度 " + h + "px，广告节点 ID=" + adBox.id + "，现有子节点 " + el.children.length + " 个");
@@ -238,6 +237,13 @@ function randomSlotId() {
   return "slot-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
 }
 
+/* 生成随机渐变色（相邻色相，白字始终可读） */
+function randomGradient() {
+  var hue = Math.floor(Math.random() * 360);
+  var hue2 = (hue + 25 + Math.floor(Math.random() * 45)) % 360;
+  return "linear-gradient(135deg,hsl(" + hue + ",85%,58%),hsl(" + hue2 + ",85%,48%))";
+}
+
 /* ================= 原生 -> 前端 ================= */
 function applyAdHeight(h) {
   var el = adSlotEl;
@@ -262,12 +268,13 @@ function resetAdSlot() {
   slot.className = "ad-slot";
   slot.id = randomSlotId();
   slot.style.height = "0px";
+  slot.style.background = randomGradient();
   slot.dataset.intercept = "true";
 
   // 3. 父容器内放一个占位子 div，宽度跟随当前滑块百分比，高度 100%
   var placeholder = document.createElement("div");
   placeholder.style.cssText = "width:" + pct + "%;height:100%;";
-  placeholder.textContent = "22222";
+  placeholder.textContent = "";
   slot.appendChild(placeholder);
 
   // 4. 挂回 .ad-wrap，并更新缓存引用
