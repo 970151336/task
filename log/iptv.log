@@ -1,17 +1,17 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-21T04:38:21+08:00",
-  "message": "成功：8 个源可用，497 条流通过测活，输出 468 个频道",
-  "total": 2456,
-  "valid": 497,
-  "count": 468,
-  "elapsed": 31.2,
+  "at": "2026-12-25T06:05:47+08:00",
+  "message": "成功：8 个源可用，555 条流通过测活，输出 513 个频道",
+  "total": 2509,
+  "valid": 555,
+  "count": 513,
+  "elapsed": 39.0,
   "sources": [
     {
       "name": "YueChan-ipv4",
       "ok": true,
-      "channels": 100
+      "channels": 160
     },
     {
       "name": "suxuang-ipv4",
@@ -36,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 329
+      "channels": 320
     },
     {
       "name": "vbskycn-ipv6",
@@ -50,27 +50,29 @@
     }
   ],
   "kind_stats": {
-    "hls_dead": 83,
-    "text": 28,
-    "hls": 335,
-    "err_ClientConnectorDNSError": 235,
-    "http_403": 391,
+    "hls": 391,
+    "ts": 2,
+    "video": 162,
+    "err_TimeoutError": 511,
+    "hls_dead": 67,
+    "text": 31,
+    "http_504": 1,
+    "err_ClientConnectorDNSError": 240,
+    "http_403": 390,
     "http_401": 1,
-    "err_TimeoutError": 508,
+    "unknown": 1,
     "http_302": 20,
-    "http_404": 136,
-    "err_ClientConnectorError": 370,
-    "empty": 3,
+    "http_404": 134,
+    "err_ClientConnectorError": 372,
+    "empty": 5,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
     "http_418": 9,
-    "html": 22,
+    "html": 23,
     "http_502": 23,
     "http_400": 3,
-    "unknown": 3,
-    "http_523": 5,
+    "http_523": 4,
     "http_409": 1,
-    "video": 162,
     "http_304": 1,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
@@ -131,8 +133,8 @@
       "note": "HLS分片不可播"
     },
     {
-      "name": "文成综合",
-      "url": "http://l.cztvcloud.com/channels/lantian/SXwencheng1/720p.m3u8",
+      "name": "嘉佳卡通",
+      "url": "http://120.198.86.186:9901/tsfile/live/1053_1.m3u8?key=txiptv&playlive=1&authid=0",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },
