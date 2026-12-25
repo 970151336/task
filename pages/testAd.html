@@ -10,38 +10,13 @@
   h1 { font-size:17px; margin:0 0 6px; }
   .hint { color:#86868b; font-size:12px; margin:0 0 14px; }
 
-  /* ===== 你的结构，原样 ===== */
-  .ad-slot { overflow: scroll; 
-    /*overflow-y: hidden; */
-    -webkit-overflow-scrolling: touch; height: 0px;}
-          /* 针对 WebKit 内核浏览器（Chrome、Safari 等） */
-        .ad-slot::-webkit-scrollbar {
-            display: none; /* 隐藏滚动条 */
-        }
-
-        /* 核心修复：匹配静态height:0的#ad，移除边框 */
-        .ad-slot:where(:not([style])) {
-            border: none !important;
-        }
-        /* 兜底：如果JS动态设置内联height，也能匹配 */
-        .ad-slot[style*="height: 0"] {
-            border: none !important;
-        }
-          .ad-slot1 { overflow: scroll; 
-    -webkit-overflow-scrolling: touch; height: 0px;}
-          /* 针对 WebKit 内核浏览器（Chrome、Safari 等） */
-        .ad-slot1::-webkit-scrollbar {
-            display: none; /* 隐藏滚动条 */
-        }
-
-        /* 核心修复：匹配静态height:0的#ad，移除边框 */
-        .ad-slot1:where(:not([style])) {
-            border: none !important;
-        }
-        /* 兜底：如果JS动态设置内联height，也能匹配 */
-        .ad-slot1[style*="height: 0"] {
-            border: none !important;
-        }
+  /* ===== 广告位结构 =====
+     父容器 height:0 不占版面，overflow:scroll 保留横向滚动能力，
+     供原生端拦截（data-intercept）与 checkAdSlot 校验；
+     广告回填后由 applyAdHeight() 动态撑开高度。 */
+  .ad-slot { overflow: scroll; -webkit-overflow-scrolling: touch; height: 0px;}
+  /* 针对 WebKit 内核浏览器（Chrome、Safari 等）：隐藏滚动条，滚动能力仍在 */
+  .ad-slot::-webkit-scrollbar { display: none; }
   /* ========================= */
 
   .phone { width:375px; max-width:100%; margin:0 auto; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08); transition:width .2s ease; }
@@ -76,21 +51,18 @@
 <body>
 
 <h1>原生广告占位 Demo · 滚动条 + MpKit 分流</h1>
-<p class="hint">拖动滑块改变子 div 宽度，实时看判定与滚动条；松手才发给原生。</p>
+<p class="hint">拖动滑块改变子 div 宽度，实时复位并校验；点「加载广告」才发给原生。</p>
 
 <div class="phone">
   <div class="phone-head">模拟容器 <span id="w">375</span>px</div>
   <div class="ad-wrap">
-    <!-- ===== 你的结构 ===== -->
-    <div class="ad-slot"  id="homeAd" data-intercept="true">
-      <div style="width: 101%; height: 100%;"></div>
-    </div>
-    <!-- ================== -->
-  </div>
-    <div class="ad-wrap">
-    <!-- ===== 你的结构 ===== -->
-    <div class="ad-slot1"  id="homeAd1" data-intercept="true">
-      <div style="width: 101%; height: 100%;"></div>
+    <!-- ===== 广告位静态结构 =====
+         data-intercept="true" 供原生端识别拦截；
+         子 div 宽 101% 制造横向溢出，文字 "Ad loading..." 撑出绘制内容，
+         保证零高度父容器在 iOS 上也能建立滚动容器。
+         页面初始化后由 resetAdSlot() 重建并赋予随机 ID。 -->
+    <div class="ad-slot" data-intercept="true">
+      <div style="width: 101%; height: 100%;">Ad loading...</div>
     </div>
     <!-- ================== -->
   </div>
@@ -121,19 +93,20 @@ function log(line) {
   logBox.scrollTop = logBox.scrollHeight;
 }
 
-function fail(msg, say) {
-  say("✗ 拦截：" + msg);
-  return { ok:false, reason: msg };
-}
-
-/* ================= 四条判定 ================= */
-function checkAdSlot(el, silent) {
-  var say = silent ? function () {} : log;
+/* ================= 通用广告位校验 =================
+   只依赖传入的 el，不写死页面日志；onStep 可选（传 log 可输出逐条过程）。
+   返回统一结构：{ ok:true, clientWidth, scrollable, ... } 或 { ok:false, reason } */
+function checkAdSlot(el, onStep) {
+  var say = typeof onStep === "function" ? onStep : function () {};
+  var no = function (reason) {
+    say("✗ 拦截：" + reason);
+    return { ok: false, reason: reason };
+  };
   say("—— 开始校验 ——");
 
   // ① 有节点、有 ID
-  if (!el || el.nodeType !== 1) return fail("节点不存在", say);
-  if (!el.id) return fail("没有 ID，原生端找不到", say);
+  if (!el || el.nodeType !== 1) return no("节点不存在");
+  if (!el.id) return no("没有 ID，原生端找不到");
   say("① ID = " + el.id + "   ✓");
 
   var cs = getComputedStyle(el);
@@ -142,20 +115,28 @@ function checkAdSlot(el, silent) {
   var ox = cs.overflowX;
   var oxOk = (ox === "scroll" || ox === "auto" || ox === "overlay");
   say("② overflow-x = " + ox + (oxOk ? "   ✓" : "   ✗"));
-  if (cs.display === "none") return fail("display:none，量不到尺寸", say);
-  if (!oxOk) return fail("overflow-x=" + ox + "，不可滚动", say);
+  if (cs.display === "none") return no("display:none，量不到尺寸");
+  if (!oxOk) return no("overflow-x=" + ox + "，不可滚动");
 
-  // ③ 子元素宽于父元素的内容区（clientWidth 不含滚动条）
+  // ③ 子元素有高度或有内容，且宽于父元素的内容区（clientWidth 不含滚动条）
   var child = el.firstElementChild;
-  if (!child) return fail("没有子元素", say);
+  if (!child) return no("没有子元素");
+  // 父容器 height:0 时，子元素 height:100% 也为 0，量高度无效；
+  // 因此「有高度 或 有非空白文本」满足其一即可，全无则 iOS 建不了滚动容器。
+  // 注：若以后改成纯图片/图标占位，需放宽此条（如同时判断 child.children.length）。
+  var childRect = child.getBoundingClientRect();
+  var hasContent = !!child.textContent && !!child.textContent.trim();
+  if (!(childRect.height > 0 || hasContent)) {
+    return no("子元素既没有高度也没有内容，iOS 无法创建滚动容器");
+  }
 
   var parentW = el.clientWidth;
-  var childW  = child.getBoundingClientRect().width;
+  var childW  = childRect.width;
   var wider = childW > parentW + 0.5;
 
   say("③ 父内容区 " + parentW + " / 子宽 " + childW.toFixed(2) + (wider ? "   ✓" : "   ✗"));
-  if (parentW < 1) return fail("父元素宽度为 0", say);
-  if (!wider) return fail("子元素没有超出父级", say);
+  if (parentW < 1) return no("父元素宽度为 0");
+  if (!wider) return no("子元素没有超出父级");
 
   // ④ 实测可滚距离
   var byScroll = el.scrollWidth - el.clientWidth;
@@ -163,8 +144,8 @@ function checkAdSlot(el, silent) {
   var scrollable = Math.max(byScroll, byGeom);
 
   say("④ scrollWidth-clientWidth = " + byScroll + " / 几何差 = " + byGeom.toFixed(2));
-  say("   取较大值 = " + scrollable.toFixed(2) + (scrollable > 1 ? "   ✓" : "   ✗"));
-  if (scrollable <= 0) return fail("实测无横向滚动距离", say);
+  say("   取较大值 = " + scrollable.toFixed(2) + (scrollable > 0 ? "   ✓" : "   ✗"));
+  if (scrollable <= 0) return no("实测无横向滚动距离");
 
   say("—— 全部通过 ——");
   return {
@@ -191,36 +172,47 @@ function showVerdict(info) {
 
 
 
+/* 检测 MpKit 原生 SDK 是否可用：只认能调用 loadNativeAd 的对象，
+   避免 MpKit 为 null（typeof null === "object"）或 CDN 异常时误判而报错 */
 function hasMpKit() {
-  return typeof MpKit === "function" || typeof MpKit === "object";
+  return typeof MpKit === "function" ||
+    (typeof MpKit === "object" && MpKit !== null && typeof MpKit.loadNativeAd === "function");
 }
 
-// 模拟回填（和真实广告回调统一）
+/* 模拟广告回填：与真实原生回调路径对齐，便于无原生环境调试。
+   info 来自 checkAdSlot，用于显示可视宽度；600ms 模拟原生异步返回。 */
 function mockAdReturn(el, info) {
   log("【模拟环境】执行模拟广告返回");
   setTimeout(function () {
+    // 期间若已复位/重建 slot，丢弃过期回调，避免广告串到新节点
+    if (el !== adSlotEl) return;
     var h = 50 + Math.floor(Math.random() * 151);
     applyAdHeight(h);
-    /* 不改父级属性：先隐藏原有占位子节点，再在父级下新增广告子 div（100%/100%），
+    /* 不改父级属性：先隐藏原有占位子节点，再在父级下追加广告子 div（100%/100%），
        占位节点隐藏后不参与纵向排版，广告子节点不会被挤到下面。 */
     var placeholder = el.firstElementChild;
     if (placeholder) placeholder.style.display = "none";
+    // 清理上一次模拟回填的广告，防止重复点击「加载广告」叠加多个广告块
+    var oldAds = el.querySelectorAll(".mock-ad");
+    for (var i = 0; i < oldAds.length; i++) oldAds[i].remove();
     var adBox = document.createElement("div");
+    adBox.className = "mock-ad";
     var bg = randomGradient();
     adBox.style.cssText =
       "height:" + h + "px;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;" +
       "background:" + bg + ";color:#fff;font-size:13px;border-radius:8px;";
     adBox.textContent = "模拟原生广告 " + info.clientWidth + "×" + h;
     el.appendChild(adBox);
-    log("【模拟原生】回填高度 " + h + "px，广告节点 ID=" + adBox.id + "，现有子节点 " + el.children.length + " 个");
+    log("【模拟原生】回填高度 " + h + "px，现有子节点 " + el.children.length + " 个");
   }, 600);
 }
 
-/* ================= 前端 -> 原生 ================= */
+/* ================= 前端 -> 原生 =================
+   流程：校验当前 adSlotEl → 有 MpKit 发原生请求，否则走模拟 →
+   原生 fail 且尚未回填高度时降级模拟（普通浏览器 DevTools 即走此路径）。 */
 function loadNativeAd() {
-
   var el = adSlotEl;
-  var info = checkAdSlot(el, false);
+  var info = checkAdSlot(el, log);
   showVerdict(info);
 
   if (!info.ok) return false;
@@ -230,14 +222,14 @@ function loadNativeAd() {
     // 这里按你 MpKit 约定自行调整参数
     MpKit.loadNativeAd(el, {
       success: function (adData) {
+        if (el !== adSlotEl) return;  // 过期回调，slot 已被复位
         log("【MpKit 成功回调】" + JSON.stringify(adData));
-        // if (adData && adData.height) {
-        //   applyAdHeight(adData.height);
-        // }
       },
       fail: function (err) {
-        var cur = parseFloat(el.style.height);          
-        if (isNaN(cur) || cur <= 0){
+        if (el !== adSlotEl) return;  // 过期回调，slot 已被复位
+        // 只在前台尚未回填高度时降级模拟；MpKit 内部可能二次调用 fail，避免重复模拟
+        var cur = parseFloat(el.style.height);
+        if (isNaN(cur) || cur <= 0) {
           log("【MpKit 失败】" + JSON.stringify(err) + "，降级模拟");
           mockAdReturn(el, info);
         }
@@ -251,11 +243,10 @@ function loadNativeAd() {
   }
 }
 
-/* 父容器占位位：复位时整个移除、重新新建，ID 每次随机。
+/* 父容器占位位缓存引用：复位时移除旧节点、新建并替换 adSlotEl。
    注意：原生端靠 ID 定位挂载节点，随机 ID 需原生每次按最新 ID 重新查找，否则会 null.style 报错。 */
 var adWrapEl = document.querySelector(".ad-wrap");
 var adSlotEl = document.querySelector(".ad-slot");
-var adSlotEl1 = document.querySelector(".ad-slot1");
 
 /* 生成随机 ID */
 function randomSlotId() {
@@ -278,8 +269,9 @@ function applyAdHeight(h) {
   return true;
 }
 
-/* 复位：把红色这块（父容器 ad-slot）整个移除，重新新建一个父容器，ID 随机；
-   内部再放一个占位子 div。滑块拖动 / 切换容器 / 还原宽度等操作前先调用。 */
+/* 复位：移除旧父容器（连同旧广告和旧占位），重新建一个 ad-slot：
+   随机 ID、零高度、随机背景、data-intercept="true"，内部放一个带文字的占位子 div。
+   滑块拖动 / 切换容器 / 还原宽度前调用；注意会清空日志，调用方需在其后写日志。 */
 function resetAdSlot() {
   logBox.textContent = "";
 
@@ -299,7 +291,7 @@ function resetAdSlot() {
   // 3. 父容器内放一个占位子 div，宽度跟随当前滑块百分比，高度 100%
   var placeholder = document.createElement("div");
   placeholder.style.cssText = "width:" + pct + "%;height:100%;";
-  placeholder.textContent = "";
+  placeholder.textContent = "Ad loading...";
   slot.appendChild(placeholder);
 
   // 4. 挂回 .ad-wrap，并更新缓存引用
@@ -307,26 +299,27 @@ function resetAdSlot() {
   adSlotEl = slot;
 }
 
-/* ================= 拖动：只校验，不发原生 ================= */
+/* ================= 拖动：复位 + 只校验，不发原生 =================
+   preview() 只做校验与展示，不负责复位；复位由调用方设完参数后统一执行，
+   避免重复重建节点，也避免把调用方刚写的日志清掉。 */
 function preview() {
-  resetAdSlot();
   var el = adSlotEl;
-  var info = checkAdSlot(el, true);
+  var info = checkAdSlot(el);
   showVerdict(info);
 }
 
-function applyPct(v, silent) {
+function applyPct(v) {
   resetAdSlot();
   var child = adSlotEl ? adSlotEl.firstElementChild : null;
   if (!child) return;
   child.style.width = v + "%";
   document.getElementById("pctVal").textContent = v + "%";
-  preview();  // 只复位 + 校验，不加载广告
+  preview();  // 只校验，不加载广告
 }
 
 function setPct(v) {
   document.getElementById("pct").value = v;
-  applyPct(v, false);
+  applyPct(v);
 }
 
 /* ================= 按钮 ================= */
@@ -335,24 +328,18 @@ function setWidth(px) {
   document.getElementById("w").textContent = px;
 }
 
+/* 切换容器宽度：先复位，再改宽度、写日志、校验，保证日志不被复位清掉 */
 function shrink() { resetAdSlot(); setWidth(300); log("—— 容器改为 300px ——"); preview(); }
 function grow()   { resetAdSlot(); setWidth(375); log("—— 容器改为 375px ——"); preview(); }
 
 /* ================= 滑块事件 ================= */
 var pctEl = document.getElementById("pct");
-pctEl.addEventListener("input",  function () { applyPct(this.value, true);  });  // 拖动中：复位 + 只校验
-pctEl.addEventListener("change", function () { applyPct(this.value, false); });  // 松手：复位 + 只校验
+pctEl.addEventListener("input",  function () { applyPct(this.value); });  // 拖动中：复位 + 只校验
+pctEl.addEventListener("change", function () { applyPct(this.value); });  // 松手：复位 + 只校验
 
 /* 页面初次进入：只复位占位，不自动加载广告，等待用户点击「加载广告」 */
-// resetAdSlot();
-MpKit.loadNativeAd(adSlotEl1, {
-      success: function (adData) {
+resetAdSlot();
 
-      },
-      fail: function (err) {
-
-      }
-    });
 </script>
 </body>
 </html>
