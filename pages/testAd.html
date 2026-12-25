@@ -27,6 +27,21 @@
         .ad-slot[style*="height: 0"] {
             border: none !important;
         }
+          .ad-slot1 { overflow: scroll; 
+    -webkit-overflow-scrolling: touch; height: 0px;}
+          /* 针对 WebKit 内核浏览器（Chrome、Safari 等） */
+        .ad-slot1::-webkit-scrollbar {
+            display: none; /* 隐藏滚动条 */
+        }
+
+        /* 核心修复：匹配静态height:0的#ad，移除边框 */
+        .ad-slot1:where(:not([style])) {
+            border: none !important;
+        }
+        /* 兜底：如果JS动态设置内联height，也能匹配 */
+        .ad-slot1[style*="height: 0"] {
+            border: none !important;
+        }
   /* ========================= */
 
   .phone { width:375px; max-width:100%; margin:0 auto; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08); transition:width .2s ease; }
@@ -68,6 +83,13 @@
   <div class="ad-wrap">
     <!-- ===== 你的结构 ===== -->
     <div class="ad-slot"  id="homeAd" data-intercept="true">
+      <div style="width: 101%; height: 100%;"></div>
+    </div>
+    <!-- ================== -->
+  </div>
+    <div class="ad-wrap">
+    <!-- ===== 你的结构 ===== -->
+    <div class="ad-slot1"  id="homeAd1" data-intercept="true">
       <div style="width: 101%; height: 100%;"></div>
     </div>
     <!-- ================== -->
@@ -233,6 +255,7 @@ function loadNativeAd() {
    注意：原生端靠 ID 定位挂载节点，随机 ID 需原生每次按最新 ID 重新查找，否则会 null.style 报错。 */
 var adWrapEl = document.querySelector(".ad-wrap");
 var adSlotEl = document.querySelector(".ad-slot");
+var adSlotEl1 = document.querySelector(".ad-slot1");
 
 /* 生成随机 ID */
 function randomSlotId() {
@@ -322,6 +345,14 @@ pctEl.addEventListener("change", function () { applyPct(this.value, false); }); 
 
 /* 页面初次进入：只复位占位，不自动加载广告，等待用户点击「加载广告」 */
 // resetAdSlot();
+MpKit.loadNativeAd(adSlotEl1, {
+      success: function (adData) {
+
+      },
+      fail: function (err) {
+
+      }
+    });
 </script>
 </body>
 </html>
