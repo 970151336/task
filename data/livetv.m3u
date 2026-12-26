@@ -1,6 +1,6 @@
 #EXTM3U
 # 由 fetch-live.yml 聚合生成 · 数据源：akiralereal/iptv 公开 M3U
-# 生成时间：2026-12-26T06:09:59+08:00
+# 生成时间：2026-12-27T05:05:10+08:00
 
 #EXTINF:-1 group-title="体育",ACCDN
 https://raycom-accdn-firetv.amagi.tv/1080p-cc/index.m3u8
