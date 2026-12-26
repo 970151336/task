@@ -1,12 +1,12 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-26T06:02:00+08:00",
-  "message": "成功：8 个源可用，546 条流通过测活，输出 506 个频道",
-  "total": 2501,
-  "valid": 546,
-  "count": 506,
-  "elapsed": 34.4,
+  "at": "2026-12-27T05:00:51+08:00",
+  "message": "成功：8 个源可用，517 条流通过测活，输出 481 个频道",
+  "total": 2493,
+  "valid": 517,
+  "count": 481,
+  "elapsed": 33.8,
   "sources": [
     {
       "name": "YueChan-ipv4",
@@ -36,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 316
+      "channels": 303
     },
     {
       "name": "vbskycn-ipv6",
@@ -50,42 +50,36 @@
     }
   ],
   "kind_stats": {
-    "hls": 381,
-    "ts": 1,
-    "hls_dead": 65,
-    "video": 164,
-    "err_TimeoutError": 492,
+    "hls": 377,
+    "ts": 2,
+    "video": 138,
+    "hls_dead": 91,
     "text": 31,
     "http_504": 1,
+    "err_ClientConnectorError": 373,
     "err_ClientConnectorDNSError": 240,
-    "http_403": 389,
+    "http_403": 390,
     "http_401": 1,
     "unknown": 1,
-    "http_404": 137,
+    "err_TimeoutError": 505,
     "http_302": 20,
-    "err_ClientConnectorError": 386,
-    "empty": 4,
+    "http_404": 134,
+    "empty": 2,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
     "http_418": 9,
-    "html": 21,
+    "html": 19,
     "http_502": 24,
     "http_400": 3,
     "http_523": 4,
     "http_409": 1,
-    "http_429": 2,
+    "http_429": 3,
     "http_304": 1,
     "err_TooManyRedirects": 6,
     "err_ServerDisconnectedError": 1,
     "http_410": 2
   },
   "rejected": [
-    {
-      "name": "寰宇新闻",
-      "url": "https://hrtv.118138.xyz/hr/5a-w5a6H5paw6Ze7.m3u8",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
     {
       "name": "TVB星河",
       "url": "https://cdn3.indevs.in/stream/live/tvbxh/",
@@ -143,6 +137,24 @@
     {
       "name": "CCTV-16 奥林匹克",
       "url": "http://183.129.255.66:8480/hls/17/index.m3u8",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "CCTV-17 农业农村",
+      "url": "http://183.129.255.66:8480/hls/18/index.m3u8",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "安徽卫视",
+      "url": "http://221.226.51.220:50081/newlive/live/hls/36/live.m3u8",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "文成综合",
+      "url": "http://l.cztvcloud.com/channels/lantian/SXwencheng1/720p.m3u8",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },
@@ -245,18 +257,6 @@
     {
       "name": "翡翠台",
       "url": "http://r.jdshipin.com/qClQf",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "翡翠台",
-      "url": "http://r.jdshipin.com/qrfbg",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "翡翠台",
-      "url": "http://r.jdshipin.com/62WM7",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     }
