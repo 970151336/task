@@ -1,12 +1,12 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-28T05:31:00+08:00",
-  "message": "成功：8 个源可用，552 条流通过测活，输出 510 个频道",
-  "total": 2494,
-  "valid": 552,
-  "count": 510,
-  "elapsed": 37.9,
+  "at": "2026-12-29T09:11:29+08:00",
+  "message": "成功：8 个源可用，542 条流通过测活，输出 503 个频道",
+  "total": 2502,
+  "valid": 542,
+  "count": 503,
+  "elapsed": 32.4,
   "sources": [
     {
       "name": "YueChan-ipv4",
@@ -36,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 306
+      "channels": 329
     },
     {
       "name": "vbskycn-ipv6",
@@ -50,23 +50,24 @@
     }
   ],
   "kind_stats": {
-    "hls": 412,
-    "ts": 2,
-    "err_TimeoutError": 511,
-    "video": 138,
-    "hls_dead": 61,
-    "text": 31,
+    "hls": 390,
+    "ts": 4,
+    "video": 148,
+    "hls_dead": 64,
     "http_504": 2,
     "err_ClientConnectorDNSError": 240,
-    "http_403": 385,
     "http_401": 1,
     "unknown": 1,
+    "err_TimeoutError": 499,
+    "http_403": 379,
     "http_302": 20,
-    "http_404": 130,
-    "err_ClientConnectorError": 370,
+    "http_404": 134,
+    "err_ClientConnectorError": 373,
+    "text": 44,
     "empty": 3,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
+    "err_ServerDisconnectedError": 14,
     "http_418": 9,
     "html": 21,
     "http_502": 23,
@@ -76,7 +77,6 @@
     "http_429": 1,
     "http_304": 1,
     "err_TooManyRedirects": 6,
-    "err_ServerDisconnectedError": 1,
     "http_410": 2
   },
   "rejected": [
@@ -97,12 +97,6 @@
       "url": "https://cdn3.indevs.in/stream/live/typd/",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
-    },
-    {
-      "name": "星影台",
-      "url": "http://173.208.234.146/live/nowxy.m3u8",
-      "kind": "text",
-      "note": "纯文本非播放列表"
     },
     {
       "name": "Astro AOD",
@@ -131,12 +125,6 @@
     {
       "name": "Tennis Channel",
       "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8?ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdprconsent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.usprivacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.coppa=0&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "CCTV-16 奥林匹克",
-      "url": "http://183.129.255.66:8480/hls/17/index.m3u8",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },
@@ -257,6 +245,18 @@
     {
       "name": "翡翠台",
       "url": "http://r.jdshipin.com/n90gt",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "翡翠台",
+      "url": "http://r.jdshipin.com/GeWKr",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "明珠台",
+      "url": "http://r.jdshipin.com/ZQ4kN",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     }
