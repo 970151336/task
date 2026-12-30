@@ -17,6 +17,21 @@
   .ad-slot { overflow: scroll; -webkit-overflow-scrolling: touch; height: 0px;}
   /* 针对 WebKit 内核浏览器（Chrome、Safari 等）：隐藏滚动条，滚动能力仍在 */
   .ad-slot::-webkit-scrollbar { display: none; }
+
+
+        .ad-slot {
+            background-color: #E8F4F8;
+            border: 1px solid #DCEFF7;
+            border-radius: 8px;
+        }
+        /* 核心修复：匹配静态height:0的#ad，移除边框 */
+        .ad-slot:where(:not([style])) {
+            border: none !important;
+        }
+        /* 兜底：如果JS动态设置内联height，也能匹配 */
+        .ad-slot[style*="height: 0"] {
+            border: none !important;
+        }
   /* ========================= */
 
   .phone { width:375px; max-width:100%; margin:0 auto; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08); transition:width .2s ease; }
