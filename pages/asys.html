@@ -37,6 +37,17 @@
   .phone { width:375px; max-width:100%; margin:0 auto; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08); transition:width .2s ease; }
   .phone-head { padding:10px 14px; font-size:12px; color:#86868b; border-bottom:1px solid #f2f2f4; }
 
+  /* 延时滑块 */
+  .slider-row {
+    width:375px; max-width:100%; margin:14px auto 0;
+    display:flex; align-items:center; gap:10px;
+    font-size:12px; color:#6e6e73;
+  }
+  .slider-row input[type=range] { flex:1; height:22px; accent-color:#ff6a3d; }
+  .slider-row .val {
+    min-width:52px; text-align:right; color:#1d1d1f;
+    font:12px/1 ui-monospace,Menlo,Consolas,monospace;
+  }
 
   .btns { width:375px; max-width:100%; margin:12px auto 0; display:flex; gap:8px; flex-wrap:wrap; }
   button { flex:1 1 auto; padding:9px 12px; font-size:13px; border:0; border-radius:9px; background:#fff; color:#1d1d1f; box-shadow:0 1px 4px rgba(0,0,0,.08); cursor:pointer; }
@@ -50,7 +61,7 @@
 <body>
 
 <h1>原生广告占位 Demo · 滚动条 + MpKit 分流</h1>
-<p class="hint">点「加载广告」由 MpKit 内部校验并发给原生。</p>
+<p class="hint">拖动滑块设置加载延时（0~2 秒），点「加载广告」由 MpKit 内部校验并发给原生。</p>
 
 <div class="phone">
   <div class="phone-head">模拟容器 <span id="w">375</span>px</div>
@@ -58,6 +69,12 @@
 </div>
 
 
+
+<div class="slider-row">
+  <span>加载延时</span>
+  <input type="range" id="delay" min="0" max="2000" step="50" value="500">
+  <span class="val" id="delayVal">500ms</span>
+</div>
 
 <div class="btns">
   <button class="primary" onclick="insertAd()">加载广告</button>
@@ -70,11 +87,18 @@
 <script>
 var logBox = document.getElementById("log");
 var adBox = document.getElementById("adwrap");
+var delayEl = document.getElementById("delay");
+var delayVal = document.getElementById("delayVal");
+
+/* 滑块延时（0~2000ms，默认 500ms），实时显示当前值 */
+function updateDelayLabel() {
+  delayVal.textContent = delayEl.value + "ms";
+}
+delayEl.addEventListener("input", updateDelayLabel);
+updateDelayLabel();
 
 function insertAd() {
     if (adBox) {
-
-
             const adItem = document.createElement('div');
             adItem.className = 'ad-slot';
             adItem.id = randomSlotId();
@@ -82,12 +106,11 @@ function insertAd() {
             adItem.dataset.intercept = true;
             adBox.appendChild(adItem);
 
+            var delay = Number(delayEl.value) || 0;
+            log("【延时】" + delay + "ms 后调用 loadNativeAd");
             setTimeout(function () {
-                
-loadNativeAd(adItem)
- 
-
-            }, 500);
+                loadNativeAd(adItem);
+            }, delay);
     }
 }
 
