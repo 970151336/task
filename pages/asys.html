@@ -81,14 +81,14 @@ function insertAd() {
         var st = document.createElement("style");
         st.id = "mpAdSlotStyle";
         st.textContent =
-          ".mp-ad-slot { overflow: scroll; -webkit-overflow-scrolling: touch; height: 0px; }" +
-          ".mp-ad-slot::-webkit-scrollbar { display: none; }" +
+          ".mp-ad-slot { overflow: scroll !important; -webkit-overflow-scrolling: touch !important; height: 0px; }" +
+          ".mp-ad-slot::-webkit-scrollbar { display: none !important; }" +
           /* 核心修复：匹配静态 height:0 的 .mp-ad-slot，移除边框 */
           ".mp-ad-slot:where(:not([style])) { border: none !important; }" +
           /* 兜底：如果 JS 动态设置内联 height，也能匹配 */
           '.mp-ad-slot[style*="height: 0"] { border: none !important; }';
-        /* 插到 head 最前，页面「外部定义」的同权重样式才能覆盖默认 */
-        document.head.insertBefore(st, document.head.firstChild);
+        /* 追加到 head 末尾：核心规则不可被外部覆盖，外部只可追加背景色/边框色等视觉样式 */
+        document.head.appendChild(st);
     }
     if (adBox) {
             const date = new Date();
