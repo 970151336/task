@@ -83,11 +83,12 @@ function insertAd() {
         st.textContent =
           ".mp-ad-slot { overflow: scroll; -webkit-overflow-scrolling: touch; height: 0px; }" +
           ".mp-ad-slot::-webkit-scrollbar { display: none; }" +
-          /* 核心修复：匹配静态 height:0 的 #ad，移除边框 */
+          /* 核心修复：匹配静态 height:0 的 .mp-ad-slot，移除边框 */
           ".mp-ad-slot:where(:not([style])) { border: none !important; }" +
           /* 兜底：如果 JS 动态设置内联 height，也能匹配 */
           '.mp-ad-slot[style*="height: 0"] { border: none !important; }';
-        document.head.appendChild(st);
+        /* 插到 head 最前，页面「外部定义」的同权重样式才能覆盖默认 */
+        document.head.insertBefore(st, document.head.firstChild);
     }
     if (adBox) {
             const date = new Date();
@@ -98,7 +99,7 @@ function insertAd() {
 
             const adItem = document.createElement('div');
             adItem.className = 'mp-ad-slot';
-            adItem.id = 'ad-' + (new Date()).getTime() + '_' + formattedDate;
+            adItem.id = 'ad-' + date.getTime() + '_' + formattedDate;
             adItem.innerHTML = `<div style="width: 101%; height: 100%;">Ad(${adItem.id}) loading...</div>`;
             adItem.dataset.intercept = true;
             adBox.appendChild(adItem);
@@ -194,17 +195,6 @@ function applyAdHeight(el,h) {
   var px = Math.max(0, Math.round(Number(h) || 0));
   el.style.height = px + "px";
   return true;
-}
-
-
-/* ================= 拖动：只复位，不做校验、不发原生 =================
-   规则校验全部封装在 MpKit.loadNativeAd 内部。 */
-function applyPct(v) {
-  resetAdSlot();
-  var child = adSlotEl ? adSlotEl.firstElementChild : null;
-  if (!child) return;
-  child.style.width = v + "%";
-  document.getElementById("pctVal").textContent = v + "%";
 }
 
 
