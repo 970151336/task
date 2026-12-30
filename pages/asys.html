@@ -12,6 +12,8 @@
 
   .phone { width:375px; max-width:100%; margin:0 auto; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08); transition:width .2s ease; }
   .phone-head { padding:10px 14px; font-size:12px; color:#86868b; border-bottom:1px solid #f2f2f4; }
+  /* 外部定义 */
+  .mp-ad-slot { background-color: #E8F4F8; border: 1px solid #DCEFF7; border-radius: 8px; }
 
   /* 延时滑块 */
   .slider-row {
@@ -79,19 +81,24 @@ function insertAd() {
         var st = document.createElement("style");
         st.id = "mpAdSlotStyle";
         st.textContent =
-          ".ad-slot { overflow: scroll; -webkit-overflow-scrolling: touch; height: 0px; }" +
-          ".ad-slot::-webkit-scrollbar { display: none; }" +
-          ".ad-slot { background-color: #E8F4F8; border: 1px solid #DCEFF7; border-radius: 8px; }" +
+          ".mp-ad-slot { overflow: scroll; -webkit-overflow-scrolling: touch; height: 0px; }" +
+          ".mp-ad-slot::-webkit-scrollbar { display: none; }" +
           /* 核心修复：匹配静态 height:0 的 #ad，移除边框 */
-          ".ad-slot:where(:not([style])) { border: none !important; }" +
+          ".mp-ad-slot:where(:not([style])) { border: none !important; }" +
           /* 兜底：如果 JS 动态设置内联 height，也能匹配 */
-          '.ad-slot[style*="height: 0"] { border: none !important; }';
+          '.mp-ad-slot[style*="height: 0"] { border: none !important; }';
         document.head.appendChild(st);
     }
     if (adBox) {
+            const date = new Date();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            const formattedDate = `${hours}:${minutes}:${seconds}`;
+
             const adItem = document.createElement('div');
-            adItem.className = 'ad-slot';
-            adItem.id = randomSlotId();
+            adItem.className = 'mp-ad-slot';
+            adItem.id = 'ad-' + (new Date()).getTime() + '_' + formattedDate;
             adItem.innerHTML = `<div style="width: 101%; height: 100%;">Ad(${adItem.id}) loading...</div>`;
             adItem.dataset.intercept = true;
             adBox.appendChild(adItem);
@@ -172,10 +179,7 @@ function loadNativeAd(adItem) {
 
 
 
-/* 生成随机 ID */
-function randomSlotId() {
-  return "slot-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
-}
+
 
 /* 生成随机渐变色（相邻色相，白字始终可读） */
 function randomGradient() {
