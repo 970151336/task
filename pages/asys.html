@@ -55,7 +55,7 @@
 </div>
 
 <div class="btns">
-  <button class="primary" onclick="insertAd()">加载广告</button>
+  <button class="primary" onclick="startAd()">加载广告</button>
   <button onclick="shrink()">容器 300px</button>
   <button onclick="grow()">容器 375px</button>
 </div>
@@ -75,58 +75,28 @@ function updateDelayLabel() {
 delayEl.addEventListener("input", updateDelayLabel);
 updateDelayLabel();
 
-/* 通用插入广告位：传入容器 ID（或容器节点），默认 "adwrap"。
-   在容器内新建与容器等宽的 .mp-ad-slot，初始 height:0，
-   广告回填时由 applyAdHeight 撑开；容器高度 auto 会跟着撑开，
-   外部只需写背景色/边框等视觉样式，不用关心核心规则。 */
-function insertAd(boxId) {
-    // 广告位核心样式全部封装在 insertAd 内，外部页面不用再关心
-    if (!document.getElementById("mpAdSlotStyle")) {
-        var st = document.createElement("style");
-        st.id = "mpAdSlotStyle";
-        st.textContent =
-          ".mp-ad-slot { overflow: scroll !important; -webkit-overflow-scrolling: touch !important; height: 0px; }" +
-          ".mp-ad-slot::-webkit-scrollbar { display: none !important; }" +
-          /* 核心修复：匹配静态 height:0 的 .mp-ad-slot，移除边框 */
-          ".mp-ad-slot:where(:not([style])) { border: none !important; }" +
-          /* 兜底：如果 JS 动态设置内联 height，也能匹配 */
-          '.mp-ad-slot[style*="height: 0"] { border: none !important; }';
-        /* 追加到 head 末尾：核心规则不可被外部覆盖，外部只可追加背景色/边框色等视觉样式 */
-        document.head.appendChild(st);
+/* 页面只传入延时与调试回调；插入广告位、核心样式、延时、校验全在 MpKit.insertNativeAd 内 */
+function startAd() {
+  var ms = Number(delayEl.value) || 0;
+  log("【加载】MpKit.insertNativeAd，延时 " + ms + "ms");
+  var adItem = MpKit.insertNativeAd(adBox, {
+    success: function (adData) {
+      log("【MpKit 成功回调】" + JSON.stringify(adData));
+    },
+    fail: function (err) {
+      if (!adItem) return;
+      var cur = parseFloat(adItem.style.height);
+      if (isNaN(cur) || cur <= 0) {
+        log("【MpKit 失败】" + JSON.stringify(err) + "，降级模拟");
+        mockAdReturn(adItem, err && err.message);
+      }
     }
-    var box = typeof boxId === "string" ? document.getElementById(boxId) : (boxId || adBox);
-    if (box) {
-            const date = new Date();
-            const hours = String(date.getHours()).padStart(2, '0');
-            const minutes = String(date.getMinutes()).padStart(2, '0');
-            const seconds = String(date.getSeconds()).padStart(2, '0');
-            const formattedDate = `${hours}:${minutes}:${seconds}`;
-
-            const adItem = document.createElement('div');
-            adItem.className = 'mp-ad-slot';
-            adItem.id = 'ad-' + date.getTime() + '_' + formattedDate;
-            adItem.innerHTML = `<div style="width: 101%; height: 100%;">Ad(${adItem.id}) loading...</div>`;
-            adItem.dataset.intercept = true;
-            box.appendChild(adItem);
-
-            var delay = Number(delayEl.value) || 0;
-            log("【延时】" + delay + "ms 后调用 loadNativeAd");
-            setTimeout(function () {
-                loadNativeAd(adItem);
-            }, delay);
-    }
+  }, ms);
 }
 
 function log(line) {
   logBox.textContent += "\n" + line;
   logBox.scrollTop = logBox.scrollHeight;
-}
-
-/* 检测 MpKit 原生 SDK 是否可用：只认能调用 loadNativeAd 的对象，
-   避免 MpKit 为 null（typeof null === "object"）或 CDN 异常时误判而报错 */
-function hasMpKit() {
-  return typeof MpKit === "function" ||
-    (typeof MpKit === "object" && MpKit !== null && typeof MpKit.loadNativeAd === "function");
 }
 
 /* 模拟广告回填：与真实原生回调路径对齐，便于无原生环境调试；600ms 模拟原生异步返回。 */
@@ -155,33 +125,6 @@ function mockAdReturn(el,msg='') {
   }, 600);
 }
 
-/* ================= 前端 -> 原生 =================
-   页面不做任何广告位校验，直接交给 MpKit.loadNativeAd 内部校验：
-   不合规时 MpKit 返回 checkFailed 的 fail 回调（不发原生消息，也不降级模拟）；
-   校验通过但当前环境不支持原生时，才走模拟回填。 */
-function loadNativeAd(adItem) {
- if (hasMpKit()) {
-    log("【真实环境】调用 MpKit.loadNativeAd，由 MpKit 内部校验广告位");
-    MpKit.loadNativeAd(adItem, {
-      success: function (adData) {
-        log("【MpKit 成功回调】" + JSON.stringify(adData));
-      },
-      fail: function (err) {
-        // 只在前台尚未回填高度时降级模拟；MpKit 内部可能二次调用 fail，避免重复模拟
-        var cur = parseFloat(adItem.style.height);
-        if (isNaN(cur) || cur <= 0) {
-          log("【MpKit 失败】" + JSON.stringify(err) + "，降级模拟");
-          mockAdReturn(adItem,err.message);
-        }
-      }
-    });
-    return true;
-  } else {
-    log("【非 MpKit 真实环境，走模拟】");
-    mockAdReturn(adItem);
-    return true;
-  }
-}
 
 
 
