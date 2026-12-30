@@ -75,8 +75,12 @@ function updateDelayLabel() {
 delayEl.addEventListener("input", updateDelayLabel);
 updateDelayLabel();
 
-function insertAd() {
-    // 广告位样式全部封装在 insertAd 内，外部页面不用再关心样式
+/* 通用插入广告位：传入容器 ID（或容器节点），默认 "adwrap"。
+   在容器内新建与容器等宽的 .mp-ad-slot，初始 height:0，
+   广告回填时由 applyAdHeight 撑开；容器高度 auto 会跟着撑开，
+   外部只需写背景色/边框等视觉样式，不用关心核心规则。 */
+function insertAd(boxId) {
+    // 广告位核心样式全部封装在 insertAd 内，外部页面不用再关心
     if (!document.getElementById("mpAdSlotStyle")) {
         var st = document.createElement("style");
         st.id = "mpAdSlotStyle";
@@ -90,7 +94,8 @@ function insertAd() {
         /* 追加到 head 末尾：核心规则不可被外部覆盖，外部只可追加背景色/边框色等视觉样式 */
         document.head.appendChild(st);
     }
-    if (adBox) {
+    var box = typeof boxId === "string" ? document.getElementById(boxId) : (boxId || adBox);
+    if (box) {
             const date = new Date();
             const hours = String(date.getHours()).padStart(2, '0');
             const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -102,7 +107,7 @@ function insertAd() {
             adItem.id = 'ad-' + date.getTime() + '_' + formattedDate;
             adItem.innerHTML = `<div style="width: 101%; height: 100%;">Ad(${adItem.id}) loading...</div>`;
             adItem.dataset.intercept = true;
-            adBox.appendChild(adItem);
+            box.appendChild(adItem);
 
             var delay = Number(delayEl.value) || 0;
             log("【延时】" + delay + "ms 后调用 loadNativeAd");
