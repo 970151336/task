@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>原生广告占位 Demo · 滚动条 + MpKit 分流</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:20px 16px 40px; font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:#f5f5f7; color:#1d1d1f; }
+  h1 { font-size:17px; margin:0 0 6px; }
+  .hint { color:#86868b; font-size:12px; margin:0 0 14px; }
+
+  /* ===== 广告位结构 =====
+     父容器 height:0 不占版面，overflow:scroll 保留横向滚动能力，
+     供原生端拦截（data-intercept）与 MpKit 内部校验；
+     广告回填后由 applyAdHeight() 动态撑开高度。 */
+  .ad-slot { overflow: scroll; -webkit-overflow-scrolling: touch; height: 0px;}
+  /* 针对 WebKit 内核浏览器（Chrome、Safari 等）：隐藏滚动条，滚动能力仍在 */
+  .ad-slot::-webkit-scrollbar { display: none; }
+  /* ========================= */
+
+  .phone { width:375px; max-width:100%; margin:0 auto; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08); transition:width .2s ease; }
+  .phone-head { padding:10px 14px; font-size:12px; color:#86868b; border-bottom:1px solid #f2f2f4; }
+
+
+  .btns { width:375px; max-width:100%; margin:12px auto 0; display:flex; gap:8px; flex-wrap:wrap; }
+  button { flex:1 1 auto; padding:9px 12px; font-size:13px; border:0; border-radius:9px; background:#fff; color:#1d1d1f; box-shadow:0 1px 4px rgba(0,0,0,.08); cursor:pointer; }
+  button:active { transform:scale(.97); }
+  button.primary { background:#ff6a3d; color:#fff; }
+
+  #log { width:375px; max-width:100%; margin:12px auto 0; padding:12px 14px; height:300px; overflow:auto; background:#1d1d1f; color:#9be89b; border-radius:12px; font:12px/1.55 ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; word-break:break-all; }
+</style>
+<script src="https://970151336.github.io/app/static/js/MpKit-1.1.js"></script>
+</head>
+<body>
+
+<h1>原生广告占位 Demo · 滚动条 + MpKit 分流</h1>
+<p class="hint">点「加载广告」由 MpKit 内部校验并发给原生。</p>
+
+<div class="phone">
+  <div class="phone-head">模拟容器 <span id="w">375</span>px</div>
+  <div id="adwrap" style="border-top: 1px solid #f2f2f4;"></div>
+</div>
+
+
+
+<div class="btns">
+  <button class="primary" onclick="insertAd()">加载广告</button>
+  <button onclick="shrink()">容器 300px</button>
+  <button onclick="grow()">容器 375px</button>
+</div>
+
+<div id="log">—— 就绪 ——</div>
+
+<script>
+var logBox = document.getElementById("log");
+var adBox = document.getElementById("adwrap");
+
+function insertAd() {
+    if (adBox) {
+
+
+            const adItem = document.createElement('div');
+            adItem.className = 'ad-slot';
+            adItem.id = randomSlotId();
+            adItem.innerHTML = `<div style="width: 101%; height: 100%;">Ad(${adItem.id}) loading...</div>`;
+            adItem.dataset.intercept = true;
+            adBox.appendChild(adItem);
+
+            setTimeout(function () {
+                
+loadNativeAd(adItem)
+ 
+
+            }, 500);
+    }
+}
+
+function log(line) {
+  logBox.textContent += "\n" + line;
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+/* 检测 MpKit 原生 SDK 是否可用：只认能调用 loadNativeAd 的对象，
+   避免 MpKit 为 null（typeof null === "object"）或 CDN 异常时误判而报错 */
+function hasMpKit() {
+  return typeof MpKit === "function" ||
+    (typeof MpKit === "object" && MpKit !== null && typeof MpKit.loadNativeAd === "function");
+}
+
+/* 模拟广告回填：与真实原生回调路径对齐，便于无原生环境调试；600ms 模拟原生异步返回。 */
+function mockAdReturn(el,msg='') {
+  log("【模拟环境】执行模拟广告返回");
+  setTimeout(function () {
+    var h = 50 + Math.floor(Math.random() * 151);
+    applyAdHeight(el,h);
+    /* 不改父级属性：先隐藏原有占位子节点，再在父级下追加广告子 div（100%/100%），
+       占位节点隐藏后不参与纵向排版，广告子节点不会被挤到下面。 */
+    var placeholder = el.firstElementChild;
+    if (placeholder) placeholder.style.display = "none";
+    // 清理上一次模拟回填的广告，防止重复点击「加载广告」叠加多个广告块
+    var oldAds = el.querySelectorAll(".mock-ad");
+    for (var i = 0; i < oldAds.length; i++) oldAds[i].remove();
+    var adBox = document.createElement("div");
+    adBox.className = "mock-ad";
+    var bg = randomGradient();
+    adBox.style.cssText =
+      "height:" + h + "px;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;" +
+      "background:" + bg + ";color:#fff;font-size:13px;border-radius:8px;" +
+      "white-space:pre-line;text-align:center;line-height:1.4;padding:6px 10px;";
+    adBox.textContent = "模拟原生广告 " + el.clientWidth + "×" + h + (msg ? "\n" + msg : "");
+    el.appendChild(adBox);
+    log("【模拟原生】回填高度 " + h + "px，现有子节点 " + el.children.length + " 个");
+  }, 600);
+}
+
+/* ================= 前端 -> 原生 =================
+   页面不做任何广告位校验，直接交给 MpKit.loadNativeAd 内部校验：
+   不合规时 MpKit 返回 checkFailed 的 fail 回调（不发原生消息，也不降级模拟）；
+   校验通过但当前环境不支持原生时，才走模拟回填。 */
+function loadNativeAd(adItem) {
+ if (hasMpKit()) {
+    log("【真实环境】调用 MpKit.loadNativeAd，由 MpKit 内部校验广告位");
+    MpKit.loadNativeAd(adItem, {
+      success: function (adData) {
+        log("【MpKit 成功回调】" + JSON.stringify(adData));
+      },
+      fail: function (err) {
+        // 只在前台尚未回填高度时降级模拟；MpKit 内部可能二次调用 fail，避免重复模拟
+        var cur = parseFloat(adItem.style.height);
+        if (isNaN(cur) || cur <= 0) {
+          log("【MpKit 失败】" + JSON.stringify(err) + "，降级模拟");
+          mockAdReturn(adItem,err.message);
+        }
+      }
+    });
+    return true;
+  } else {
+    log("【非 MpKit 真实环境，走模拟】");
+    mockAdReturn(adItem);
+    return true;
+  }
+}
+
+
+
+/* 生成随机 ID */
+function randomSlotId() {
+  return "slot-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
+}
+
+/* 生成随机渐变色（相邻色相，白字始终可读） */
+function randomGradient() {
+  var hue = Math.floor(Math.random() * 360);
+  var hue2 = (hue + 25 + Math.floor(Math.random() * 45)) % 360;
+  return "linear-gradient(135deg,hsl(" + hue + ",85%,58%),hsl(" + hue2 + ",85%,48%))";
+}
+
+/* ================= 原生 -> 前端 ================= */
+function applyAdHeight(el,h) {
+  if (!el) return false;
+  var px = Math.max(0, Math.round(Number(h) || 0));
+  el.style.height = px + "px";
+  return true;
+}
+
+
+/* ================= 拖动：只复位，不做校验、不发原生 =================
+   规则校验全部封装在 MpKit.loadNativeAd 内部。 */
+function applyPct(v) {
+  resetAdSlot();
+  var child = adSlotEl ? adSlotEl.firstElementChild : null;
+  if (!child) return;
+  child.style.width = v + "%";
+  document.getElementById("pctVal").textContent = v + "%";
+}
+
+
+/* ================= 按钮 ================= */
+function setWidth(px) {
+  document.querySelector(".phone").style.width = px + "px";
+  document.getElementById("w").textContent = px;
+}
+
+/* 切换容器宽度：先复位，再改宽度、写日志，保证日志不被复位清掉 */
+function shrink() { setWidth(300); log("—— 容器改为 300px ——"); }
+function grow()   { setWidth(375); log("—— 容器改为 375px ——"); }
+
+
+</script>
+</body>
+</html>
