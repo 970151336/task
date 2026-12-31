@@ -9,9 +9,10 @@
   :root {
     --bg:#0f1319; --panel:#161b23; --panel2:#1e2531; --panel3:#273041;
     --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
-    --txt:#e8ecf3; --sub:#a2adbd; --dim:#7d8899;
+    --txt:#e8ecf3; --sub:#aeb8c7; --dim:#8e9aac;
     --ok:#34c77b; --warn:#eab308; --err:#f06767;
-    --accent:#5a95ff; --accent-bg:#1d3152; --accent-soft:rgba(90,149,255,.14);
+    --accent:#6b9ce8; --accent-bg:#1d3152; --accent-soft:rgba(107,156,232,.14);
+    --link:#93b6e8;
     --w1:clamp(144px,42vw,240px); --w2:clamp(176px,58vw,300px);
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -34,7 +35,7 @@
   .tools { padding:10px; border-bottom:1px solid var(--line); }
   .search { width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--txt); border-radius:9px; padding:9px 11px; font-size:14px; outline:none; }
   .search:focus{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-  /* 两列菜单：左列 = 直播源 + 分组；右列 = 搜索 + 频道列表（点击分组后向右延伸） */
+  /* 两列菜单：左列 = 直播源 + 全量搜索 + 分组；右列 = 分组频道 / 搜索结果（点击分组后向右延伸） */
   .menulayer { position:fixed; inset:0; z-index:50; pointer-events:none; }
   body.drawer-open .menulayer { pointer-events:auto; }
   .mpanel { position:absolute; top:0; height:100vh; height:100dvh; display:flex; flex-direction:column;
@@ -74,6 +75,9 @@
   .src.dragging .src-row, .src.dragging .src-del { transition:none; }
   .tools { padding:10px; flex-shrink:0; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; }
   .tools .search { flex:1; min-width:0; font-size:13px; padding:9px 10px; }
+  .mp-search { padding:8px 10px; border-bottom:1px solid var(--line); flex-shrink:0; }
+  .mp-search .search { font-size:13px; padding:8px 10px; }
+  .list-title { flex:1; min-width:0; font-size:12px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .grplist { flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding:6px 0; }
   .grp-item { display:flex; align-items:center; gap:8px; padding:12px 13px; cursor:pointer; border-radius:8px; margin:0 6px 2px; }
   .grp-item:hover, .grp-item:active { background:var(--panel2); }
@@ -93,6 +97,7 @@
   .ch .noimg { width:28px; height:28px; border-radius:6px; background:var(--panel3); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--sub); }
   .ch .nm { font-size:13px; color:var(--txt); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ch.active .nm { color:#fff; font-weight:600; }
+  .ch .cg { font-size:10px; color:var(--sub); background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:1px 6px; flex-shrink:0; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .main { padding:16px; max-width:1080px; width:100%; margin:0 auto; }
   /* 用独立包裹层锁定 16:9，#stage 绝对定位铺满；避免 ZWPlayer 的 height:0+padding-top 在 WKWebView 下与 aspect-ratio 冲突塌缩 */
   .stage-box { position:relative; width:100%; aspect-ratio:16/9; background:#000; border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,.32); }
@@ -154,11 +159,12 @@
   #log { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; line-height:1.75; color:var(--sub); white-space:pre-wrap; word-break:break-all; max-height:200px; overflow-y:auto; }
   #log .s-ok{color:var(--ok)} #log .s-err{color:var(--err)} #log .s-run{color:var(--warn)} #log .s-info{color:var(--accent)}
   .epg { font-size:13px; color:var(--sub); line-height:1.6; }
-  .epg a { color:var(--accent); }
-  .epg-ch { font-size:11px; color:var(--accent); font-weight:400; margin-left:8px; }
-  .epg-src { font-size:11px; color:var(--dim); margin-top:10px; word-break:break-all; line-height:1.6; }
-  .epg-now { display:flex; gap:9px; align-items:baseline; padding:9px 11px; border-radius:9px; background:var(--accent-bg); border:1px solid rgba(90,149,255,.22); margin-bottom:8px; }
-  .epg-now .lb { font-size:10px; color:var(--accent); border:1px solid rgba(90,149,255,.45); border-radius:5px; padding:1px 6px; flex-shrink:0; }
+  .epg a, .epg-src a { color:var(--link); text-decoration:none; border-bottom:1px solid rgba(147,182,232,.28); }
+  .epg a:hover, .epg-src a:hover { color:#b6cff5; border-bottom-color:rgba(147,182,232,.6); }
+  .epg-ch { font-size:11px; color:var(--link); font-weight:400; margin-left:8px; }
+  .epg-src { font-size:12px; color:var(--sub); margin-top:10px; word-break:break-all; line-height:1.8; }
+  .epg-now { display:flex; gap:9px; align-items:baseline; padding:9px 11px; border-radius:9px; background:var(--accent-bg); border:1px solid rgba(107,156,232,.22); margin-bottom:8px; }
+  .epg-now .lb { font-size:10px; color:var(--link); border:1px solid rgba(147,182,232,.45); border-radius:5px; padding:1px 6px; flex-shrink:0; }
   .epg-now .tm { font-size:11px; color:var(--sub); flex-shrink:0; font-variant-numeric:tabular-nums; }
   .epg-now .tt { font-size:13px; color:#fff; flex:1; }
   .epg-next { display:flex; gap:9px; align-items:baseline; padding:6px 11px; border-bottom:1px solid rgba(255,255,255,.04); }
@@ -172,7 +178,7 @@
   .epg-pw-cand { display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:9px; background:var(--panel2); margin-bottom:6px; }
   .epg-pw-info { flex:1; min-width:0; }
   .epg-pw-name { font-size:12px; color:var(--txt); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .epg-pw-sc { font-size:10px; color:var(--accent); margin-left:6px; }
+  .epg-pw-sc { font-size:10px; color:var(--link); margin-left:6px; }
   .epg-pw-now { font-size:11px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .epg-pw-btn { font-size:11px; padding:5px 8px; border-radius:7px; flex-shrink:0; white-space:nowrap; }
   .epg-pw-no { color:var(--sub); border-color:var(--line); }
@@ -208,7 +214,7 @@
 
 <div data-page-node-id="ktmzpLaOu0yaaDIKzdanmK" class="layout">
   <div data-page-node-id="fHDb0IWZJ33vNYK2trVZ1m" class="drawer-mask" id="drawerMask"></div>
-  <!--pnid:6M2mb5u3XR7xNLh8lozOZf-->  <!-- 两列菜单：左列 = 直播源 + 分组；右列 = 搜索 + 频道列表（点击分组后向右延伸） -->
+  <!--pnid:6M2mb5u3XR7xNLh8lozOZf-->  <!-- 两列菜单：左列 = 直播源 + 搜索 + 分组；右列 = 频道列表 / 全量搜索结果 -->
   <div data-page-node-id="ppnisMwtl8gnXf9Ti3uPET" class="menulayer" id="menuLayer">
     <div data-page-node-id="Zca5IdBvm0c62BYtq1aZ2h" class="mpanel" id="mp1">
       <div data-page-node-id="MXnrxgxLKYBwGZkUPnxezV" class="mp-head">
@@ -217,12 +223,14 @@
         <button data-page-node-id="jdZpoy5T2Q5KOknILCFzS6" class="mp-ico" data-close title="关闭">×</button>
       </div>
       <div data-page-node-id="5D58ekuSD9fYbnIrYSVGRC" class="sources" id="sources"></div>
+      <!-- 搜索框放在左列：输入即搜索当前已加载的全部频道，不必先选分组 -->
+      <div class="mp-search"><input class="search" id="search" placeholder="搜索全部频道…"></div>
       <div class="sec-label">分组</div>
       <div data-page-node-id="l7LWJlsytdGxDvtLlsT4s0" class="grplist" id="grplist"></div>
     </div>
     <div data-page-node-id="3brc3AeOomKy60wXc8U5FB" class="mpanel" id="mp2">
       <div class="tools">
-        <input class="search" id="search" placeholder="搜索频道…">
+        <span class="list-title" id="listTitle">分组频道</span>
         <button class="mp-ico" data-close title="关闭菜单">×</button>
       </div>
       <div data-page-node-id="dfkd4WmqeW5iO3oixA7RsY" class="chlist" id="chlist"></div>
@@ -1330,18 +1338,41 @@ function renderGroups(){
     };
   });
 }
-/* 右列：某个分组下的频道列表（左边图标、右边名称），顶部搜索框过滤当前分组 */
+/* 右列：有关键词时搜索「当前已加载的全部频道」（跨所有分组，结果附分组标签）；
+   无关键词时显示选中分组的频道列表 */
 function renderList(){
   var box=$('chlist'); if(!box)return;
-  if(!activeGroup){ box.innerHTML=''; return; }
   var kw=($('search').value||'').trim().toLowerCase();
-  var list=CHANNELS.filter(function(c){ return (c.g||'未分组')===activeGroup && (!kw || c.n.toLowerCase().indexOf(kw)!==-1); });
-  if(!list.length){ box.innerHTML='<div class="grp" style="padding:14px 12px;font-size:12px;color:var(--sub)">该分组下没有匹配频道</div>'; return; }
+  var title=$('listTitle');
+  var searching=!!kw;
+  var pairs=CHANNELS.map(function(c,i){ return {c:c,i:i}; });
+  var list, label;
+  if(searching){
+    list=pairs.filter(function(p){
+      var c=p.c;
+      return (c.n||'').toLowerCase().indexOf(kw)!==-1 || (c.g||'').toLowerCase().indexOf(kw)!==-1;
+    });
+    label='搜索结果 · '+list.length+' 个频道（全部已加载）';
+    $('mp2').classList.add('on');
+  } else {
+    if(!activeGroup){
+      box.innerHTML=''; if(title)title.textContent='分组频道';
+      $('mp2').classList.remove('on');
+      return;
+    }
+    list=pairs.filter(function(p){ return (p.c.g||'未分组')===activeGroup; });
+    label=activeGroup+' · '+list.length;
+  }
+  if(title)title.textContent=label;
+  if(!list.length){
+    box.innerHTML='<div class="grp" style="padding:14px 12px;font-size:12px;color:var(--sub)">'+(searching?'全部已加载频道中没有匹配项':'该分组下没有匹配频道')+'</div>';
+    return;
+  }
   var html='';
-  list.forEach(function(c){
-    var realIdx=CHANNELS.indexOf(c);
+  list.forEach(function(p){
+    var c=p.c, realIdx=p.i;
     var img=c.l ? '<img src="'+esc(c.l)+'" width="20" height="20" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;var d=document.createElement(\'div\');d.className=\'noimg\';d.textContent=\'TV\';this.replaceWith(d)">' : '<div class="noimg">TV</div>';
-    html+='<div class="ch'+(realIdx===state.idx?' active':'')+'" data-i="'+realIdx+'">'+img+'<span class="nm">'+esc(c.n)+'</span></div>';
+    html+='<div class="ch'+(realIdx===state.idx?' active':'')+'" data-i="'+realIdx+'">'+img+'<span class="nm">'+esc(c.n)+'</span>'+(searching?'<span class="cg">'+esc(c.g||'未分组')+'</span>':'')+'</div>';
   });
   box.innerHTML=html;
   Array.prototype.forEach.call(box.querySelectorAll('.ch'),function(el){
@@ -2359,14 +2390,22 @@ function play(idx){
   startWith(raw);
 }
 
-$('search').oninput=function(){ renderList(); };
+$('search').oninput=function(){
+  /* 搜索时取消左列分组高亮，避免误以为只在当前分组内搜；清空后恢复分组浏览 */
+  if(($('search').value||'').trim()){
+    Array.prototype.forEach.call($('grplist').querySelectorAll('.grp-item.active'),function(x){ x.classList.remove('active'); });
+  } else {
+    renderGroups();
+  }
+  renderList();
+};
 $('replayBtn').onclick=function(){ if(state.idx>=0)play(state.idx); };
 $('stopBtn').onclick=function(){ newSession(); $('nowName').textContent='未选择频道'; $('nowMeta').textContent=''; log('已停止',''); };
 $('prevBtn').onclick=function(){ play((state.idx-1+CHANNELS.length)%CHANNELS.length); };
 $('nextBtn').onclick=function(){ play((state.idx+1)%CHANNELS.length); };
 
-/* ===== 两列菜单：左列 直播源 + 分组，右列 搜索 + 频道列表 =====
-   点击分组时右侧延伸出频道列表；点击频道只切换播放，菜单保持打开，由用户主动关闭。*/
+/* ===== 两列菜单：左列 直播源 + 全量搜索 + 分组，右列 频道列表 / 搜索结果 =====
+   输入搜索词即搜全部已加载频道；点击分组时右侧延伸出该组频道；点击频道播放并收起菜单。*/
 function closeMenu(){ setDrawer(false); }
 Array.prototype.forEach.call(document.querySelectorAll('[data-close]'),function(el){ el.onclick=closeMenu; });
 $('addSrcBtn').onclick=function(){
@@ -2507,8 +2546,10 @@ function setDrawer(open){
   open=!!open;
   document.body.classList.toggle('drawer-open',open);
   if(open){
-    /* 重新打开时若之前选过分组且仍存在，右侧列表一并恢复 */
-    if(activeGroup && CHANNELS.some(function(c){ return (c.g||'未分组')===activeGroup; })){
+    /* 搜索框有词时直接展示全量搜索结果，不必先选分组 */
+    if(($('search').value||'').trim()){
+      renderList();
+    } else if(activeGroup && CHANNELS.some(function(c){ return (c.g||'未分组')===activeGroup; })){
       renderList(); $('mp2').classList.add('on');
     } else {
       /* 首次打开自动选中第一个分组并展开频道列，少点一次 */
