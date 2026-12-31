@@ -243,7 +243,7 @@
     <div data-page-node-id="ZP76nB3kPu8YVWCiJTbPV8" class="card">
       <h2 data-page-node-id="1lLK3xd2ke01pwCoqtw7Gr"><!--pnid:x2elZqGn9scZzeXjVq11zv-->节目单 EPG</h2><span data-page-node-id="fFYnTc5idK9i8yIqshf1eI" class="epg-ch" id="epgCh"></span>
       <div data-page-node-id="mcLvOoSM06yCLasVjOZu6y" class="epg" id="epgBody"><!--pnid:MUIsp1vilG18j9fsDDfBog-->选择频道后自动加载该频道的节目单…</div>
-      <div data-page-node-id="jVg4q872s69gt9S1nnVGQr" class="epg-src"><!--pnid:dgkEYYH1QKvDeq2gBuGDRg-->EPG 源：<a data-page-node-id="j46s6G7n6W87LkBDoQE9Op" href="https://dl.51zmt.top/dl/e.xml" id="epgLink" target="_blank"><!--pnid:6vsC4p6ZQE3fngteT0Xi3r-->https://dl.51zmt.top/dl/e.xml</a><!--pnid:0XAaDcB39PNEMjbQU13699-->（取自 M3U 的 x-tvg-url；未命中时从 <a href="https://epg.pw/" target="_blank">epg.pw</a> 补全大陆/港澳台全量频道，繁体自动转简体，≥60% 相似度需用户确认）</div>
+      <div data-page-node-id="jVg4q872s69gt9S1nnVGQr" class="epg-src"><!--pnid:dgkEYYH1QKvDeq2gBuGDRg-->EPG 源：<a data-page-node-id="j46s6G7n6W87LkBDoQE9Op" href="https://dl.51zmt.top/dl/e.xml" id="epgLink" target="_blank"><!--pnid:6vsC4p6ZQE3fngteT0Xi3r-->https://dl.51zmt.top/dl/e.xml</a><!--pnid:0XAaDcB39PNEMjbQU13699-->（优先采用 <a href="https://epg.wwwsta.com" target="_blank">万维节目单</a> 每日同步数据；未命中时回退本源，再由 <a href="https://epg.pw/" target="_blank">epg.pw</a> 补全大陆/港澳台频道，繁体自动转简体，≥60% 相似度需用户确认）</div>
     </div>
   </div>
 </div>
@@ -808,7 +808,7 @@ function refreshFromNet(done){
       }
       renderSources();
       log('已载入默认播放列表（'+list.length+' 频道）','s-info');
-      if(!epg.loaded&&!epg.loading&&!epg.err)loadEpg();
+      renderEpg();
       if(done)done(true);
     } else { if(done)done(false); }
   }).catch(function(){ log('默认列表加载失败，使用本地内置频道数据','s-run'); if(done)done(false); });
@@ -962,6 +962,55 @@ function epgFindChannel(c){
   }
   return null;
 }
+/* ===== 万维节目单（epg.wwwsta.com）优先：1709 频道、每日约 05:30 更新、全简体 =====
+   万维没有开放 CORS，浏览器无法直连；由 fetch-ww-epg.yml 每日同步「今天+明天」节目到同源
+   data/ww_epg.json（约 6MB），播放器优先读取并做当日缓存；未命中再降级到现有 EPG / epg.pw。 */
+var WW_EPG_URL='../data/ww_epg.json', WW_KEY='ww_choice_v1';
+var ww={ loaded:false, loading:false, err:'', name2id:{}, id2name:{}, progs:{}, waiters:[] };
+function wwDay(){
+  var d=new Date(Date.now()+8*3600000);
+  return ''+d.getUTCFullYear()+('0'+(d.getUTCMonth()+1)).slice(-2)+('0'+d.getUTCDate()).slice(-2);
+}
+function wwChoices(){ try{ return JSON.parse(localStorage.getItem(WW_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function wwSaveChoice(k,v){ try{ var m=wwChoices(); if(v===null)delete m[k]; else m[k]=v; localStorage.setItem(WW_KEY,JSON.stringify(m)); }catch(e){} }
+function loadWw(done){
+  if(ww.loaded){ if(done)done(true); return; }
+  if(ww.loading){ if(done)ww.waiters.push(done); return; }
+  ww.loading=true; ww.err='';
+  if(done)ww.waiters.push(done);
+  function apply(t,fromCache){
+    var d=JSON.parse(t);
+    if(!d||!d.progs||!d.n2i)throw new Error('数据格式异常');
+    if(d.days&&d.days.indexOf(wwDay())===-1)throw new Error('非当日节目单');
+    var n2i={}, id2name={}, progs={}, np=0;
+    Object.keys(d.n2i).forEach(function(k){
+      var nk=normName(k), cid=d.n2i[k];
+      if(nk&&cid&&!n2i[nk])n2i[nk]=cid;
+    });
+    Object.keys(d.progs).forEach(function(cid){
+      var arr=d.progs[cid], list=[];
+      for(var i=0;i<arr.length;i++)list.push({s:arr[i][0],e:arr[i][1],t:arr[i][2]});
+      if(list.length){ progs[cid]=list; np+=list.length; }
+      id2name[cid]=toSimplified(d.id2name[cid]||'');
+    });
+    ww.name2id=n2i; ww.id2name=id2name; ww.progs=progs; ww.loaded=true; ww.loading=false;
+    if(!fromCache)epgCachePut('ww',t);
+    log('万维节目单已加载'+(fromCache?'（当日缓存）':'')+'：'+Object.keys(id2name).length+' 频道 / '+np+' 条节目','s-info');
+    var ws=ww.waiters; ww.waiters=[];
+    ws.forEach(function(fn){ try{fn(true);}catch(e){} });
+  }
+  function fail(e){
+    ww.loading=false; ww.err='万维节目单加载失败：'+((e&&e.message)||'网络错误');
+    log(ww.err,'s-run');
+    var ws=ww.waiters; ww.waiters=[];
+    ws.forEach(function(fn){ try{fn(false);}catch(e){} });
+  }
+  epgCacheGet('ww',function(cached){
+    if(cached){ try{ apply(cached,true); return; }catch(e){} }
+    fetch(WW_EPG_URL).then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.text(); })
+      .then(function(t){ apply(t,false); }).catch(fail);
+  });
+}
 /* ===== epg.pw 补充 EPG：大陆 + 中国香港 + 中国台湾全量频道，繁体自动转简体 =====
    epg.pw 的 XMLTV 均带 Access-Control-Allow-Origin:*，前端直连即可，无需 SW 代理。
    澳门（澳视系列）在 CN 卷里；HK/TW 卷较大（约 18~19MB），仅当 CN 未命中时按需加载，
@@ -1074,85 +1123,94 @@ function renderEpgList(list,c,label){
   var h='';
   if(cur){
     var pct=Math.max(0,Math.min(100,(now-cur.s)/Math.max(1,cur.e-cur.s)*100));
-    h+='<div class="epg-now"><span class="lb">正在播</span><span class="tm">'+hhmm(cur.s)+'-'+hhmm(cur.e)+'</span><span class="tt">'+esc(cur.t)+'</span></div>';
+    h+='<div class="epg-now"><span class="lb">正在播</span><span class="tm">'+hhmm(cur.s)+'-'+hhmm(cur.e)+'</span><span class="tt">'+esc(toSimplified(cur.t))+'</span></div>';
     h+='<div style="height:3px;background:var(--panel2);border-radius:2px;margin:0 9px 8px;overflow:hidden"><div style="height:100%;width:'+pct.toFixed(1)+'%;background:var(--accent)"></div></div>';
   } else h+='<div class="epg-empty">当前时段无节目信息</div>';
-  next.forEach(function(p){ h+='<div class="epg-next"><span class="tm">'+hhmm(p.s)+'</span><span class="tt">'+esc(p.t)+'</span></div>'; });
+  next.forEach(function(p){ h+='<div class="epg-next"><span class="tm">'+hhmm(p.s)+'</span><span class="tt">'+esc(toSimplified(p.t))+'</span></div>'; });
   if(label) h+='<div class="epg-src" style="margin-top:6px">节目单来源：'+esc(label)+'</div>';
+  var isWw=!!(label&&label.indexOf('万维')!==-1);
   var isPw=!!(label&&label.indexOf('epg.pw')!==-1);
-  if(isPw) h+='<div class="epg-pw"><button class="epg-pw-btn" data-act="rematch">重新匹配节目单</button></div>';
+  if(isPw||isWw) h+='<div class="epg-pw"><button class="epg-pw-btn" data-act="rematch">重新匹配节目单</button></div>';
   box.innerHTML=h;
-  if(isPw) bindEpgPwBtns(c,normName(c.n));
+  if(isPw||isWw) bindEpgPwBtns(c,normName(c.n),isWw?'ww':'epgpw');
 }
-function bindEpgPwBtns(c,key){
+function bindEpgPwBtns(c,key,src){
   var box=$('epgBody'); if(!box)return;
+  src=src||'epgpw';
+  var data=(src==='ww')?ww:epgpw, label=(src==='ww')?'万维':'epgpw';
+  var save=(src==='ww')?wwSaveChoice:epgpwSaveChoice;
   Array.prototype.forEach.call(box.querySelectorAll('[data-ok]'),function(b){
     b.onclick=function(){
-      var id=b.getAttribute('data-ok'), name=epgpw.id2name[id]||'';
-      epgpwSaveChoice(key,{id:id,name:name});
-      log('EPG 已关联：'+c.n+' → '+name,'s-info');
+      var id=b.getAttribute('data-ok'), name=data.id2name[id]||'';
+      save(key,{id:id,name:name});
+      log('EPG 已关联（'+label+'）：'+c.n+' → '+name,'s-info');
       renderEpg();
     };
   });
   Array.prototype.forEach.call(box.querySelectorAll('[data-no]'),function(b){
-    b.onclick=function(){ epgpwSaveChoice(key,{id:null,name:''}); renderEpg(); };
+    b.onclick=function(){ save(key,{id:null,name:''}); renderEpg(); };
   });
   Array.prototype.forEach.call(box.querySelectorAll('[data-act="rematch"]'),function(b){
-    b.onclick=function(){ epgpwSaveChoice(key,null); renderEpgPw(c,true); };
+    b.onclick=function(){ save(key,null); if(src==='ww')renderEpg(); else renderEpgPw(c,true); };
   });
   Array.prototype.forEach.call(box.querySelectorAll('[data-act="retry"]'),function(b){
-    b.onclick=function(){ epgpw.err=''; renderEpgPw(c,true); };
+    b.onclick=function(){
+      if(src==='ww'){ ww.err=''; ww.loaded=false; renderEpg(); }
+      else { epgpw.err=''; renderEpgPw(c,true); }
+    };
   });
 }
-/* 在已加载的 epg.pw 索引里做精确/模糊匹配（此时已繁转简） */
-function renderEpgPwMatched(c,key,saved,force){
-  var box=$('epgBody'); if(!box)return;
+/* 在已加载的索引里做精确/模糊匹配（万维与 epg.pw 共用；此时已繁转简）
+   返回 true 表示已展示结果，false 表示无候选，调用方可降级到下一个数据源 */
+function renderEpgPwMatched(c,key,saved,force,src){
+  src=src||'epgpw';
+  var data=(src==='ww')?ww:epgpw, label=(src==='ww')?'万维':'epgpw';
+  var save=(src==='ww')?wwSaveChoice:epgpwSaveChoice;
+  var box=$('epgBody'); if(!box)return false;
   if(!force&&saved&&saved.id){
-    var sl=epgpw.progs[saved.id];
-    if(sl&&sl.length){ renderEpgList(sl,c,'epg.pw · '+saved.name+'（已确认）'); return; }
-    box.innerHTML='<div class="epg-empty">epg.pw 中「'+esc(saved.name)+'」暂无节目数据</div><div class="epg-pw"><button class="epg-pw-btn" data-act="rematch">重新匹配</button></div>';
-    bindEpgPwBtns(c,key); return;
+    var sl=data.progs[saved.id];
+    if(sl&&sl.length){ renderEpgList(sl,c,label+' · '+saved.name+'（已确认）'); return true; }
+    box.innerHTML='<div class="epg-empty">'+label+' 中「'+esc(saved.name)+'」暂无节目数据</div><div class="epg-pw"><button class="epg-pw-btn" data-act="rematch">重新匹配</button></div>';
+    bindEpgPwBtns(c,key,src); return false;
   }
   /* 精确命中：自动采用，不打扰用户 */
-  var exactId=epgpw.name2id[key];
+  var exactId=data.name2id[key];
   if(exactId){
-    var exactName=epgpw.id2name[exactId]||c.n;
-    epgpwSaveChoice(key,{id:exactId,name:exactName});
-    if(epgpw.progs[exactId]&&epgpw.progs[exactId].length){
-      renderEpgList(epgpw.progs[exactId],c,'epg.pw · '+exactName+'（精确匹配）');
+    var exactName=data.id2name[exactId]||c.n;
+    save(key,{id:exactId,name:exactName});
+    if(data.progs[exactId]&&data.progs[exactId].length){
+      renderEpgList(data.progs[exactId],c,label+' · '+exactName+'（精确匹配）');
     } else {
-      box.innerHTML='<div class="epg-empty">epg.pw 中「'+esc(exactName)+'」暂无节目数据</div><div class="epg-pw"><button class="epg-pw-btn" data-act="rematch">重新匹配</button></div>';
-      bindEpgPwBtns(c,key);
+      box.innerHTML='<div class="epg-empty">'+label+' 中「'+esc(exactName)+'」暂无节目数据</div><div class="epg-pw"><button class="epg-pw-btn" data-act="rematch">重新匹配</button></div>';
+      bindEpgPwBtns(c,key,src);
     }
-    return;
+    return true;
   }
   /* 模糊匹配：相似度 ≥ 60% 列出 Top5 候选（只保留有节目数据的台），用户点「是这个台」后才展示节目单 */
   var cands=[], now=Date.now();
-  Object.keys(epgpw.name2id).forEach(function(k){
-    var eid=epgpw.name2id[k], sc=nameSim(key,k);
-    if(sc>=EPGPW_THRESHOLD && epgpw.progs[eid] && epgpw.progs[eid].length)
-      cands.push({id:eid,name:epgpw.id2name[eid]||k,sc:sc});
+  Object.keys(data.name2id).forEach(function(k){
+    var eid=data.name2id[k], sc=nameSim(key,k);
+    if(sc>=EPGPW_THRESHOLD && data.progs[eid] && data.progs[eid].length)
+      cands.push({id:eid,name:data.id2name[eid]||k,sc:sc});
   });
   cands.sort(function(a,b){ return b.sc-a.sc||a.name.localeCompare(b.name,'zh'); });
   var total=cands.length;
   cands=cands.slice(0,EPGPW_TOP);
-  if(!cands.length){
-    box.innerHTML='<div class="epg-empty">节目单中没有「'+esc(c.n)+'」的节目数据（已查 epg.pw 大陆/港澳台全量）</div>';
-    return;
-  }
-  var h='<div class="epg-pw-hd">现有 EPG 没有「'+esc(c.n)+'」，epg.pw 找到 '+total+' 个相似频道（相似度 ≥ '+Math.round(EPGPW_THRESHOLD*100)+'%），确认是哪一个？</div>';
+  if(!cands.length)return false;
+  var h='<div class="epg-pw-hd">现有 EPG 没有「'+esc(c.n)+'」，'+label+' 找到 '+total+' 个相似频道（相似度 ≥ '+Math.round(EPGPW_THRESHOLD*100)+'%），确认是哪一个？</div>';
   cands.forEach(function(cand){
-    var pl=epgpw.progs[cand.id]||[], cur=null;
+    var pl=data.progs[cand.id]||[], cur=null;
     for(var i=0;i<pl.length;i++){ if(pl[i].s<=now&&now<pl[i].e){ cur=pl[i]; break; } }
     h+='<div class="epg-pw-cand"><div class="epg-pw-info">'
       +'<div class="epg-pw-name">'+esc(cand.name)+'<span class="epg-pw-sc">'+Math.round(cand.sc*100)+'%</span></div>'
-      +'<div class="epg-pw-now">'+(cur?('正在播 '+hhmm(cur.s)+' '+esc(cur.t)):(pl.length?'当前时段无节目':'无节目数据'))+'</div>'
+      +'<div class="epg-pw-now">'+(cur?('正在播 '+hhmm(cur.s)+' '+esc(toSimplified(cur.t))):(pl.length?'当前时段无节目':'无节目数据'))+'</div>'
       +'</div><button class="epg-pw-btn" data-ok="'+esc(cand.id)+'">是这个台</button>'
       +'<button class="epg-pw-btn epg-pw-no" data-no="1">不是</button></div>';
   });
   if(total>EPGPW_TOP)h+='<div class="epg-empty">仅显示相似度最高的 '+EPGPW_TOP+' 个；都不对可点「不是」</div>';
   box.innerHTML=h;
-  bindEpgPwBtns(c,key);
+  bindEpgPwBtns(c,key,src);
+  return true;
 }
 /* 现有 EPG 未命中时的补全流程：先 CN（含澳门），未命中再按需加载 HK/TW */
 function renderEpgPw(c,force){
@@ -1187,19 +1245,32 @@ function renderEpgPw(c,force){
     });
   });
 }
+/* 优先万维节目单；未命中、已跳过或加载失败时再降级到现有 EPG / epg.pw */
 function renderEpg(){
   var box=$('epgBody'), ch=$('epgCh');
   if(!box)return;
   var c=(state.idx>=0)?CHANNELS[state.idx]:null;
   if(ch)ch.textContent=c?('· '+c.n):'';
   if(!c){ box.innerHTML='<div class="epg-empty">选择频道后自动加载该频道的节目单…</div>'; return; }
+  if(ww.loading){ box.innerHTML='<div class="epg-empty">正在加载节目单…</div>'; return; }
+  if(!ww.loaded&&!ww.err){ loadWw(function(){ if(state.idx>=0&&CHANNELS[state.idx]===c)renderEpg(); }); return; }
+  if(ww.loaded){
+    var key=normName(c.n), saved=wwChoices()[key];
+    if(!saved||saved.id!==null){
+      if(renderEpgPwMatched(c,key,saved,false,'ww'))return;
+    }
+  }
+  renderEpgFallback(c);
+}
+/* 万维未覆盖时的原有链路：M3U 声明的 EPG → epg.pw 大陆/港澳台全量 */
+function renderEpgFallback(c){
+  var box=$('epgBody'); if(!box||!c)return;
   if(epg.loading){ box.innerHTML='<div class="epg-empty">正在加载节目单…</div>'; return; }
   if(!epg.loaded&&!epg.err){ loadEpg(); return; }
   if(epg.loaded){
     var cid=epgFindChannel(c), list=cid?epg.progs[cid]:null;
     if(list&&list.length){ renderEpgList(list,c,'现有 EPG（'+epg.url+'）'); return; }
   }
-  /* 现有 EPG 没这个台（或整体不可用）→ 走 epg.pw 补全 */
   renderEpgPw(c);
 }
 
@@ -2236,8 +2307,8 @@ function play(idx){
   if(location.protocol==='https:' && raw.slice(0,insecure.length)===insecure){ raw=secure+raw.slice(insecure.length); log('HTTPS 页面已自动升级流地址为 HTTPS','s-run'); }
   log('地址：<span class="s-info">'+raw+'</span>');
   renderList();
-  /* 切台时按当前频道刷新底部节目单（EPG 只加载一次并缓存） */
-  if(!epg.loaded&&!epg.loading&&!epg.err)loadEpg(); else renderEpg();
+  /* 切台时按当前频道刷新底部节目单（各 EPG 只加载一次并当日缓存） */
+  renderEpg();
   function startWith(raw){
     var type=detectType(raw);
     if(type==='relay'){ log('中转流：ZWPlayer 直连（自动跟随 302）','s-run'); playRelay(raw,s); }
@@ -2436,6 +2507,7 @@ setInterval(function(){
   /* 跨天时清空内存态并重新拉取当天节目单（当日缓存标记也会自动失效） */
   if(epgDayKey()!==epgCurrentDay){
     epgCurrentDay=epgDayKey();
+    ww.loaded=false; ww.err=''; ww.name2id={}; ww.id2name={}; ww.progs={};
     epg.loaded=false; epg.err='';
     epgpw.loaded=false; epgpw.err=''; epgpw.regions={CN:false,HK:false,TW:false};
     epgpw.name2id={}; epgpw.id2name={}; epgpw.progs={};

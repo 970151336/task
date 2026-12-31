@@ -1,0 +1,53 @@
+name: 万维节目单每日同步
+
+on:
+  # 每天北京时间 06:30（UTC 22:30）跑一次，万维约 05:30 更新当日数据；也可手动触发
+  schedule:
+    - cron: '30 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ww-epg-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 拉取万维 XMLTV 并生成同源精简节目单
+        run: python3 src/collectors/ww_epg.py
+
+      - name: 提交数据并触发 Pages 重建
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ww_epg.json
+          if git diff --cached --quiet; then
+            echo "节目单无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "epg: 万维节目单每日同步 $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "推送成功（第 $attempt 次）"
+              break
+            fi
+            echo "推送失败，对齐远端后重试"
+            git fetch origin main
+            git reset --mixed origin/main
+            git add data/ww_epg.json
+            git commit -m "epg: 万维节目单每日同步 $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')" || true
+          done
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-pages.yml/dispatches" -f ref=main
