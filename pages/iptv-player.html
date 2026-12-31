@@ -514,27 +514,67 @@ function epgCandidates(){
     'https://api.allorigins.win/get?url='+encodeURIComponent(u)
   ];
 }
+/* ===== 当日 EPG 缓存：节目单当天固定，同一天不再重复下载 =====
+   用 Cache Storage 存整份 XML（不受 localStorage 5MB 限制，epg_CN.xml 约 8MB），
+   localStorage 只存当天日期标记；跨天自动失效并重新请求。
+   隐私模式/浏览器禁用 Cache API 时静默降级为每次正常请求。 */
+var EPG_CACHE_DB='epg_day_cache_v1';
+function epgDayKey(){
+  var d=new Date();
+  return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+}
+function epgCacheHash(s){ var h=0; for(var i=0;i<String(s).length;i++)h=(h*31+String(s).charCodeAt(i))|0; return String(h>>>0); }
+function epgCacheGet(key,cb){
+  var day=epgDayKey();
+  try{
+    if(typeof caches==='undefined'||!window.caches||localStorage.getItem('epgday_'+key)!==day){ cb(null); return; }
+    caches.open(EPG_CACHE_DB).then(function(c){ return c.match(key); }).then(function(r){
+      if(!r){ try{ localStorage.removeItem('epgday_'+key); }catch(e){} cb(null); return; }
+      r.text().then(function(t){ cb(t); }).catch(function(){ cb(null); });
+    }).catch(function(){ cb(null); });
+  }catch(e){ cb(null); }
+}
+function epgCachePut(key,text){
+  try{
+    if(typeof caches==='undefined'||!window.caches)return;
+    caches.open(EPG_CACHE_DB).then(function(c){
+      return c.put(key,new Response(text,{headers:{'Content-Type':'text/xml; charset=utf-8'}}));
+    }).then(function(){ localStorage.setItem('epgday_'+key,epgDayKey()); }).catch(function(){ /* 配额满或被禁用：忽略 */ });
+  }catch(e){}
+}
 function loadEpg(done){
   if(epg.loaded){ if(done)done(true); return; }
   if(epg.loading)return;
   epg.loading=true; epg.err='';
-  var list=epgCandidates(), i=0;
-  function next(){
-    if(i>=list.length){ epg.loading=false; epg.err='EPG 源未开放跨域且代理不可用'; log('EPG 加载失败：'+epg.err,'s-run'); renderEpg(); if(done)done(false); return; }
-    var cur=list[i++];
-    var to=setTimeout(function(){ /* 交给 catch 无法中断 fetch，仅标记 */ },1); clearTimeout(to);
-    fetch(cur).then(function(r){ return r.text(); }).then(function(t){
-      /* allorigins/get 返回 JSON 包装 */
-      if(t.charAt(0)==='{'){ try{ var j=JSON.parse(t); if(j&&typeof j.contents==='string')t=j.contents; }catch(e){} }
-      if(t.indexOf('<programme')===-1)throw new Error('非 XMLTV 内容');
-      var d=parseEpg(t);
-      if(!d.programmes)throw new Error('无节目数据');
-      epg.name2id=d.n2i; epg.progs=d.progs; epg.loaded=true; epg.loading=false;
-      log('EPG 已加载：'+d.channels+' 个频道 / '+d.programmes+' 条节目','s-info');
-      renderEpg(); if(done)done(true);
-    }).catch(function(){ next(); });
-  }
-  next();
+  var key='main_'+epgCacheHash(epg.url);
+  epgCacheGet(key,function(cached){
+    if(cached&&cached.indexOf('<programme')!==-1){
+      var cd=parseEpg(cached);
+      if(cd.programmes){
+        epg.name2id=cd.n2i; epg.progs=cd.progs; epg.loaded=true; epg.loading=false;
+        log('EPG 已加载（当日缓存）：'+cd.channels+' 个频道 / '+cd.programmes+' 条节目','s-info');
+        renderEpg(); if(done)done(true); return;
+      }
+    }
+    var list=epgCandidates(), i=0;
+    function next(){
+      if(i>=list.length){ epg.loading=false; epg.err='EPG 源未开放跨域且代理不可用'; log('EPG 加载失败：'+epg.err,'s-run'); renderEpg(); if(done)done(false); return; }
+      var cur=list[i++];
+      var to=setTimeout(function(){ /* 交给 catch 无法中断 fetch，仅标记 */ },1); clearTimeout(to);
+      fetch(cur).then(function(r){ return r.text(); }).then(function(t){
+        /* allorigins/get 返回 JSON 包装 */
+        if(t.charAt(0)==='{'){ try{ var j=JSON.parse(t); if(j&&typeof j.contents==='string')t=j.contents; }catch(e){} }
+        if(t.indexOf('<programme')===-1)throw new Error('非 XMLTV 内容');
+        var d=parseEpg(t);
+        if(!d.programmes)throw new Error('无节目数据');
+        epg.name2id=d.n2i; epg.progs=d.progs; epg.loaded=true; epg.loading=false;
+        epgCachePut(key,t);
+        log('EPG 已加载：'+d.channels+' 个频道 / '+d.programmes+' 条节目','s-info');
+        renderEpg(); if(done)done(true);
+      }).catch(function(){ next(); });
+    }
+    next();
+  });
 }
 /* 用 tvg-id / tvg-name / 频道名去匹配 EPG 的 display-name */
 function epgFindChannel(c){
@@ -614,19 +654,26 @@ function loadEpgPw(done){
   if(epgpw.loading){ if(done)epgpw.waiters.push(done); return; }
   epgpw.loading=true; epgpw.err='';
   if(done)epgpw.waiters.push(done);
-  fetch(EPGPW_URL).then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.text(); }).then(function(t){
+  function apply(t,fromCache){
     if(t.indexOf('<programme')===-1)throw new Error('非 XMLTV 内容');
     var d=parseEpgPw(t);
     if(!d.programmes)throw new Error('无节目数据');
     epgpw.name2id=d.n2i; epgpw.id2name=d.id2name; epgpw.progs=d.progs;
     epgpw.loaded=true; epgpw.loading=false;
-    log('epg.pw 补充 EPG 已加载：'+d.channels+' 个频道 / '+d.programmes+' 条节目','s-info');
+    if(!fromCache)epgCachePut('epgpw',t);
+    log('epg.pw 补充 EPG 已加载'+(fromCache?'（当日缓存）':'')+'：'+d.channels+' 个频道 / '+d.programmes+' 条节目','s-info');
     var ws=epgpw.waiters; epgpw.waiters=[];
     ws.forEach(function(fn){ try{fn(true);}catch(e){} });
-  }).catch(function(e){
+  }
+  function fail(e){
     epgpw.loading=false; epgpw.err='epg.pw 加载失败：'+((e&&e.message)||'网络错误');
     var ws=epgpw.waiters; epgpw.waiters=[];
     ws.forEach(function(fn){ try{fn(false);}catch(e){} });
+  }
+  epgCacheGet('epgpw',function(cached){
+    if(cached){ try{ apply(cached,true); return; }catch(e){} }
+    fetch(EPGPW_URL).then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.text(); })
+      .then(function(t){ apply(t,false); }).catch(fail);
   });
 }
 /* 渲染节目单主体（现有 EPG 与 epg.pw 共用） */
@@ -1981,7 +2028,15 @@ renderSources(); renderGroups(); renderList();
 refreshFromNet();
 renderEpg();
 /* 每分钟刷新"正在播"进度与时段 */
-setInterval(function(){ if((epg.loaded||epgpw.loaded) && state.idx>=0)renderEpg(); },60000);
+var epgCurrentDay=epgDayKey();
+setInterval(function(){
+  /* 跨天时清空内存态并重新拉取当天节目单（当日缓存标记也会自动失效） */
+  if(epgDayKey()!==epgCurrentDay){
+    epgCurrentDay=epgDayKey();
+    epg.loaded=false; epg.err=''; epgpw.loaded=false; epgpw.err='';
+  }
+  if(state.idx>=0)renderEpg();
+},60000);
 document.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft')$('prevBtn').click(); else if(e.key==='ArrowRight')$('nextBtn').click(); else if(e.key==='Escape' && document.body.classList.contains('drawer-open')) closeMenu(); });
 </script>
 </body>
