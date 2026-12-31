@@ -696,7 +696,31 @@ var BUILTIN = [{"n":"FLV测试·虎牙","g":"测试源","l":"","u":"https://live
 var M3U_URL = 'https://gh-proxy.com/raw.githubusercontent.com/970151336/task/main/data/iptv.m3u';
 
 var CHANNELS = BUILTIN;
+var CUSTOM_GROUP = '自定义';
 var state = { idx:-1, session:0, zwp:null, reconnect:0, rcTimer:null, lastT:-1, stallTicks:0, flvFallback:false, relaySource:'', resolvedAt:0, huyaSource:'', vodRetryFor:'' };
+/* 用户自行添加的 M3U8 / 音频单流全部归入「自定义」分组，作为已加载频道的一部分 */
+function customChannels(){
+  return PLAYLISTS.filter(function(p){ return p.single; }).map(function(p){
+    return { n:p.name||'单流源', g:CUSTOM_GROUP, l:'', u:p.url, id:'', tn:'' };
+  });
+}
+/* 当前列表源的频道（不含自定义单流） */
+function baseChannels(){
+  var pl=null;
+  PLAYLISTS.forEach(function(p){ if(p.id===activePl)pl=p; });
+  if(pl && !pl.single && pl.channels && pl.channels.length) return pl.channels;
+  if(!pl || pl.builtin){ var b=PLAYLISTS[0]; return (b && b.channels) ? b.channels : BUILTIN; }
+  return BUILTIN;
+}
+/* 重建已加载频道：当前列表源频道 + 全部用户自定义单流 */
+function syncChannels(){
+  CHANNELS = baseChannels().concat(customChannels());
+  $('cnt').textContent = CHANNELS.length + ' 频道';
+}
+function findChannelIndex(u){
+  for(var i=0;i<CHANNELS.length;i++){ if(CHANNELS[i].u===u) return i; }
+  return -1;
+}
 /* 判断地址是否单个直播流（.m3u8 / .flv 或虎牙/斗鱼等房间号中转），而不是 M3U 频道列表 */
 function isStreamUrl(u){ var s=String(u||'').trim(); return /\.(m3u8|flv|mp3|aac|m4a|m4b|oga|opus|flac|wav)(\?|#|$)/i.test(s) || isRelayStreamPath(s); }
 /* 单流源的虚拟频道（当前播放索引指向它） */
@@ -755,7 +779,7 @@ function renderSources(){
   var html='';
   PLAYLISTS.forEach(function(p){
     var active=(p.id===activePl);
-    var tag=p.builtin?'内置':(p.single?'m3u8':'m3u');
+    var tag=p.builtin?'内置':(p.single?'自定义':'m3u');
     html+='<div class="src'+(active?' active':'')+'" data-id="'+esc(p.id)+'">'
       +'<div class="src-row"><span class="nm">'+esc(p.name)+'</span><span class="tag">'+tag+'</span></div>'
       +(p.builtin?'':'<button class="src-del" data-del="'+esc(p.id)+'">删除</button>')
@@ -771,9 +795,12 @@ function renderSources(){
       var del=e.target&&e.target.getAttribute&&e.target.getAttribute('data-del');
       if(del){
         e.stopPropagation();
+        var curU=(state.idx>=0 && CHANNELS[state.idx]) ? CHANNELS[state.idx].u : null;
         PLAYLISTS=PLAYLISTS.filter(function(p){return p.id!==del;});
-        savePlaylists(); renderSources();
+        savePlaylists(); renderSources(); syncChannels();
+        if(curU) state.idx=findChannelIndex(curU);
         if(activePl===del){ activePl='builtin'; applyPlaylist(PLAYLISTS[0]); }
+        else if(activeGroup===CUSTOM_GROUP || $('search').value){ renderGroups(); renderList(); }
         log('已移除播放列表','s-info');
         return;
       }
@@ -782,13 +809,17 @@ function renderSources(){
       if(el.classList.contains('open')){ closeSrcSwipes(); return; }
       if(!pl)return;
       closeSrcSwipes();
-      /* 切源：清空已选分组并收起右列 */
-      activeGroup=''; $('search').value=''; $('chlist').innerHTML=''; $('mp2').classList.remove('on');
       if(pl.single){
-        /* 单流源：选中即播放该 M3U8 地址，不显示分组 */
-        switchPlaylist(pl);
+        /* 自定义单流：归入「自定义」分组，点它定位到该分组并播放，不切走当前列表源 */
+        activeGroup=CUSTOM_GROUP; $('search').value='';
+        renderGroups(); renderList(); $('mp2').classList.add('on');
+        var ci=findChannelIndex(pl.url);
+        if(ci>=0) play(ci);
+        closeMenu();
         return;
       }
+      /* 切源：清空已选分组并收起右列 */
+      activeGroup=''; $('search').value=''; $('chlist').innerHTML=''; $('mp2').classList.remove('on');
       $('grplist').innerHTML='<div class="grp" style="padding:14px">正在加载…</div>';
       switchPlaylist(pl,function(){ renderGroups(); });
     };
@@ -834,8 +865,7 @@ function refreshFromNet(done){
       pl.channels=list;
       /* 只有当前播放源仍是内置源时才接管频道数据；若用户在拉取期间已切到自己的源，不能抢回来 */
       if(activePl===pl.id){
-        CHANNELS=list;
-        $('cnt').textContent=CHANNELS.length+' 频道';
+        syncChannels();
         renderGroups(); renderList();
       }
       renderSources();
@@ -2414,7 +2444,7 @@ $('addSrcBtn').onclick=function(){
 };
 $('addClose').onclick=function(){ $('addMask').classList.remove('on'); };
 
-/* 添加直播源：M3U 列表源按列表解析；M3U8 单流源选中即播放 */
+/* 添加直播源：M3U 列表源按列表解析；M3U8 / 音频单流自动归入「自定义」分组并播放 */
 $('addOk').onclick=function(){
   var name=($('addName').value||'').trim();
   var url=($('addUrl').value||'').trim();
@@ -2424,10 +2454,14 @@ $('addOk').onclick=function(){
   var stream=isStreamUrl(url);
   var pl={ id:'p'+Date.now(), name:name||(stream?'单流源':'列表'+PLAYLISTS.length), url:url, builtin:false, single:stream, channels:null };
   if(stream){
-    /* 单流地址：不用拉取解析，直接入列；选中即播放 */
-    PLAYLISTS.push(pl); savePlaylists(); renderSources();
+    /* 单流地址：不用拉取解析，直接归入「自定义」分组并自动播放 */
+    PLAYLISTS.push(pl); savePlaylists(); renderSources(); syncChannels();
     $('addMask').classList.remove('on');
-    log('已添加单流源：'+pl.name+'（点击即播放）','s-ok');
+    activeGroup=CUSTOM_GROUP; $('search').value='';
+    renderGroups(); renderList(); setDrawer(true);
+    var ci=findChannelIndex(pl.url);
+    if(ci>=0) play(ci);
+    log('已添加到「自定义」分组：'+pl.name+'（并自动播放）','s-ok');
     return;
   }
   PLAYLISTS.push(pl);
@@ -2435,8 +2469,16 @@ $('addOk').onclick=function(){
   log('正在拉取播放列表：'+pl.name,'s-run');
   loadPlaylist(pl,function(ok){
     if(ok){
-      savePlaylists(); renderSources(); $('addMask').classList.remove('on');
-      log('已添加并载入：'+pl.name+'（'+(pl.single?'单流源':'列表 · '+pl.channels.length+' 频道')+'）','s-ok');
+      savePlaylists(); syncChannels(); renderSources(); renderGroups(); renderList(); $('addMask').classList.remove('on');
+      if(pl.single){
+        activeGroup=CUSTOM_GROUP; $('search').value='';
+        renderGroups(); renderList(); setDrawer(true);
+        var si=findChannelIndex(pl.url);
+        if(si>=0) play(si);
+        log('已添加到「自定义」分组：'+pl.name+'（并自动播放）','s-ok');
+      } else {
+        log('已添加并载入：'+pl.name+'（列表 · '+pl.channels.length+' 频道）','s-ok');
+      }
     } else {
       /* 加载失败的不留在列表里，避免出现点不动的源 */
       PLAYLISTS=PLAYLISTS.filter(function(p){ return p.id!==pl.id; }); savePlaylists(); renderSources();
@@ -2525,15 +2567,13 @@ function switchPlaylist(pl,done){
   });
 }
 function applyPlaylist(pl,done){
-  activePl=pl.id; CHANNELS=pl.channels||BUILTIN;
-  $('cnt').textContent=pl.single?'单流':CHANNELS.length+' 频道';
-  renderSources();
+  activePl=pl.id; syncChannels(); renderSources();
   if(pl.single){
-    /* 单流源：不显示分组，选中后直接播放该流 */
-    activeGroup=''; $('search').value=''; $('chlist').innerHTML=''; $('mp2').classList.remove('on');
-    // $('grplist').innerHTML='<div class="grp" style="padding:14px">单流源 · 点击即播放</div>';
-    $('grplist').innerHTML='';
-    play(0);
+    /* 单流源归入「自定义」分组：定位该组并播放对应频道 */
+    activeGroup=CUSTOM_GROUP; $('search').value='';
+    renderGroups(); renderList(); $('mp2').classList.add('on');
+    var ci=findChannelIndex(pl.url);
+    if(ci>=0) play(ci);
     closeMenu();
   } else {
     renderGroups();
@@ -2571,8 +2611,8 @@ $('drawerMask').onclick=function(){ setDrawer(false); };
 /* 菜单层铺满全屏且在上面，点面板外的空白区域（事件目标是 menuLayer 本身）收起 */
 $('menuLayer').onclick=function(e){ if(e.target===this) setDrawer(false); };
 
-/* 初始化 */
-$('cnt').textContent=CHANNELS.length+' 频道';
+/* 初始化：合并当前列表源与用户自定义单流，再渲染菜单 */
+syncChannels();
 renderSources(); renderGroups(); renderList();
 refreshFromNet();
 renderEpg();
