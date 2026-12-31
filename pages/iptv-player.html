@@ -687,7 +687,6 @@ ensureMseCompat();
    由同源 SW（../sw.js）代理整条 HLS 链：带上主清单的 hdnea 签名取子清单/分片，
    密钥由 SW 同源返回，与 app/radio 的 TVB 无线新闻播放方案一致。 */
 var TVB_SW_READY = null;
-var TVB_SW_RELOAD = 'tvb_sw_reload_v1';
 function isTvbStream(u){
   var s=String(u||'');
   return /^https:\/\/prd-vcache\.edge-global\.akamai\.tvb\.com\/.*\/__f\//i.test(s) && /[?&]hdnea=/.test(s);
@@ -735,22 +734,104 @@ function ensureTvbSw(){
     }
     return check();
   }).then(function(ok){
-    if(ok) return true;
-    /* WKWebView 首次注册后 clients.claim 常不接管当前页：自动刷新一次让 SW 接管，并自动重播 */
-    try{
-      if(!sessionStorage.getItem(TVB_SW_RELOAD)){
-        sessionStorage.setItem(TVB_SW_RELOAD,'1');
-        if(state.idx>=0 && CHANNELS[state.idx]) sessionStorage.setItem('tvb_replay_u', CHANNELS[state.idx].u);
-        log('TVB 代理首次激活，正在自动刷新页面…','s-run');
-        location.reload();
-      }
-    }catch(e){}
-    return false;
+    /* 未就绪时不刷新页面：由调用方直接走不依赖 SW 的 JS 代理兜底 */
+    return ok;
   }).catch(function(e){
     log('TVB 代理 SW 注册失败：'+(e&&e.message?e.message:'未知错误'),'s-err');
     return false;
   });
   return TVB_SW_READY;
+}
+
+/* ===== TVB 无线新闻 JS 代理兜底（不依赖 Service Worker，Safari / WKWebView 通用）=====
+   Akamai 主清单、子清单、ts 分片均返回 ACAO:*，带 hdnea 签名即可访问。
+   页面 JS 直接 fetch 清单 → 把签名拼到子清单/分片 URL → 把 AES key 改为同源 16 字节文件
+   → 生成 blob: 清单交给 hls.js（iOS 17.1+ ManagedMediaSource）或原生 <video> 播放。 */
+var TVB_JS_HLS = null, TVB_JS_BLOB = null;
+function tvbWithSign(u, master){
+  try{
+    var a=new URL(u, master);
+    var sig=new URL(master).searchParams.get('hdnea');
+    /* 直接拼原始签名串，避免 URLSearchParams 把 ~ / = 编码后影响 Akamai 校验 */
+    if(sig && !a.searchParams.has('hdnea')) a.search += (a.search?'&':'') + 'hdnea=' + sig;
+    return a.href;
+  }catch(e){ return u; }
+}
+function tvbKeyUrl(){ return new URL('./tvb-live.key', location.href).href; }
+function tvbRewriteMedia(txt, listUrl){
+  var keyUrl=tvbKeyUrl();
+  return txt.split(/\r?\n/).map(function(raw){
+    var l=raw.trim();
+    if(!l) return raw;
+    if(l.charAt(0)==='#'){
+      return raw.replace(/(URI=")([^"]+)(")/g, function(_,a,uri,c){
+        try{ if(/\/newskeys\/live\.key$/i.test(new URL(uri, listUrl).pathname)) return a+keyUrl+c; }catch(e){}
+        return a+tvbWithSign(uri, listUrl)+c;
+      });
+    }
+    return tvbWithSign(l, listUrl);
+  }).join('\n');
+}
+function tvbFetchJsProxy(masterUrl){
+  var mediaUrl=masterUrl;
+  return fetch(masterUrl, {mode:'cors', cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('主清单 HTTP '+r.status);
+    return r.text();
+  }).then(function(txt){
+    var lines=txt.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+    var mediaTxt=txt;
+    /* 多码率主清单：取第一个子清单（单码率，避免 blob 清单再嵌 blob 的兼容问题） */
+    for(var i=0;i<lines.length;i++){
+      if(/^#EXT-X-STREAM-INF:/i.test(lines[i])){
+        var nxt=lines[i+1]||'';
+        if(nxt && nxt.charAt(0)!=='#'){ mediaUrl=tvbWithSign(nxt, masterUrl); break; }
+      }
+    }
+    if(mediaUrl===masterUrl) return mediaTxt;
+    return fetch(mediaUrl, {mode:'cors', cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('子清单 HTTP '+r.status);
+      return r.text();
+    });
+  }).then(function(mediaTxt){
+    var fixed=tvbRewriteMedia(mediaTxt, mediaUrl);
+    if(TVB_JS_BLOB) try{ URL.revokeObjectURL(TVB_JS_BLOB); }catch(e){}
+    TVB_JS_BLOB=URL.createObjectURL(new Blob([fixed], {type:'application/vnd.apple.mpegurl'}));
+    return TVB_JS_BLOB;
+  });
+}
+function tvbPlayJsProxy(masterUrl, s){
+  log('【TVB】启用 JS 代理兜底（不依赖 Service Worker）…','s-run');
+  if(TVB_JS_HLS){ try{ TVB_JS_HLS.destroy(); }catch(e){} TVB_JS_HLS=null; }
+  tvbFetchJsProxy(masterUrl).then(function(){
+    if(!isCur(s))return;
+    if(!window.Hls) return loadScript('./hls.min.js','hls');
+  }).then(function(){
+    if(!isCur(s))return;
+    var stage=$('stage'); stage.innerHTML='';
+    var video=document.createElement('video');
+    video.controls=true; video.playsInline=true; video.setAttribute('playsinline','');
+    video.style.cssText='width:100%;height:100%;object-fit:contain;background:#000;';
+    stage.appendChild(video);
+    if(window.Hls && window.Hls.isSupported()){
+      var hls=new window.Hls({ enableWorker:false, lowLatencyMode:true, backBufferLength:30 });
+      TVB_JS_HLS=hls;
+      hls.loadSource(TVB_JS_BLOB);
+      hls.attachMedia(video);
+      hls.on(window.Hls.Events.MANIFEST_PARSED,function(){ video.play().catch(function(){}); });
+      hls.on(window.Hls.Events.ERROR,function(_,data){
+        if(data.fatal) log('【TVB】HLS 错误：'+(data.details||data.type)+'（'+data.code+'）','s-err');
+      });
+    } else {
+      video.src=TVB_JS_BLOB;
+      video.play().catch(function(){});
+    }
+    log('【TVB】JS 代理清单已就绪（签名 + 同源 AES key），开始播放','s-ok');
+  }).catch(function(e){
+    if(!isCur(s))return;
+    var tip='【TVB】JS 代理失败：'+(e&&e.message?e.message:'未知错误');
+    log(tip,'s-err');
+    showErr(tip);
+  });
 }
 
 /* ===== 内置频道数据（在线拉取失败时兜底） ===== */
@@ -1597,7 +1678,7 @@ function detectByContent(url,s){
 }
 function withCB(url){ return url+(url.indexOf('?')!==-1?'&':'?')+'_t='+Date.now(); }
 
-function newSession(){ state.session++; if(state.zwp){try{state.zwp.destroy();}catch(e){}} state.zwp=null; stopStallWatch(); state.reconnect=0; state.lastT=-1; state.stallTicks=0; state.flvFallback=false; state.relaySource=''; state.resolvedAt=0; state.huyaSource=''; state.vodRetryFor=''; if(typeof huyaFlvReset==='function')huyaFlvReset(); $('stage').innerHTML=''; return state.session; }
+function newSession(){ state.session++; if(state.zwp){try{state.zwp.destroy();}catch(e){}} state.zwp=null; if(TVB_JS_HLS){try{TVB_JS_HLS.destroy();}catch(e){}} TVB_JS_HLS=null; stopStallWatch(); state.reconnect=0; state.lastT=-1; state.stallTicks=0; state.flvFallback=false; state.relaySource=''; state.resolvedAt=0; state.huyaSource=''; state.vodRetryFor=''; if(typeof huyaFlvReset==='function')huyaFlvReset(); $('stage').innerHTML=''; return state.session; }
 function showErr(msg){ $('stage').innerHTML='<div class="errbox">⚠ '+esc(msg)+'</div>'; }
 
 
@@ -2496,13 +2577,16 @@ function play(idx){
   }
   /* TVB 无线新闻：切到同源 HLS 代理后再交给播放器，绕过 AES 密钥跨域与第三方 Cookie */
   if(isTvbStream(raw)){
-    log('检测到 TVB 无线新闻签名流，启用同源 HLS 代理…','s-run');
+    if(!('serviceWorker' in navigator) || location.protocol!=='https:'){
+      tvbPlayJsProxy(raw, s);
+      return;
+    }
+    log('检测到 TVB 无线新闻签名流，尝试同源 HLS 代理…','s-run');
     ensureTvbSw().then(function(ok){
       if(!isCur(s))return;
       if(!ok){
-        var tip='TVB 同源代理未就绪：当前 WKWebView 未启用 Service Worker，请用 Safari / 系统浏览器打开本页，或在 App 中开启 WKWebView 的 Service Worker 支持';
-        log('【TVB】'+tip,'s-err');
-        showErr(tip);
+        /* WKWebView 未启用或未激活 Service Worker：自动走不依赖 SW 的 JS 代理兜底 */
+        tvbPlayJsProxy(raw, s);
         return;
       }
       var ctrl=navigator.serviceWorker.controller;
@@ -2785,15 +2869,6 @@ syncChannels();
 renderSources(); renderGroups(); renderList();
 refreshFromNet();
 renderEpg();
-/* 自动刷新接管 SW 后，自动重播刷新前的 TVB 频道 */
-try{
-  var replayU=sessionStorage.getItem('tvb_replay_u');
-  if(replayU){
-    sessionStorage.removeItem('tvb_replay_u');
-    var replayIdx=findChannelIndex(replayU);
-    if(replayIdx>=0) setTimeout(function(){ play(replayIdx); }, 300);
-  }
-}catch(e){}
 /* 每分钟刷新"正在播"进度与时段 */
 var epgCurrentDay=epgDayKey();
 setInterval(function(){
