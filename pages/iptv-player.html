@@ -745,8 +745,11 @@ function ensureTvbSw(){
 
 /* ===== TVB 无线新闻 JS 代理兜底（不依赖 Service Worker，Safari / WKWebView 通用）=====
    Akamai 主清单、子清单、ts 分片均返回 ACAO:*，带 hdnea 签名即可访问。
-   页面 JS 直接 fetch 清单 → 把签名拼到子清单/分片 URL → 把 AES key 改为同源 16 字节文件
-   → 生成 blob: 清单交给 hls.js（iOS 17.1+ ManagedMediaSource）或原生 <video> 播放。 */
+   注意：这条流是「视频清单 + #EXT-X-MEDIA 独立音频清单」结构，主清单里
+   AUDIO="audio_mp4a.40.2_128000" 指向 3/a128000/index.m3u8，视频清单本身没有声音。
+   所以必须把主清单交给 hls.js，由它同时加载音视频两条轨；若只把视频子清单塞进
+   blob 就会「有画面没声音」。这里用自定义 pLoader 逐层改写清单：
+   拼 hdnea 签名 + 把 AES key 改为同源 16 字节文件，与 SW 的 tvbRewrite 等价。 */
 var TVB_JS_HLS = null, TVB_JS_BLOB = null;
 function tvbWithSign(u, master){
   try{
@@ -772,6 +775,31 @@ function tvbRewriteMedia(txt, listUrl){
     return tvbWithSign(l, listUrl);
   }).join('\n');
 }
+/* hls.js 自定义清单加载器：继承默认 XhrLoader，只在 onSuccess 里改写清单文本。
+   这样主清单的 #EXT-X-MEDIA 独立音轨会原样保留，音视频子清单都能被逐层改写。 */
+function tvbMakePLoader(Base){
+  function L(conf){ Base.call(this, conf); }
+  L.prototype=Object.create(Base.prototype); L.prototype.constructor=L;
+  L.prototype.load=function(context, config, callbacks){
+    var url=context && context.url;
+    if(!url || !/prd-vcache\.edge-global\.akamai\.tvb\.com/i.test(url)){
+      return Base.prototype.load.call(this, context, config, callbacks);
+    }
+    /* 用原型继承保留 onError/onTimeout 及 hls.js 内部回调的 this 语义 */
+    var wrapped=Object.create(callbacks);
+    wrapped.onSuccess=function(response, stats, ctx, net){
+      try{
+        if(response && typeof response.data==='string'){
+          response={ url:response.url, data:tvbRewriteMedia(response.data, url) };
+        }
+      }catch(e){}
+      return callbacks.onSuccess(response, stats, ctx, net);
+    };
+    return Base.prototype.load.call(this, context, config, wrapped);
+  };
+  return L;
+}
+/* 退化路径：hls.js 不可用时，只生成视频单清单 blob 给原生 <video>（可能无声音） */
 function tvbFetchJsProxy(masterUrl){
   var mediaUrl=masterUrl;
   return fetch(masterUrl, {mode:'cors', cache:'no-store'}).then(function(r){
@@ -802,30 +830,41 @@ function tvbFetchJsProxy(masterUrl){
 function tvbPlayJsProxy(masterUrl, s){
   log('【TVB】启用 JS 代理兜底（不依赖 Service Worker）…','s-run');
   if(TVB_JS_HLS){ try{ TVB_JS_HLS.destroy(); }catch(e){} TVB_JS_HLS=null; }
-  tvbFetchJsProxy(masterUrl).then(function(){
+  (window.Hls ? Promise.resolve() : loadScript('./hls.min.js','hls')).then(function(){
     if(!isCur(s))return;
-    if(!window.Hls) return loadScript('./hls.min.js','hls');
-  }).then(function(){
-    if(!isCur(s))return;
+    var H=window.Hls, Base=H && H.DefaultConfig && H.DefaultConfig.loader;
     var stage=$('stage'); stage.innerHTML='';
     var video=document.createElement('video');
     video.controls=true; video.playsInline=true; video.setAttribute('playsinline','');
     video.style.cssText='width:100%;height:100%;object-fit:contain;background:#000;';
     stage.appendChild(video);
-    if(window.Hls && window.Hls.isSupported()){
-      var hls=new window.Hls({ enableWorker:false, lowLatencyMode:true, backBufferLength:30 });
+    /* WKWebView 的自动播放策略可能先静音：首次用户手势后再显式解除静音并重试 */
+    function kick(){ video.muted=false; var p=video.play(); if(p&&p.catch)p.catch(function(){}); }
+    if(document.addEventListener){
+      document.addEventListener('touchend', kick, {once:true, passive:true});
+      document.addEventListener('click', kick, {once:true});
+    }
+    if(H && H.isSupported() && Base){
+      var hls=new H({ enableWorker:false, lowLatencyMode:true, backBufferLength:30, pLoader:tvbMakePLoader(Base) });
       TVB_JS_HLS=hls;
-      hls.loadSource(TVB_JS_BLOB);
+      hls.loadSource(masterUrl);
       hls.attachMedia(video);
-      hls.on(window.Hls.Events.MANIFEST_PARSED,function(){ video.play().catch(function(){}); });
-      hls.on(window.Hls.Events.ERROR,function(_,data){
+      hls.on(H.Events.MANIFEST_PARSED,function(){ kick(); });
+      hls.on(H.Events.ERROR,function(_,data){
         if(data.fatal) log('【TVB】HLS 错误：'+(data.details||data.type)+'（'+data.code+'）','s-err');
       });
-    } else {
-      video.src=TVB_JS_BLOB;
-      video.play().catch(function(){});
+      if(H.Events.AUDIO_TRACKS_UPDATED) hls.on(H.Events.AUDIO_TRACKS_UPDATED,function(){
+        log('【TVB】独立音轨已加载','s-ok');
+      });
+      log('【TVB】JS 代理已就绪（保留独立音轨 + 签名 + 同源 AES key），开始播放','s-ok');
+      return;
     }
-    log('【TVB】JS 代理清单已就绪（签名 + 同源 AES key），开始播放','s-ok');
+    /* 退化：原生 HLS 不支持 ManagedMediaSource，用视频单清单 blob 兜底 */
+    return tvbFetchJsProxy(masterUrl).then(function(blob){
+      if(!isCur(s))return;
+      video.src=blob; kick();
+      log('【TVB】原生 HLS 兜底（不支持独立音轨）','s-run');
+    });
   }).catch(function(e){
     if(!isCur(s))return;
     var tip='【TVB】JS 代理失败：'+(e&&e.message?e.message:'未知错误');
