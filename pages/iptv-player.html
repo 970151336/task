@@ -86,6 +86,7 @@
   .grp-item .gn { font-size:13px; color:var(--txt); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .grp-item .gc { font-size:11px; color:var(--dim); background:var(--panel2); border-radius:99px; padding:1px 7px; flex-shrink:0; }
   .grp-item.active .gc { color:var(--accent); background:rgba(90,149,255,.15); }
+  .custom-entry { flex-shrink:0; margin:0 6px 4px; border-top:1px solid var(--line); border-radius:0 0 8px 8px; }
   .addform { padding:12px; display:flex; flex-direction:column; gap:8px; }
   .addform label { font-size:12px; color:var(--sub); }
   .addr-row { display:flex; align-items:center; gap:8px; }
@@ -228,6 +229,8 @@
         <button data-page-node-id="jdZpoy5T2Q5KOknILCFzS6" class="mp-ico" data-close title="关闭">×</button>
       </div>
       <div data-page-node-id="5D58ekuSD9fYbnIrYSVGRC" class="sources" id="sources"></div>
+      <!-- 自定义单流入口：固定在源列表末尾、搜索框上方，点开即看全部自添频道 -->
+      <div class="grp-item custom-entry" id="customEntry"><span class="gn">自定义</span><span class="gc" id="customCnt">0</span></div>
       <!-- 搜索框放在左列：输入即搜索当前已加载的全部频道，不必先选分组 -->
       <div class="mp-search"><input class="search" id="search" placeholder="搜索全部频道…"></div>
       <div class="sec-label">分组</div>
@@ -725,6 +728,7 @@ function baseChannels(){
 function syncChannels(){
   CHANNELS = baseChannels().concat(customChannels());
   $('cnt').textContent = CHANNELS.length + ' 频道';
+  renderCustomEntry();
 }
 function findChannelIndex(u){
   for(var i=0;i<CHANNELS.length;i++){ if(CHANNELS[i].u===u) return i; }
@@ -1349,19 +1353,29 @@ function renderEpgFallback(c){
 
 /* ===== 列表渲染：左列分组 → 右列组内频道 ===== */
 var activeGroup='';
-/* 左列：当前直播源的分组列表；点击某个分组，右侧延伸出该组频道列表 */
+/* 搜索框上方的「自定义」入口：显示自添单流数量与选中态 */
+function renderCustomEntry(){
+  var el=$('customEntry'); if(!el)return;
+  var n=customChannels().length;
+  el.style.display=n?'':'none';
+  $('customCnt').textContent=n;
+  el.classList.toggle('active', activeGroup===CUSTOM_GROUP);
+}
+/* 左列：当前直播源的分组列表（自定义不在这里，固定在搜索框上方）；点击分组右侧延伸出频道列表 */
 function renderGroups(){
   var box=$('grplist'); if(!box)return;
   var groups={}, order=[];
   CHANNELS.forEach(function(c){
     var g=c.g||'未分组';
+    if(g===CUSTOM_GROUP)return;
     if(!groups[g]){ groups[g]=0; order.push(g); }
     groups[g]++;
   });
-  if(activeGroup && !groups[activeGroup]){
+  if(activeGroup && activeGroup!==CUSTOM_GROUP && !groups[activeGroup]){
     activeGroup=''; $('search').value=''; $('chlist').innerHTML='';
     $('mp2').classList.remove('on');
   }
+  renderCustomEntry();
   if(!order.length){ box.innerHTML='<div class="grp" style="padding:14px">该源暂无分组</div>'; return; }
   var html='';
   order.forEach(function(g){
@@ -1373,12 +1387,19 @@ function renderGroups(){
     el.onclick=function(){
       activeGroup=el.getAttribute('data-g');
       Array.prototype.forEach.call(box.querySelectorAll('.grp-item'),function(x){ x.classList.toggle('active', x===el); });
+      renderCustomEntry();
       $('search').value='';
       renderList();
       $('mp2').classList.add('on');
     };
   });
 }
+/* 点搜索框上方的「自定义」：展开全部自添单流频道 */
+$('customEntry').onclick=function(){
+  if(!customChannels().length)return;
+  activeGroup=CUSTOM_GROUP; $('search').value='';
+  renderGroups(); renderList(); $('mp2').classList.add('on');
+};
 /* 右列：有关键词时搜索「当前已加载的全部频道」（跨所有分组，结果附分组标签）；
    无关键词时显示选中分组的频道列表 */
 function renderList(){
@@ -2447,7 +2468,7 @@ function play(idx){
 $('search').oninput=function(){
   /* 搜索时取消左列分组高亮，避免误以为只在当前分组内搜；清空后恢复分组浏览 */
   if(($('search').value||'').trim()){
-    Array.prototype.forEach.call($('grplist').querySelectorAll('.grp-item.active'),function(x){ x.classList.remove('active'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.grp-item.active'),function(x){ x.classList.remove('active'); });
   } else {
     renderGroups();
   }
