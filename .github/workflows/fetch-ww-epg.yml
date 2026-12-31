@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ww_epg.json
+          git add -f data/ww_epg.json
           if git diff --cached --quiet; then
             echo "节目单无变化，跳过提交"
             exit 0
@@ -47,7 +47,7 @@ jobs:
             echo "推送失败，对齐远端后重试"
             git fetch origin main
             git reset --mixed origin/main
-            git add data/ww_epg.json
+            git add -f data/ww_epg.json
             git commit -m "epg: 万维节目单每日同步 $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')" || true
           done
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-pages.yml/dispatches" -f ref=main
