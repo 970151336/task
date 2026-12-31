@@ -5,6 +5,17 @@
 <meta data-page-node-id="RPJzXirf9SGGM2S74lTzTP" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" name="viewport">
 <meta data-page-node-id="fbqS2D9SvGrYKhWO44zM1W" content="no-referrer" name="referrer">
 <title data-page-node-id="9WAAt1ANXM9S2eQvzXJhHq" data-pnid-children="IPItL1tNF9WLc8ygMqoE0t">IPTV 播放器 · 500频道 · 智能播放</title>
+<!-- 尽早注册 TVB 同源代理 SW：WKWebView 首次注册后常不会立即接管当前页，
+     提前注册能让用户在点播前就完成激活，避免「同源代理未就绪」 -->
+<script>
+(function(){
+  try{
+    if('serviceWorker' in navigator && location.protocol==='https:'){
+      navigator.serviceWorker.register('../sw.js', { scope:'../' }).catch(function(){});
+    }
+  }catch(e){}
+})();
+</script>
 <style data-page-node-id="R2R4kE152PObIRuYIXQqQ6" data-pnid-children="5vjHi06ZL9qh3DpwfViEwZ">
   :root {
     --bg:#0f1319; --panel:#161b23; --panel2:#1e2531; --panel3:#273041;
@@ -676,6 +687,7 @@ ensureMseCompat();
    由同源 SW（../sw.js）代理整条 HLS 链：带上主清单的 hdnea 签名取子清单/分片，
    密钥由 SW 同源返回，与 app/radio 的 TVB 无线新闻播放方案一致。 */
 var TVB_SW_READY = null;
+var TVB_SW_RELOAD = 'tvb_sw_reload_v1';
 function isTvbStream(u){
   var s=String(u||'');
   return /^https:\/\/prd-vcache\.edge-global\.akamai\.tvb\.com\/.*\/__f\//i.test(s) && /[?&]hdnea=/.test(s);
@@ -684,22 +696,60 @@ function tvbProxyUrl(u){
   try{ return new URL('../__tvb__/master.m3u8?m=' + encodeURIComponent(u), location.href).href; }
   catch(e){ return u; }
 }
+/* 与当前接管的 SW 握手，确认它具备 __tvb__ 同源代理能力（避免旧版 SW 返回 404） */
+function tvbSwCapable(ctrl){
+  return new Promise(function(resolve){
+    if(!ctrl || !ctrl.postMessage || !window.MessageChannel) return resolve(false);
+    var mc, timer;
+    try{
+      mc=new MessageChannel();
+      timer=setTimeout(function(){ resolve(false); try{mc.port1.close();}catch(e){} }, 600);
+      mc.port1.onmessage=function(ev){
+        clearTimeout(timer);
+        resolve(!!(ev.data && ev.data.tvbProxy));
+        try{mc.port1.close();}catch(e){}
+      };
+      ctrl.postMessage({type:'TVB_PING'}, [mc.port2]);
+    }catch(e){ resolve(false); }
+  });
+}
 function ensureTvbSw(){
-  if(!('serviceWorker' in navigator) || location.protocol!=='https:') return Promise.resolve(false);
+  if(!('serviceWorker' in navigator)) return Promise.resolve(false);
+  if(location.protocol!=='https:') return Promise.resolve(false);
   if(TVB_SW_READY) return TVB_SW_READY;
-  TVB_SW_READY = navigator.serviceWorker.register('../sw.js').then(function(){
+  TVB_SW_READY = navigator.serviceWorker.register('../sw.js', {scope:'../'}).then(function(reg){
+    try{ if(reg && reg.update) reg.update(); }catch(e){}
     return navigator.serviceWorker.ready;
   }).then(function(){
-    if(navigator.serviceWorker.controller) return true;
-    return new Promise(function(resolve){
-      var done=false;
-      var timer=setTimeout(function(){ done=true; resolve(!!navigator.serviceWorker.controller); }, 1500);
-      navigator.serviceWorker.addEventListener('controllerchange', function(){
-        if(done) return;
-        done=true; clearTimeout(timer); resolve(true);
-      }, {once:true});
-    });
-  }).catch(function(){ return false; });
+    var ns=navigator.serviceWorker, tries=0;
+    function check(){
+      var c=ns.controller;
+      if(c){
+        return tvbSwCapable(c).then(function(ok){ return ok ? true : retry(); });
+      }
+      return retry();
+    }
+    function retry(){
+      if(++tries>=6) return false;  /* 轮询约 2.4 秒，兼容 WKWebView 激活较慢的情况 */
+      return new Promise(function(r){ setTimeout(r,400); }).then(check);
+    }
+    return check();
+  }).then(function(ok){
+    if(ok) return true;
+    /* WKWebView 首次注册后 clients.claim 常不接管当前页：自动刷新一次让 SW 接管，并自动重播 */
+    try{
+      if(!sessionStorage.getItem(TVB_SW_RELOAD)){
+        sessionStorage.setItem(TVB_SW_RELOAD,'1');
+        if(state.idx>=0 && CHANNELS[state.idx]) sessionStorage.setItem('tvb_replay_u', CHANNELS[state.idx].u);
+        log('TVB 代理首次激活，正在自动刷新页面…','s-run');
+        location.reload();
+      }
+    }catch(e){}
+    return false;
+  }).catch(function(e){
+    log('TVB 代理 SW 注册失败：'+(e&&e.message?e.message:'未知错误'),'s-err');
+    return false;
+  });
   return TVB_SW_READY;
 }
 
@@ -2450,8 +2500,9 @@ function play(idx){
     ensureTvbSw().then(function(ok){
       if(!isCur(s))return;
       if(!ok){
-        log('【TVB】同源代理未就绪，请刷新页面后重试','s-err');
-        showErr('TVB 同源代理未就绪，请刷新页面后重试');
+        var tip='TVB 同源代理未就绪：当前 WKWebView 未启用 Service Worker，请用 Safari / 系统浏览器打开本页，或在 App 中开启 WKWebView 的 Service Worker 支持';
+        log('【TVB】'+tip,'s-err');
+        showErr(tip);
         return;
       }
       var ctrl=navigator.serviceWorker.controller;
@@ -2734,6 +2785,15 @@ syncChannels();
 renderSources(); renderGroups(); renderList();
 refreshFromNet();
 renderEpg();
+/* 自动刷新接管 SW 后，自动重播刷新前的 TVB 频道 */
+try{
+  var replayU=sessionStorage.getItem('tvb_replay_u');
+  if(replayU){
+    sessionStorage.removeItem('tvb_replay_u');
+    var replayIdx=findChannelIndex(replayU);
+    if(replayIdx>=0) setTimeout(function(){ play(replayIdx); }, 300);
+  }
+}catch(e){}
 /* 每分钟刷新"正在播"进度与时段 */
 var epgCurrentDay=epgDayKey();
 setInterval(function(){
