@@ -88,6 +88,9 @@
   .grp-item.active .gc { color:var(--accent); background:rgba(90,149,255,.15); }
   .addform { padding:12px; display:flex; flex-direction:column; gap:8px; }
   .addform label { font-size:12px; color:var(--sub); }
+  .addr-row { display:flex; align-items:center; gap:8px; }
+  .addr-row .search { flex:1; min-width:0; }
+  .pick-btn { width:auto; padding:0 12px; font-size:12px; font-weight:600; color:var(--link); border-color:rgba(147,182,232,.35); }
   .chlist { flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding:6px 0; }
   .grp { font-size:11px; color:var(--sub); padding:8px 12px 4px; position:sticky; top:0; background:var(--panel); z-index:1; }
   .ch { display:flex; align-items:center; gap:10px; padding:11px 12px; cursor:pointer; border-radius:8px; margin:0 6px 2px; }
@@ -245,11 +248,15 @@
         <button data-page-node-id="gu8LVgziS7XSgEim818V9F" class="mp-ico" id="addClose" title="关闭"><!--pnid:ku1vyvN2O6aj2Eioso4M40-->×</button>
       </div>
       <div data-page-node-id="L8IgCKHi9rjBbkyBQcN9ST" class="addform">
-        <label data-page-node-id="y00SXvusscgsZfSbID5NiF"><!--pnid:c7vhnS4lyZCHKRoJf5DQDy-->名称</label>
+        <label data-page-node-id="y00SXvusscgsZfSbID5NiF"><!--pnid:c7vhnS4lyZCHKRoJf5DQDy-->名称（可留空，默认用文件名 / 远程列表名）</label>
         <input data-page-node-id="IF8b3bHijGHcUDZdx3AlQW" class="search" id="addName" placeholder="例如：我的直播源 / 单流源">
         <label data-page-node-id="GPCAFvs18cMOWsiAb8HvsI"><!--pnid:lfJwO2HprgOpJYREWRAGMt-->M3U 列表 / M3U8 单流地址</label>
-        <input data-page-node-id="ANfyYmXxAStk0jJR8bEeVy" class="search" id="addUrl" placeholder="https://example.com/list.m3u 或 live.m3u8">
-        <div class="hint">M3U 列表：选中后显示分组列表；M3U8 单流：点击即播放该流</div>
+        <div class="addr-row">
+          <input data-page-node-id="ANfyYmXxAStk0jJR8bEeVy" class="search" id="addUrl" placeholder="https://example.com/list.m3u 或 live.m3u8">
+          <button class="mp-ico pick-btn" id="pickLocalBtn" title="从手机或电脑选择本地 .m3u / .m3u8 文件">本地</button>
+        </div>
+        <input type="file" id="localFile" accept=".m3u,.m3u8,.txt,text/plain" style="display:none">
+        <div class="hint">M3U 列表：选中后显示分组列表；M3U8 单流：点击即播放该流（自动归入「自定义」分组）；也可点右侧「本地」直接导入设备上的 M3U 文件</div>
         <button data-page-node-id="wlA7ZbfaFzvuWlAmjnc6Vi" class="pri" id="addOk"><!--pnid:k7jCAcxDZUhykEFDjtmL2p-->添加</button>
         <div data-page-node-id="htk8V0DMSpVdsx3A0QgJOb" class="hint" id="addMsg"></div>
       </div>
@@ -779,7 +786,7 @@ function renderSources(){
   var html='';
   PLAYLISTS.forEach(function(p){
     var active=(p.id===activePl);
-    var tag=p.builtin?'内置':(p.single?'自定义':'m3u');
+    var tag=p.builtin?'内置':(p.local?'本地':(p.single?'自定义':'m3u'));
     html+='<div class="src'+(active?' active':'')+'" data-id="'+esc(p.id)+'">'
       +'<div class="src-row"><span class="nm">'+esc(p.name)+'</span><span class="tag">'+tag+'</span></div>'
       +(p.builtin?'':'<button class="src-del" data-del="'+esc(p.id)+'">删除</button>')
@@ -2438,21 +2445,74 @@ $('nextBtn').onclick=function(){ play((state.idx+1)%CHANNELS.length); };
    输入搜索词即搜全部已加载频道；点击分组时右侧延伸出该组频道；点击频道播放并收起菜单。*/
 function closeMenu(){ setDrawer(false); }
 Array.prototype.forEach.call(document.querySelectorAll('[data-close]'),function(el){ el.onclick=closeMenu; });
+var pendingLocal=null;
+function urlBaseName(u){
+  try{
+    var p=new URL(u,location.href).pathname.split('/').filter(Boolean).pop()||'';
+    return decodeURIComponent(p).replace(/\.(m3u8?|txt|ts)$/i,'').trim();
+  }catch(e){ return ''; }
+}
 $('addSrcBtn').onclick=function(){
+  pendingLocal=null; $('localFile').value='';
   $('addName').value=''; $('addUrl').value=''; $('addMsg').textContent='';
   $('addMask').classList.add('on');
 };
 $('addClose').onclick=function(){ $('addMask').classList.remove('on'); };
+$('pickLocalBtn').onclick=function(){ $('localFile').click(); };
+$('addUrl').oninput=function(){ pendingLocal=null; };
+/* 选择本地 .m3u / .m3u8 文件：读取内容、自动填文件名，再点「添加」完成导入 */
+$('localFile').onchange=function(){
+  var f=$('localFile').files && $('localFile').files[0];
+  if(!f)return;
+  var base=f.name.replace(/\.[^.]+$/,'').trim()||'本地列表';
+  var reader=new FileReader();
+  reader.onload=function(){
+    var text=String(reader.result||'').trim();
+    if(!text){ $('addMsg').textContent='文件内容为空'; return; }
+    if(!$('addName').value.trim()) $('addName').value=base;
+    var lines=text.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+    if(/^#EXTM3U/i.test(lines[0]||'') && /#EXTINF/i.test(text)){
+      var list=parseM3U(text);
+      if(!list.length){ $('addMsg').textContent='未能从文件中解析出频道'; return; }
+      pendingLocal={type:'list', name:base, channels:list};
+      $('addUrl').value='本地文件：'+f.name+'（'+list.length+' 个频道）';
+      $('addMsg').textContent='已读取本地文件，点「添加」即可加入（名称可修改）';
+    } else if(lines.length===1 && /^https?:\/\/\S+$/i.test(lines[0])){
+      pendingLocal={type:'single', name:base, url:lines[0]};
+      $('addUrl').value='本地文件：'+f.name+'（单流地址）';
+      $('addMsg').textContent='已读取本地单流地址，点「添加」即可归入「自定义」分组';
+    } else {
+      pendingLocal=null;
+      $('addMsg').textContent='这是 HLS 流索引文件（非频道列表），请直接填写它的网络 URL；本地索引的分片相对路径无法在网页中播放';
+    }
+  };
+  reader.onerror=function(){ $('addMsg').textContent='读取本地文件失败'; };
+  reader.readAsText(f,'utf-8');
+};
 
-/* 添加直播源：M3U 列表源按列表解析；M3U8 / 音频单流自动归入「自定义」分组并播放 */
+/* 添加直播源：本地 M3U 文件 / 远程 M3U 列表 / M3U8 单流（单流自动归入「自定义」分组并播放） */
 $('addOk').onclick=function(){
+  var pending=pendingLocal; pendingLocal=null;
   var name=($('addName').value||'').trim();
-  var url=($('addUrl').value||'').trim();
-  if(!url){ $('addMsg').textContent='请填写 M3U / M3U8 地址'; return; }
+  if(pending && pending.type==='list'){
+    var localPl={ id:'p'+Date.now(), name:name||pending.name, url:'', builtin:false,
+      single:false, local:true, channels:pending.channels };
+    localPl.url='local:'+localPl.id;
+    PLAYLISTS.push(localPl); savePlaylists(); renderSources(); syncChannels();
+    $('addMask').classList.remove('on');
+    activeGroup=(localPl.channels[0]&&localPl.channels[0].g)||'未分组'; $('search').value='';
+    renderGroups(); renderList(); setDrawer(true);
+    log('已导入本地列表：'+localPl.name+'（'+localPl.channels.length+' 频道，已保存到本机）','s-ok');
+    return;
+  }
+  var url=(pending && pending.type==='single') ? pending.url : ($('addUrl').value||'').trim();
+  if(!url){ $('addMsg').textContent='请填写 M3U / M3U8 地址，或点右侧「本地」导入文件'; return; }
   if(!/^https?:\/\//i.test(url)){ $('addMsg').textContent='地址需以 http:// 或 https:// 开头'; return; }
   if(PLAYLISTS.some(function(p){ return p.url===url; })){ $('addMsg').textContent='该播放列表已存在'; return; }
   var stream=isStreamUrl(url);
-  var pl={ id:'p'+Date.now(), name:name||(stream?'单流源':'列表'+PLAYLISTS.length), url:url, builtin:false, single:stream, channels:null };
+  var autoName=name || urlBaseName(url) || (stream?'单流源':'列表'+PLAYLISTS.length);
+  if(!name) $('addName').value=autoName;
+  var pl={ id:'p'+Date.now(), name:autoName, url:url, builtin:false, single:stream, channels:null };
   if(stream){
     /* 单流地址：不用拉取解析，直接归入「自定义」分组并自动播放 */
     PLAYLISTS.push(pl); savePlaylists(); renderSources(); syncChannels();
@@ -2495,14 +2555,34 @@ function loadPlaylists(){
   try{
     var raw=localStorage.getItem('iptv_playlists');
     if(raw){ var arr=JSON.parse(raw); if(Array.isArray(arr)) arr.forEach(function(o){
-      if(o&&o.url) list.push({ id:o.id||('p'+Math.random()), name:o.name||'自定义列表', url:o.url, builtin:false,
-        single: !!o.single || isStreamUrl(o.url), channels:null });
+      if(!o)return;
+      if(o.local){
+        /* 本地导入的 M3U 列表：需要同时保存频道内容，否则刷新后无法再加载 */
+        if(Array.isArray(o.channels)&&o.channels.length){
+          list.push({ id:o.id||('p'+Math.random()), name:o.name||'本地列表', url:o.url||('local:'+(o.id||'')),
+            builtin:false, single:false, local:true, channels:o.channels });
+        }
+      } else if(o.url){
+        list.push({ id:o.id||('p'+Math.random()), name:o.name||'自定义列表', url:o.url, builtin:false,
+          single: !!o.single || isStreamUrl(o.url), channels:null });
+      }
     }); }
   }catch(e){}
   return list;
 }
 function savePlaylists(){
-  try{ localStorage.setItem('iptv_playlists', JSON.stringify(PLAYLISTS.filter(function(p){return !p.builtin;}).map(function(p){return {id:p.id,name:p.name,url:p.url,single:!!p.single};}))); }catch(e){}
+  var arr=PLAYLISTS.filter(function(p){return !p.builtin;}).map(function(p){
+    var o={id:p.id,name:p.name,url:p.url,single:!!p.single};
+    if(p.local){ o.local=true; if(p.channels)o.channels=p.channels; }
+    return o;
+  });
+  try{ localStorage.setItem('iptv_playlists', JSON.stringify(arr)); }
+  catch(e){
+    /* 本地列表过大超出 localStorage 时降级：不存频道内容，仅保留本次会话可用 */
+    try{ localStorage.setItem('iptv_playlists', JSON.stringify(arr.map(function(p){
+      var o={id:p.id,name:p.name,url:p.url,single:!!p.single}; if(p.local)o.local=true; return o;
+    }))); }catch(e2){}
+  }
 }
 var PLAYLISTS=loadPlaylists();
 var activePl='builtin';
