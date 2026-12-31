@@ -1,5 +1,20 @@
 [
     {
+        "date": "2026-12-31",
+        "startDate": "20261231",
+        "endDate": "20270101",
+        "title": "新年小憩",
+        "copyright": "在树上休息的狮子，塞伦盖蒂国家公园，坦桑尼亚 (© Photoservice/Getty Images Plus)",
+        "copyrightLink": "https://www.bing.com/search?q=%E5%85%83%E6%97%A6&form=hpcapt&mkt=zh-cn",
+        "url": "https://www.bing.com/th?id=OHR.TreeLions_ZH-CN7162636551_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
+        "urlBase": "https://www.bing.com/th?id=OHR.TreeLions_ZH-CN7162636551",
+        "download": {
+            "1080p": "https://www.bing.com/th?id=OHR.TreeLions_ZH-CN7162636551_1920x1080.jpg",
+            "4k": "https://www.bing.com/th?id=OHR.TreeLions_ZH-CN7162636551_UHD.jpg"
+        },
+        "collected_at": "2027-01-01T06:04:20+08:00"
+    },
+    {
         "date": "2026-12-30",
         "startDate": "20261230",
         "endDate": "20261231",
