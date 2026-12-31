@@ -101,6 +101,8 @@
   .ch .nm { font-size:13px; color:var(--txt); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ch.active .nm { color:#fff; font-weight:600; }
   .ch .cg { font-size:10px; color:var(--sub); background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:1px 6px; flex-shrink:0; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ch-del { flex-shrink:0; width:24px; height:24px; padding:0; border:1px solid var(--line); background:var(--panel2); color:var(--sub); border-radius:6px; font-size:14px; line-height:1; display:flex; align-items:center; justify-content:center; }
+  .ch-del:hover { color:var(--err); border-color:rgba(240,103,103,.4); }
   .main { padding:16px; max-width:1080px; width:100%; margin:0 auto; }
   /* 用独立包裹层锁定 16:9，#stage 绝对定位铺满；避免 ZWPlayer 的 height:0+padding-top 在 WKWebView 下与 aspect-ratio 冲突塌缩 */
   .stage-box { position:relative; width:100%; aspect-ratio:16/9; background:#000; border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,.32); }
@@ -780,11 +782,13 @@ function bindSrcSwipe(el){
   el.addEventListener('pointerup',end);
   el.addEventListener('pointercancel',end);
 }
-/* 渲染直播源列表：内置默认源 + 用户添加的 M3U 列表源 / M3U8 单流源（紧凑单行，选中项左侧竖条指示） */
+/* 渲染直播源列表：内置默认源 + 用户添加的 M3U 列表源 / 本地 M3U 源
+   单流源不单独占行，统一收进「自定义」分组里展示和管理 */
 function renderSources(){
   var box=$('sources'); if(!box)return;
   var html='';
   PLAYLISTS.forEach(function(p){
+    if(p.single)return;
     var active=(p.id===activePl);
     var tag=p.builtin?'内置':(p.local?'本地':(p.single?'自定义':'m3u'));
     html+='<div class="src'+(active?' active':'')+'" data-id="'+esc(p.id)+'">'
@@ -1409,9 +1413,22 @@ function renderList(){
   list.forEach(function(p){
     var c=p.c, realIdx=p.i;
     var img=c.l ? '<img src="'+esc(c.l)+'" width="20" height="20" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;var d=document.createElement(\'div\');d.className=\'noimg\';d.textContent=\'TV\';this.replaceWith(d)">' : '<div class="noimg">TV</div>';
-    html+='<div class="ch'+(realIdx===state.idx?' active':'')+'" data-i="'+realIdx+'">'+img+'<span class="nm">'+esc(c.n)+'</span>'+(searching?'<span class="cg">'+esc(c.g||'未分组')+'</span>':'')+'</div>';
+    var delBtn=(c.g===CUSTOM_GROUP)?'<button class="ch-del" data-delcustom="'+esc(c.u)+'" title="移除自定义频道">×</button>':'';
+    html+='<div class="ch'+(realIdx===state.idx?' active':'')+'" data-i="'+realIdx+'">'+img+'<span class="nm">'+esc(c.n)+'</span>'+(searching?'<span class="cg">'+esc(c.g||'未分组')+'</span>':'')+delBtn+'</div>';
   });
   box.innerHTML=html;
+  Array.prototype.forEach.call(box.querySelectorAll('.ch-del'),function(btn){
+    btn.onclick=function(e){
+      e.stopPropagation();
+      var u=btn.getAttribute('data-delcustom');
+      var curU=(state.idx>=0 && CHANNELS[state.idx]) ? CHANNELS[state.idx].u : null;
+      PLAYLISTS=PLAYLISTS.filter(function(p){ return !(p.single && p.url===u); });
+      savePlaylists(); renderSources(); syncChannels();
+      if(curU) state.idx=findChannelIndex(curU);
+      renderGroups(); renderList();
+      log('已移除自定义频道','s-info');
+    };
+  });
   Array.prototype.forEach.call(box.querySelectorAll('.ch'),function(el){
     /* 点击频道只切换播放，菜单保持打开，由用户主动关闭 */
     el.onclick=function(){ play(parseInt(el.getAttribute('data-i'),10)); closeMenu();};
