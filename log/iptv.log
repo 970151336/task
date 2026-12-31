@@ -1,12 +1,12 @@
 {
   "result": "FETCHED",
   "ok": true,
-  "at": "2026-12-31T06:51:56+08:00",
-  "message": "成功：8 个源可用，518 条流通过测活，输出 480 个频道",
-  "total": 2487,
-  "valid": 518,
-  "count": 480,
-  "elapsed": 36.0,
+  "at": "2027-01-01T06:45:57+08:00",
+  "message": "成功：8 个源可用，539 条流通过测活，输出 501 个频道",
+  "total": 2490,
+  "valid": 539,
+  "count": 501,
+  "elapsed": 35.6,
   "sources": [
     {
       "name": "YueChan-ipv4",
@@ -36,7 +36,7 @@
     {
       "name": "vbskycn-ipv4",
       "ok": true,
-      "channels": 298
+      "channels": 304
     },
     {
       "name": "vbskycn-ipv6",
@@ -50,25 +50,26 @@
     }
   ],
   "kind_stats": {
-    "hls": 370,
+    "hls": 389,
     "ts": 4,
-    "err_TimeoutError": 516,
-    "video": 144,
-    "hls_dead": 85,
-    "text": 31,
+    "http_520": 1,
+    "video": 146,
+    "hls_dead": 66,
+    "text": 28,
     "http_504": 2,
     "err_ClientConnectorDNSError": 238,
-    "http_403": 390,
+    "http_403": 389,
     "http_401": 1,
-    "http_404": 131,
-    "unknown": 1,
+    "http_404": 135,
+    "unknown": 4,
+    "err_TimeoutError": 505,
+    "err_ClientConnectorError": 369,
     "http_302": 20,
-    "err_ClientConnectorError": 366,
     "empty": 3,
     "http_500": 42,
     "err_ClientConnectorSSLError": 72,
-    "http_418": 8,
-    "html": 21,
+    "http_418": 9,
+    "html": 25,
     "http_502": 23,
     "http_400": 3,
     "http_523": 5,
@@ -130,12 +131,6 @@
     {
       "name": "Tennis Channel",
       "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8?ads.deviceid=%5BDEVICE_ID%5D&ads.ifa=%5BIFA%5D&ads.ifatype=%5BIFA_TYPE%5D&ads.lat=%5BLMT%5D&ads.donotsell=%5BDNS%5D&ads.ua=%5BUA%5D&ads.ip=%5BIP%5D&ads.gdpr=%5BGDPR%5D&ads.gdprconsent=%5BGDPR_CONSENT%5D&ads.country=%5BCOUNTRY%5D&ads.usprivacy=%5BUS_PRIVACY%5D&ads.appstoreurl=%5BAPP_STOREURL%5D&ads.bundleid=%5BAPP_BUNDLE%5D&ads.appname=%5BAPP_NAME%5D&ads.appversion=%5BAPP_VERSION%5D&ads.devicetype=%5BDEVICE_TYPE%5D&ads.devicemake=%5BDEVICE_MAKE%5D&ads.devicemodel=%5BDEVICE_MODEL%5D&ads.coppa=0&ads.targetad=%5BTARGETAD_ALLOWED%5D&ads.fck=%5BFCK%5D&ads.viewsize=%5BVIEWSIZE%5D&ads.givn=%5BNONCE%5D",
-      "kind": "hls_dead",
-      "note": "HLS分片不可播"
-    },
-    {
-      "name": "CCTV-16 奥林匹克",
-      "url": "http://183.129.255.66:8480/hls/17/index.m3u8",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     },
@@ -256,6 +251,12 @@
     {
       "name": "翡翠台",
       "url": "http://r.jdshipin.com/n90gt",
+      "kind": "hls_dead",
+      "note": "HLS分片不可播"
+    },
+    {
+      "name": "翡翠台",
+      "url": "http://r.jdshipin.com/GeWKr",
       "kind": "hls_dead",
       "note": "HLS分片不可播"
     }
