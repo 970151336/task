@@ -1391,7 +1391,9 @@ function loadEpgPw(regions,done){
       if(!fromCache)epgCachePut(key,t);
       log('epg.pw '+r+' 节目单已加载'+(fromCache?'（当日缓存）':'')+'：'+d.channels+' 频道 / '+d.programmes+' 条节目','s-info');
     }
+    var settled=false;
     function finish(ok){
+      if(settled)return; settled=true;
       left--; if(ok)okCount++;
       if(left===0){
         epgpw.loading=false;
@@ -1402,9 +1404,10 @@ function loadEpgPw(regions,done){
     }
     epgCacheGet(key,function(cached){
       if(cached){ try{ apply(cached,true); finish(true); return; }catch(e){ lastErr=e.message; } }
+      var timer=setTimeout(function(){ lastErr='加载超时'; finish(false); }, 25000);
       fetch(EPGPW_REGIONS[r]).then(function(resp){ if(!resp.ok)throw new Error('HTTP '+resp.status); return resp.text(); })
-        .then(function(t){ apply(t,false); finish(true); })
-        .catch(function(e){ lastErr=e.message; finish(false); });
+        .then(function(t){ clearTimeout(timer); apply(t,false); finish(true); })
+        .catch(function(e){ clearTimeout(timer); lastErr=e.message; finish(false); });
     });
   });
 }
@@ -1548,12 +1551,15 @@ function renderEpgPw(c,force){
     if(!force&&saved&&saved.id&&epgpw.progs[saved.id]&&epgpw.progs[saved.id].length){
       renderEpgList(epgpw.progs[saved.id],c,'epg.pw · '+saved.name+'（已确认）'); return;
     }
-    if(epgpw.name2id[key]){ renderEpgPwMatched(c,key,saved,force); return; }
-    /* CN 未命中 → 按需加载中国香港 + 中国台湾卷（含大量繁体台名，已统一转简体） */
+    /* CN 命中候选则直接展示；否则继续按需加载中国香港 + 中国台湾卷（含大量繁体台名，已统一转简体） */
+    if(epgpw.name2id[key]&&renderEpgPwMatched(c,key,saved,force))return;
     loadEpgPw(['HK','TW'],function(ok2){
       if(state.idx<0||CHANNELS[state.idx]!==c)return;
       if(!ok2&&!epgpw.loaded){ showErr(); return; }
-      renderEpgPwMatched(c,key,saved,force);
+      if(renderEpgPwMatched(c,key,saved,force))return;
+      /* 所有源都没匹配上：显式写出结论，避免停在「正在匹配」或残留旧频道节目单 */
+      box.innerHTML='<div class="epg-empty">未找到「'+esc(c.n)+'」的节目单</div><div class="epg-pw"><button class="epg-pw-btn" data-act="rematch">重新匹配</button></div>';
+      bindEpgPwBtns(c,key);
     });
   });
 }
