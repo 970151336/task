@@ -1460,6 +1460,7 @@ function bindEpgPwBtns(c,key,src){
 /* 在已加载的索引里做精确/模糊匹配（万维与 epg.pw 共用；此时已繁转简）
    返回 true 表示已展示结果，false 表示无候选，调用方可降级到下一个数据源 */
 function renderEpgPwMatched(c,key,saved,force,src){
+  if(state.idx<0||CHANNELS[state.idx]!==c)return false; /* 切台后的旧异步结果一律丢弃 */
   src=src||'epgpw';
   var data=(src==='ww')?ww:epgpw, label=(src==='ww')?'万维':'epgpw';
   var save=(src==='ww')?wwSaveChoice:epgpwSaveChoice;
@@ -1525,8 +1526,9 @@ function renderEpgPwMatched(c,key,saved,force,src){
 /* 现有 EPG 未命中时的补全流程：先 CN（含澳门），未命中再按需加载 HK/TW */
 function renderEpgPw(c,force){
   var box=$('epgBody'); if(!box||!c)return;
+  if(state.idx<0||CHANNELS[state.idx]!==c)return; /* 切台后的旧异步结果一律丢弃 */
   var key=normName(c.n), choices=epgpwChoices(), saved=choices[key];
-  if(epgpw.loading){ epgpw.waiters.push(function(){ renderEpgPw(c,force); }); return; }
+  if(epgpw.loading){ epgpw.waiters.push(function(){ renderEpg(); }); return; }
   if(!force&&saved&&saved.id===null){
     box.innerHTML='<div class="epg-empty">已跳过 epg.pw 匹配（'+esc(c.n)+'）</div><div class="epg-pw"><button class="epg-pw-btn" data-act="rematch">重新匹配</button></div>';
     bindEpgPwBtns(c,key); return;
@@ -1556,12 +1558,18 @@ function renderEpgPw(c,force){
   });
 }
 /* 优先万维节目单；未命中、已跳过或加载失败时再降级到现有 EPG / epg.pw */
+var epgLastRenderedCh=null;
 function renderEpg(){
   var box=$('epgBody'), ch=$('epgCh');
   if(!box)return;
   var c=(state.idx>=0)?CHANNELS[state.idx]:null;
   if(ch)ch.textContent=c?('· '+c.n):'';
-  if(!c){ box.innerHTML='<div class="epg-empty">选择频道后自动加载该频道的节目单…</div>'; return; }
+  /* 切台时先清掉上一个频道的节目单，避免旧异步结果残留造成「只换名字不刷新」 */
+  if(epgLastRenderedCh!==c){
+    epgLastRenderedCh=c;
+    box.innerHTML=c?'<div class="epg-empty">正在匹配节目单…</div>':'<div class="epg-empty">选择频道后自动加载该频道的节目单…</div>';
+  }
+  if(!c){ return; }
   if(ww.loading){ box.innerHTML='<div class="epg-empty">正在加载节目单…</div>'; return; }
   if(!ww.loaded&&!ww.err){ loadWw(function(){ if(state.idx>=0&&CHANNELS[state.idx]===c)renderEpg(); }); return; }
   if(ww.loaded){
