@@ -1315,11 +1315,14 @@ function parseEpgPw(text){
   Object.keys(pr).forEach(function(k){ pr[k].sort(function(a,b){return a.s-b.s;}); });
   return { n2i:n2i, id2name:id2name, progs:pr, channels:nc, programmes:np };
 }
-/* 名称相似度：最长公共子序列比例（Sørensen-Dice，约等于 difflib.SequenceMatcher）。
-   不再给「包含」保底 0.6：包含关系由下面的具体台名规则单独判定，避免「贺岁电影」撞上别名「电影」得 60%。 */
+/* 名称相似度：先剔除「综合/新闻/电影/卫视/频道」等通用类型词，只比主体名（地名/台名），
+   再用最长公共子序列比例（Sørensen-Dice）。避免「广州综合」和「滨州综合」因共用「州综合」
+   被算成 75%：剔除通用词后是「广州」vs「滨州」= 50%。剥离后为空时回退原名比较。 */
 function nameSim(a,b){
   if(!a||!b)return 0;
   if(a===b)return 1;
+  var ca=epgCore(a), cb=epgCore(b);
+  if(ca&&cb){ a=ca; b=cb; }
   var n=a.length, m=b.length, prev=new Array(m+1).fill(0), cur=new Array(m+1);
   for(var i=1;i<=n;i++){
     cur[0]=0;
@@ -1339,9 +1342,14 @@ var EPG_GENERIC_WORDS=(
 function isGenericEpgWord(s){
   if(!s||s.length<2)return true;
   if(EPG_GENERIC_WORDS.indexOf(s)!==-1)return true;
+  return epgCore(s).length===0;
+}
+/* 剔除泛词，保留具体台名主体（如「广州综合」→「广州」、「CCTV6电影」→「cctv6」） */
+function epgCore(s){
+  if(!s)return '';
   var rest=s;
   for(var i=0;i<EPG_GENERIC_WORDS.length;i++)rest=rest.split(EPG_GENERIC_WORDS[i]).join('');
-  return rest.length===0;
+  return rest;
 }
 /* 双向包含自动匹配：频道名包含 EPG 名、或 EPG 名包含频道名，且较短的一方必须是具体台名（非泛词），
    有节目数据时直接采用，不经 70% 相似度门槛与用户确认。 */
