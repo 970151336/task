@@ -1,6 +1,6 @@
 #EXTM3U
 # 由 fetch-live.yml 聚合生成 · 数据源：akiralereal/iptv 公开 M3U
-# 生成时间：2027-01-01T06:51:38+08:00
+# 生成时间：2027-01-02T06:54:25+08:00
 
 #EXTINF:-1 group-title="体育",ACCDN
 https://raycom-accdn-firetv.amagi.tv/1080p-cc/index.m3u8
@@ -44,8 +44,6 @@ https://www.bloomberg.com/media-manifest/streams/eu.m3u8
 https://www.bloomberg.com/media-manifest/streams/us.m3u8
 #EXTINF:-1 group-title="国际",CNA
 https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index_5.m3u8
-#EXTINF:-1 group-title="国际" tvg-logo="https://gcore.jsdelivr.net/gh/akiralereal/iptv@main/logo-remote/CNN.png",CNN
-https://turnerlive.warnermediacdn.com/hls/live/586495/cnngo/cnn_slate/VIDEO_0_3564000.m3u8
 #EXTINF:-1 group-title="国际",DW English
 https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8
 #EXTINF:-1 group-title="国际",France 24 English
@@ -188,3 +186,11 @@ https://cdn6.cc.cd/163189/wxxw
 https://cdn6.cc.cd/163189/wxxwt
 #EXTINF:-1 group-title="香港",耀才财经
 https://v3.mediacast.hk/webcast/bshdlive-pc/playlist.m3u8
+#EXTINF:-1 group-title="马来西亚" tvg-logo="https://gcore.jsdelivr.net/gh/akiralereal/iptv@main/logo-remote/Astro%20AEC.png",Astro AEC
+https://cdn3.indevs.in/stream/live/aec/
+#EXTINF:-1 group-title="马来西亚" tvg-logo="https://gcore.jsdelivr.net/gh/akiralereal/iptv@main/logo-remote/Astro%20AOD.png",Astro AOD
+https://cdn3.indevs.in/stream/live/aod/
+#EXTINF:-1 group-title="马来西亚" tvg-logo="https://gcore.jsdelivr.net/gh/akiralereal/iptv@main/logo-remote/Astro%20%E6%AC%A2%E5%96%9C%E5%8F%B0.png",Astro 欢喜台
+https://cdn3.indevs.in/stream/live/hxt/
+#EXTINF:-1 group-title="马来西亚" tvg-logo="https://gcore.jsdelivr.net/gh/akiralereal/iptv@main/logo-remote/Astro%20%E7%88%B1%E5%A5%87%E8%89%BA.png",Astro 爱奇艺
+https://cdn3.indevs.in/stream/live/iqiyi/
