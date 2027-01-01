@@ -30,18 +30,22 @@
   /* 全局隐藏滚动条：M3U 列表、分组列表、频道列表、页面主体均不显示滚动条，仍可正常滚动/滑动 */
   * { scrollbar-width:none; -ms-overflow-style:none; }
   *::-webkit-scrollbar { display:none; width:0; height:0; }
-  html, body { -webkit-text-size-adjust:100%; }
-  body { margin:0; overflow-x:clip; background:var(--bg); color:var(--txt);
+  html, body { -webkit-text-size-adjust:100%; height:100%; }
+  /* 页面锁定在视口：顶部标题 + 播放器固定区不动，只有下方日志/EPG 在 .main 内滚动 */
+  body { margin:0; display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden;
+    background:var(--bg); color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
     font-size:14px; line-height:1.5; }
   img { max-width:100%; height:auto; }
-  header { position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:12px;
+  header { flex-shrink:0; z-index:40; display:flex; align-items:center; gap:12px;
     padding:12px 16px; background:rgba(15,19,25,.92); border-bottom:1px solid var(--line);
     backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
   header h1 { font-size:16px; margin:0; flex:1; font-weight:650; letter-spacing:.2px; }
   header .cnt { font-size:12px; color:var(--sub); background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:3px 10px; white-space:nowrap; }
-  .layout { display:flex; flex-direction:column; }
-  @media(min-width:820px){ body{ display:flex; flex-direction:column; height:100vh; overflow:hidden; } header{ flex-shrink:0; } .layout{ flex:1; min-height:0; flex-direction:row; } .sidebar{ width:340px; border-right:1px solid var(--line); height:100%;} .main{ flex:1; height:100%; overflow:auto;} }
+  .player-fixed { flex-shrink:0; width:100%; max-width:1080px; margin:0 auto;
+    padding:12px 16px 4px; background:var(--bg); z-index:20; }
+  .layout { flex:1; min-height:0; display:flex; flex-direction:column; }
+  @media(min-width:820px){ .sidebar{ width:340px; border-right:1px solid var(--line); height:100%;} }
   .sidebar { display:flex; flex-direction:column; background:var(--panel); }
   .tools { padding:10px; border-bottom:1px solid var(--line); }
   .search { width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--txt); border-radius:9px; padding:9px 11px; font-size:14px; outline:none; }
@@ -115,7 +119,8 @@
   .ch .cg { font-size:10px; color:var(--sub); background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:1px 6px; flex-shrink:0; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ch-del { flex-shrink:0; width:24px; height:24px; padding:0; border:1px solid var(--line); background:var(--panel2); color:var(--sub); border-radius:6px; font-size:14px; line-height:1; display:flex; align-items:center; justify-content:center; }
   .ch-del:hover { color:var(--err); border-color:rgba(240,103,103,.4); }
-  .main { padding:16px; max-width:1080px; width:100%; margin:0 auto; }
+  .main { flex:1; min-height:0; height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:8px 16px 20px; max-width:1080px; width:100%; margin:0 auto; }
   /* 用独立包裹层锁定 16:9，#stage 绝对定位铺满；避免 ZWPlayer 的 height:0+padding-top 在 WKWebView 下与 aspect-ratio 冲突塌缩 */
   .stage-box { position:relative; width:100%; aspect-ratio:16/9; background:#000; border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,.32); }
   .stage-box::before { content:''; display:block; padding-top:56.25%; }
@@ -204,7 +209,8 @@
   @media(max-width:819px){
     header { padding:10px 12px; gap:8px; }
     header h1 { font-size:15px; }
-    .main { order:1; padding:12px; }
+    .player-fixed { padding:10px 12px 4px; }
+    .main { order:1; padding:4px 12px 20px; }
     .sidebar { order:2; border-top:1px solid var(--line); }
     .chlist { max-height:45vh; }
     .row { flex-wrap:wrap; }
@@ -229,6 +235,20 @@
   <h1 data-page-node-id="IbqZWfr2bNWcKUQAUKhFYe"><!--pnid:QNBPjUIPbhhSWgjZhgNSmg-->IPTV 播放器</h1>
   <span data-page-node-id="vXjqTfhNlRcNwFLp96nxBL" class="cnt" id="cnt"><!--pnid:Yh3AW18oha4WlsIgQoYC7h-->加载中…</span>
 </header>
+
+<!-- 播放器固定区：画面 + 频道名 + 操作按钮始终钉在顶部，不随下方日志/EPG 滚动 -->
+<div class="player-fixed" id="playerFixed">
+  <div data-page-node-id="RJFVYROrMMihWyNtZTc5u1" class="stage-box">
+    <div data-page-node-id="Uuqr3Qm3RzX4BJsKOw6AXO" id="stage"></div>
+  </div>
+  <div data-page-node-id="2SwMb3n5LtbNyTgwkVUdEe" class="now"><span data-page-node-id="b8MlEa5rR2UtOZuyufPAmq" id="nowName"><!--pnid:Eth2Nux1cfDC6MzTIAtylt-->未选择频道</span><span data-page-node-id="fZ46lrBvjo7lwhzDoLoSs6" class="meta" id="nowMeta"></span></div>
+  <div data-page-node-id="i8P5fkd9UpRDppjHLx4Tlf" class="row">
+    <button data-page-node-id="Q0DuEhVg9rydJu4AUK1rfx" class="pri" id="replayBtn"><!--pnid:aJL6fnT8jeDhNXN8GL0gNp-->重新播放</button>
+    <button data-page-node-id="ueS8nFPAU915QKtbgiJRCZ" id="stopBtn"><!--pnid:EZis90Cr01avtm8LzT8UKB-->停止</button>
+    <button data-page-node-id="vb5TaTUtfCXFvNB1RxNgtW" id="prevBtn"><!--pnid:UiJhyU6zPT8Fg73bZjIFb9-->◀ 上一个</button>
+    <button data-page-node-id="C1xbth4hEPV1btA94SgePp" id="nextBtn"><!--pnid:8jgC90NRUkj8t6a6xLBjYP-->下一个 ▶</button>
+  </div>
+</div>
 
 <div data-page-node-id="ktmzpLaOu0yaaDIKzdanmK" class="layout">
   <div data-page-node-id="fHDb0IWZJ33vNYK2trVZ1m" class="drawer-mask" id="drawerMask"></div>
@@ -281,17 +301,6 @@
   </div>
 
   <div data-page-node-id="Owbh9PMYEwYa6Xz62BtY06" class="main">
-    <div data-page-node-id="RJFVYROrMMihWyNtZTc5u1" class="stage-box">
-      <div data-page-node-id="Uuqr3Qm3RzX4BJsKOw6AXO" id="stage"></div>
-    </div>
-    <div data-page-node-id="2SwMb3n5LtbNyTgwkVUdEe" class="now"><span data-page-node-id="b8MlEa5rR2UtOZuyufPAmq" id="nowName"><!--pnid:Eth2Nux1cfDC6MzTIAtylt-->未选择频道</span><span data-page-node-id="fZ46lrBvjo7lwhzDoLoSs6" class="meta" id="nowMeta"></span></div>
-    <div data-page-node-id="i8P5fkd9UpRDppjHLx4Tlf" class="row">
-      <button data-page-node-id="Q0DuEhVg9rydJu4AUK1rfx" class="pri" id="replayBtn"><!--pnid:aJL6fnT8jeDhNXN8GL0gNp-->重新播放</button>
-      <button data-page-node-id="ueS8nFPAU915QKtbgiJRCZ" id="stopBtn"><!--pnid:EZis90Cr01avtm8LzT8UKB-->停止</button>
-      <button data-page-node-id="vb5TaTUtfCXFvNB1RxNgtW" id="prevBtn"><!--pnid:UiJhyU6zPT8Fg73bZjIFb9-->◀ 上一个</button>
-      <button data-page-node-id="C1xbth4hEPV1btA94SgePp" id="nextBtn"><!--pnid:8jgC90NRUkj8t6a6xLBjYP-->下一个 ▶</button>
-    </div>
-
     <div data-page-node-id="BdZrlydmH139TuREb5IObh" class="card">
       <h2 data-page-node-id="ekpSpKLJXrgLD6npGnkGBO"><!--pnid:xfxAxvIS87iznowJuWqgCY-->播放日志（智能识别 · 自动降级）</h2>
       <div data-page-node-id="nGjUr2dcFzQamcgcDgI6MP" id="log"><!--pnid:2HuMgKbwHMLQ3z9Oo2O5k9-->点击左侧频道开始播放…</div>
