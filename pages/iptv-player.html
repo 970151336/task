@@ -136,18 +136,19 @@
   #stage .zwp-foldingToggleBtn { display:none!important; }
   #stage .zwp-chan-off { display:flex!important; }
   #stage .zwp-folding-group { display:flex!important; flex-wrap:nowrap!important; }
-  /* 右下角固定四个按钮（音量 / 画中画 / 网页全屏 / 全屏）：窄屏和手机上也始终显示在控制栏右侧。
+  /* 右下角固定三个按钮（音量 / 画中画 / 全屏）：窄屏和手机上也始终显示在控制栏右侧。
+     「网页全屏」与「全屏」功能重复且 iPhone 上都是无效/半吊子，只保留最后一个「全屏」。
      ZWPlayer 的响应式规则会在窄容器折叠控制栏、在 .zwp-mobile 下隐藏音量、以及用
      :has(.zwp-folding-group) 隐藏按钮，这里用更高的选择器优先级 + !important 压过它们。 */
   #stage .zwp-controlbar > .zwp-volume-docker,
   #stage .zwp-controlbar > .zwp-picInPicButton,
-  #stage .zwp-controlbar > .zwp-fullscrWinButton,
   #stage .zwp-controlbar > .zwp-button.zwp-keep-btn,
   #stage .zwp-controlbar > .zwp-button:has(>.zwp-fullscrBtn) {
     display:flex!important; visibility:visible!important; opacity:1!important;
     flex:0 0 auto!important; align-items:center!important; justify-content:center!important;
     width:40px!important; min-width:40px!important; max-width:40px!important;
   }
+  #stage .zwp-controlbar > .zwp-fullscrWinButton { display:none!important; }
   /* 窄屏/手机：时间区允许收缩，给固定的四个按钮腾位置 */
   #stage .zwp-controlbar > .zwp__time-info { min-width:0!important; flex:1 1 auto!important; overflow:hidden!important; }
   @media(max-width:819px){
@@ -1952,20 +1953,45 @@ function playZwp(url,s,type,forceVod){
         showErr('该源是 FLV 格式，当前浏览器不支持 FLV 直播播放（iPhone 需 iOS 17.1 及以上），请改播 HLS 源');
       } else { showErr('播放失败：'+reason); }
     }
-    /* 标记右下角固定的四个按钮（音量 / 画中画 / 网页全屏 / 全屏）：加自定义类，
+    /* 标记右下角固定的三个按钮（音量 / 画中画 / 全屏）：加自定义类，
        配合页面 CSS 保证它们在窄屏/手机上也始终显示在控制栏右侧。 */
     function markKeepBtns(){
       try{
         var cb=document.querySelector('#stage .zwp-controlbar'); if(!cb)return;
         Array.prototype.forEach.call(cb.querySelectorAll(':scope > .zwp-button'),function(el){
-          if(el.classList.contains('zwp-volume-docker')||el.classList.contains('zwp-picInPicButton')||el.classList.contains('zwp-fullscrWinButton')||el.querySelector('.zwp-fullscrBtn'))el.classList.add('zwp-keep-btn');
+          if(el.classList.contains('zwp-volume-docker')||el.classList.contains('zwp-picInPicButton')||el.querySelector('.zwp-fullscrBtn'))el.classList.add('zwp-keep-btn');
         });
+      }catch(e){}
+    }
+    /* iPhone 上点「全屏」直接弹出 iOS 系统播放器。
+       ZWPlayer 的 setFullscreen 用的是旧拼写 videoEl.webkitEnterFullScreen()（大写 S），
+       iOS 实际只提供 webkitEnterFullscreen()，所以按钮点了没反应；桌面端 requestFullscreen 正常。 */
+    function bindIosNativeFullscreen(inst){
+      try{
+        var v=inst&&(inst.videoEl||inst.video)||document.querySelector('#stage video');
+        if(!v||typeof v.webkitEnterFullscreen!=='function')return;
+        /* 补上旧拼写别名：键盘 F / 双击画面 / 菜单全屏项等入口也能弹出系统播放器 */
+        if(typeof v.webkitEnterFullScreen!=='function'){
+          try{ v.webkitEnterFullScreen=function(){ return v.webkitEnterFullscreen(); }; }catch(e){}
+        }
+        var cb=document.querySelector('#stage .zwp-controlbar');
+        var btn=cb&&cb.querySelector('.zwp-fullscrBtn');
+        if(!btn||btn.__iosNativeFs)return;
+        btn.__iosNativeFs=true;
+        btn.addEventListener('click',function(ev){
+          if(state.zwp!==inst)return;
+          /* 截获 ZWPlayer 的 enterfullscreen 委托，避免又去调 div.requestFullscreen */
+          ev.stopImmediatePropagation(); ev.preventDefault();
+          try{ v.webkitEnterFullscreen(); }catch(e){}
+        },true);
       }catch(e){}
     }
     /* 点播（isLivePoint=false）：ZWPlayer 显示进度条与总时长；直播（true）：显示 Live 标签。 */
     function startPlayer(isLivePoint){
       var cfg={ playerElm:'stage', url:url, isLive:isLivePoint, autoplay:true, fluid:true,
         ratio:'16:9', controlbar:true, disableMutedConfirm:true,
+        /* 不生成「网页全屏」按钮：与「全屏」重复，且 iPhone 上只是撑满网页并非系统播放器 */
+        disableFullscreenWin:true,
         onmediaevent:function(e){
           if(!isCur(s)||settled)return;
           var t=e&&e.type;
@@ -1992,6 +2018,7 @@ function playZwp(url,s,type,forceVod){
             state.zwp=inst;
             try{ $('stage').classList.toggle('live', isLivePoint!==false); }catch(e){}
             markKeepBtns();
+            bindIosNativeFullscreen(inst);
             log('【ZWPlayer】已创建（'+(type||'自动识别')+(isLivePoint?'':'，点播')+'），等待播放…','s-run');
             /* 直接监听内部 video，覆盖 onmediaevent 未透传的情况 */
             var v=state.zwp&&(state.zwp.videoEl||state.zwp.video);
