@@ -299,7 +299,7 @@
     <div data-page-node-id="ZP76nB3kPu8YVWCiJTbPV8" class="card">
       <h2 data-page-node-id="1lLK3xd2ke01pwCoqtw7Gr"><!--pnid:x2elZqGn9scZzeXjVq11zv-->节目单 EPG</h2><span data-page-node-id="fFYnTc5idK9i8yIqshf1eI" class="epg-ch" id="epgCh"></span>
       <div data-page-node-id="mcLvOoSM06yCLasVjOZu6y" class="epg" id="epgBody"><!--pnid:MUIsp1vilG18j9fsDDfBog-->选择频道后自动加载该频道的节目单…</div>
-      <div data-page-node-id="jVg4q872s69gt9S1nnVGQr" class="epg-src"><!--pnid:dgkEYYH1QKvDeq2gBuGDRg-->EPG 源：<a data-page-node-id="j46s6G7n6W87LkBDoQE9Op" href="https://dl.51zmt.top/dl/e.xml" id="epgLink" target="_blank"><!--pnid:6vsC4p6ZQE3fngteT0Xi3r-->https://dl.51zmt.top/dl/e.xml</a><!--pnid:0XAaDcB39PNEMjbQU13699-->（优先采用 <a href="https://epg.wwwsta.com" target="_blank">万维节目单</a> 每日同步数据；未命中时回退本源，再由 <a href="https://epg.pw/" target="_blank">epg.pw</a> 补全大陆/港澳台频道，繁体自动转简体，≥60% 相似度需用户确认）</div>
+      <div data-page-node-id="jVg4q872s69gt9S1nnVGQr" class="epg-src"><!--pnid:dgkEYYH1QKvDeq2gBuGDRg-->EPG 源：<a data-page-node-id="j46s6G7n6W87LkBDoQE9Op" href="https://dl.51zmt.top/dl/e.xml" id="epgLink" target="_blank"><!--pnid:6vsC4p6ZQE3fngteT0Xi3r-->https://dl.51zmt.top/dl/e.xml</a><!--pnid:0XAaDcB39PNEMjbQU13699-->（优先采用 <a href="https://epg.wwwsta.com" target="_blank">万维节目单</a> 每日同步数据；未命中时回退本源，再由 <a href="https://epg.pw/" target="_blank">epg.pw</a> 补全大陆/港澳台频道，繁体自动转简体，具体台名双向包含自动匹配，其余 ≥70% 相似度需用户确认）</div>
     </div>
   </div>
 </div>
@@ -1269,7 +1269,7 @@ var EPGPW_REGIONS={
   HK:'https://epg.pw/xmltv/epg_HK.xml',
   TW:'https://epg.pw/xmltv/epg_TW.xml'
 };
-var EPGPW_THRESHOLD=0.6, EPGPW_TOP=5, EPGPW_KEY='epgpw_choice_v1';
+var EPGPW_THRESHOLD=0.7, EPGPW_TOP=5, EPGPW_KEY='epgpw_choice_v1';
 var epgpw={ loaded:false, loading:false, err:'', regions:{CN:false,HK:false,TW:false}, name2id:{}, id2name:{}, progs:{}, waiters:[] };
 function xmlDecode(s){
   return String(s||'').replace(/&(#\d+|#x[0-9a-fA-F]+|amp|lt|gt|quot|apos|nbsp);/g,function(m,e){
@@ -1305,11 +1305,11 @@ function parseEpgPw(text){
   Object.keys(pr).forEach(function(k){ pr[k].sort(function(a,b){return a.s-b.s;}); });
   return { n2i:n2i, id2name:id2name, progs:pr, channels:nc, programmes:np };
 }
-/* 名称相似度：包含关系保底 0.6，其余用最长公共子序列比例（约等于 difflib.SequenceMatcher） */
+/* 名称相似度：最长公共子序列比例（Sørensen-Dice，约等于 difflib.SequenceMatcher）。
+   不再给「包含」保底 0.6：包含关系由下面的具体台名规则单独判定，避免「贺岁电影」撞上别名「电影」得 60%。 */
 function nameSim(a,b){
   if(!a||!b)return 0;
   if(a===b)return 1;
-  if(a.indexOf(b)!==-1||b.indexOf(a)!==-1)return Math.max(0.6,Math.min(a.length,b.length)/Math.max(a.length,b.length));
   var n=a.length, m=b.length, prev=new Array(m+1).fill(0), cur=new Array(m+1);
   for(var i=1;i<=n;i++){
     cur[0]=0;
@@ -1317,6 +1317,37 @@ function nameSim(a,b){
     for(var k=0;k<=m;k++)prev[k]=cur[k];
   }
   return 2*prev[m]/(n+m);
+}
+/* 泛词/节目类型词：这些词出现在别名里时不能当作「具体台名」用于包含匹配。
+   例如万维把「电影」当作 CCTV6 的别名，若允许包含，贺岁电影会被误认成 CCTV6。 */
+var EPG_GENERIC_WORDS=(
+  '电影 新闻 娱乐 综合 电视剧 影视 剧场 影院 综艺 体育 少儿 财经 纪录 纪录片 生活 音乐 戏曲 动画 动漫'
+  +' 科教 公共 国际 经济 都市 法制 健康 旅游 教育 购物 美食 汽车 家居 游戏 直播 高清 超清 标清'
+  +' 频道 卫视 央视 中央 中国 全国 网络 数字 点播 回放 精选 经典 热门 贺岁 首播 重播 午夜 深夜'
+  +' 早间 午间 晚间 黄金 第一 第二 第三 一套 二套 三套 国际频道 综合频道'
+).split(' ');
+function isGenericEpgWord(s){
+  if(!s||s.length<2)return true;
+  if(EPG_GENERIC_WORDS.indexOf(s)!==-1)return true;
+  var rest=s;
+  for(var i=0;i<EPG_GENERIC_WORDS.length;i++)rest=rest.split(EPG_GENERIC_WORDS[i]).join('');
+  return rest.length===0;
+}
+/* 双向包含自动匹配：频道名包含 EPG 名、或 EPG 名包含频道名，且较短的一方必须是具体台名（非泛词），
+   有节目数据时直接采用，不经 70% 相似度门槛与用户确认。 */
+function epgContainMatch(key,data){
+  if(!key)return null;
+  var best=null, bestLen=-1;
+  Object.keys(data.name2id).forEach(function(k){
+    if(!k||k===key)return;
+    if(key.indexOf(k)===-1&&k.indexOf(key)===-1)return;
+    var short=(key.length<=k.length)?key:k;
+    if(isGenericEpgWord(short))return;
+    var eid=data.name2id[k];
+    if(!data.progs[eid]||!data.progs[eid].length)return;
+    if(short.length>bestLen){ bestLen=short.length; best=eid; }
+  });
+  return best;
 }
 function epgpwChoices(){ try{ return JSON.parse(localStorage.getItem(EPGPW_KEY)||'{}')||{}; }catch(e){ return {}; } }
 function epgpwSaveChoice(k,v){ try{ var m=epgpwChoices(); if(v===null)delete m[k]; else m[k]=v; localStorage.setItem(EPGPW_KEY,JSON.stringify(m)); }catch(e){} }
@@ -1434,7 +1465,20 @@ function renderEpgPwMatched(c,key,saved,force,src){
     }
     return true;
   }
-  /* 模糊匹配：相似度 ≥ 60% 列出 Top5 候选（只保留有节目数据的台），用户点「是这个台」后才展示节目单 */
+  /* 双向包含（具体台名，非电影/新闻/娱乐等泛词）：直接自动采用节目单，不弹确认 */
+  var incId=epgContainMatch(key,data);
+  if(incId){
+    var incName=data.id2name[incId]||key;
+    save(key,{id:incId,name:incName});
+    if(data.progs[incId]&&data.progs[incId].length){
+      renderEpgList(data.progs[incId],c,label+' · '+incName+'（包含匹配）');
+    } else {
+      box.innerHTML='<div class="epg-empty">'+label+' 中「'+esc(incName)+'」暂无节目数据</div><div class="epg-pw"><button class="epg-pw-btn" data-act="rematch">重新匹配</button></div>';
+      bindEpgPwBtns(c,key,src);
+    }
+    return true;
+  }
+  /* 模糊匹配：相似度 ≥ 70% 列出 Top5 候选（只保留有节目数据的台），用户点「是这个台」后才展示节目单 */
   var cands=[], now=Date.now();
   Object.keys(data.name2id).forEach(function(k){
     var eid=data.name2id[k], sc=nameSim(key,k);
