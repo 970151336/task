@@ -172,6 +172,7 @@
   .now { margin-top:14px; font-size:16px; font-weight:650; display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; }
   .now .meta { font-size:12px; color:var(--sub); font-weight:400; margin-left:0; }
   .row { display:flex; gap:8px; margin-top:12px; }
+  .row button { flex:1 1 0; min-width:0; padding:11px 6px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   button { border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:13px; font-weight:600; cursor:pointer; background:var(--panel2); color:var(--txt); transition:background .15s, border-color .15s; }
   button:hover { background:var(--panel3); border-color:var(--line2); }
   button:active { transform:scale(.98); }
@@ -213,8 +214,8 @@
     .main { order:1; padding:4px 12px 20px; }
     .sidebar { order:2; border-top:1px solid var(--line); }
     .chlist { max-height:45vh; }
-    .row { flex-wrap:wrap; }
-    .row button { flex:1 1 44%; padding:11px 8px; }
+    .row { flex-wrap:nowrap; gap:6px; }
+    .row button { flex:1 1 0; min-width:0; padding:11px 4px; font-size:12px; }
     .card { margin-top:12px; padding:12px 13px; }
     #stage { border-radius:9px; }
   }
